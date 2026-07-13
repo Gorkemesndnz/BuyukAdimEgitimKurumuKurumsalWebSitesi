@@ -9,7 +9,8 @@ export type IconName =
   | "route"
   | "sparkle"
   | "calendar"
-  | "home";
+  | "home"
+  | "map";
 
 export type Service = {
   slug: string;
@@ -204,27 +205,6 @@ export const reasons = [
     icon: "calendar" as IconName,
     title: "Planlı takip",
     description: "Hedefleri birlikte değerlendirir, gelişimi yakından izleriz.",
-  },
-];
-
-export const processSteps = [
-  {
-    number: "01",
-    icon: "message" as IconName,
-    title: "Bize ulaşın",
-    description: "Telefonla arayın veya WhatsApp üzerinden sorularınızı iletin.",
-  },
-  {
-    number: "02",
-    icon: "route" as IconName,
-    title: "Süreç hakkında bilgi alın",
-    description: "İhtiyacınıza uygun kurum süreci ve gerekli yönlendirmeler hakkında konuşalım.",
-  },
-  {
-    number: "03",
-    icon: "heart" as IconName,
-    title: "Birlikte planlayalım",
-    description: "Uygun destek yolunu aileyle iş birliği içinde şekillendirelim.",
   },
 ];
 

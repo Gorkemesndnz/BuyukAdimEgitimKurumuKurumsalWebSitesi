@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+
+# Build and test artifacts
+dist/
+build/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Local environment files
+.env*
+!.env.example
+
+# Logs and tool artifacts
+*.log
+.playwright-cli/
+
+# Hosting and operating system files
+.vercel/
+.DS_Store
+Thumbs.db

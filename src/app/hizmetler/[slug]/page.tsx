@@ -1,0 +1,24 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { ContactCta } from "@/components/blocks/contact-cta";
+import { PageIntro } from "@/components/blocks/page-intro";
+import { ButtonLink } from "@/components/ui/button-link";
+import { Icon } from "@/components/ui/icon";
+import { services } from "@/data/content";
+
+type Props = { params: Promise<{ slug: string }> };
+
+export function generateStaticParams() { return services.map((service) => ({ slug: service.slug })); }
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const service = services.find((item) => item.slug === slug);
+  return service ? { title: service.title, description: service.summary } : {};
+}
+
+export default async function ServiceDetailPage({ params }: Props) {
+  const { slug } = await params;
+  const service = services.find((item) => item.slug === slug);
+  if (!service) notFound();
+  return <><PageIntro eyebrow="Hizmet alanı" title={service.title} description={service.summary} /><section className="container-page section-space grid gap-10 lg:grid-cols-[.85fr_1.15fr] lg:items-center"><div className="relative flex min-h-72 items-center justify-center overflow-hidden rounded-[2rem] bg-brand text-white"><div className="absolute inset-0 dot-grid opacity-25" /><span className="flex h-28 w-28 items-center justify-center rounded-[2rem] border border-white/25 bg-white/10"><Icon name={service.icon} className="h-14 w-14" /></span></div><div><p className="text-lg leading-8 text-ink-soft">{service.description}</p><h2 className="mt-8 text-2xl font-extrabold tracking-[-0.04em] text-ink">Desteklenen beceri alanları</h2><ul className="mt-5 grid gap-3">{service.focusAreas.map((area) => <li key={area} className="flex items-center gap-3 rounded-xl border border-line bg-white p-4 font-bold text-ink"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-sky text-brand"><Icon name="heart" className="h-3.5 w-3.5" /></span>{area}</li>)}</ul><div className="mt-8"><ButtonLink href="/iletisim" icon>Hizmet hakkında bilgi alın</ButtonLink></div></div></section><section className="bg-sand"><div className="container-page py-12 text-sm leading-7 text-ink-soft">Bu sayfadaki bilgiler genel bilgilendirme amacı taşır. Hizmet kapsamı ve uygun yönlendirme, kurumla yapılacak görüşme sonrasında netleştirilir.</div></section><ContactCta /></>;
+}

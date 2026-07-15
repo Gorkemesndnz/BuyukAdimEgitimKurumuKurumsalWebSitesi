@@ -5,13 +5,10 @@ export function useStableIntersection(
   targetRef: RefObject<HTMLElement | null>,
   reduceMotion: boolean,
 ) {
-  const [isVisible, setIsVisible] = useState(reduceMotion);
+  const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    if (reduceMotion) {
-      setIsVisible(true);
-      return;
-    }
+    if (reduceMotion) return;
 
     const target = targetRef.current;
     if (!target) return;
@@ -37,5 +34,5 @@ export function useStableIntersection(
     return () => observer.disconnect();
   }, [reduceMotion, targetRef]);
 
-  return isVisible;
+  return reduceMotion || isVisible;
 }

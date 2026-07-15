@@ -1,15 +1,16 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { siteConfig } from "@/data/site";
 import { ButtonLink } from "@/components/ui/button-link";
+import { Icon } from "@/components/ui/icon";
 
-const SLIDE_DURATION_MS = 3000;
+const SLIDE_DURATION_MS = 7000;
 const TRANSITION_DURATION_MS = 850;
 
 type HeroSlide = {
-  eyebrow: string;
   title: string;
   description: string;
   tone: "aqua" | "mint" | "sky";
@@ -19,21 +20,18 @@ type HeroSlide = {
 
 const slides: HeroSlide[] = [
   {
-    eyebrow: "Özel eğitim ve rehabilitasyon",
     title: "Her adımda birlikte güçleniyoruz.",
     description: "Bireyin ihtiyaçlarını, ailenin yolculuğunu ve güvenli bir öğrenme ortamını merkeze alan destek yaklaşımı.",
     tone: "aqua",
   },
   {
-    eyebrow: "Aile odaklı yaklaşım",
     title: "Yolculuğu birlikte planlayalım.",
     description: "Sorularınızı dinlemek, süreci anlaşılır kılmak ve doğru yönlendirmeyi birlikte değerlendirmek için buradayız.",
     tone: "mint",
-    image: "/images/coloring-activity.jpg",
+    image: "/images/coloring-activity.webp",
     imageAlt: "Boyama etkinliği yapan çocuklar",
   },
   {
-    eyebrow: "Uzmanlık ve güven",
     title: "Bireye özel hedefler, sıcak bir ortam.",
     description: "Eğitim ve rehabilitasyon sürecini, bireyin güçlü yönlerini dikkate alarak şekillendiriyoruz.",
     tone: "sky",
@@ -51,23 +49,45 @@ function BrandIllustration() {
 }
 
 function HeroVisual({ slide }: { slide: HeroSlide }) {
-  return <div className="relative mx-auto w-full max-w-md lg:max-w-none" aria-hidden="true">
-    {slide.image ? <div className="soft-shadow relative aspect-square overflow-hidden rounded-[2.4rem] border border-white/20 bg-white/12"><Image src={slide.image} alt={slide.imageAlt ?? ""} fill sizes="(min-width: 1024px) 38vw, 90vw" className="object-cover" /><div className="absolute inset-0 bg-gradient-to-tr from-brand/45 via-transparent to-white/10" /></div> : <BrandIllustration />}
-    <div className="absolute -bottom-5 -left-4 rounded-2xl bg-white p-4 text-brand-dark shadow-lg sm:-left-7"><span className="block text-xs font-bold uppercase tracking-[0.12em] text-brand">Özel Büyük Adım</span><span className="mt-1 block text-sm font-extrabold">Sevgi, sabır, uzmanlık</span></div>
+  return <div className="relative mx-auto w-full max-w-md lg:max-w-[32rem] lg:justify-self-end lg:self-center" aria-hidden="true">
+    {slide.image ? <div className="soft-shadow relative aspect-square overflow-hidden rounded-[2.4rem] border border-white/20 bg-white/12"><Image src={slide.image} alt={slide.imageAlt ?? ""} fill priority sizes="(min-width: 1024px) 38vw, 90vw" className="object-cover" /><div className="absolute inset-0 bg-gradient-to-tr from-brand/45 via-transparent to-white/10" /></div> : <BrandIllustration />}
   </div>;
+}
+
+function HeroContactButton() {
+  return (
+    <Link
+      href="/iletisim"
+      aria-label={`İletişim sayfasına gidin. Telefon: ${siteConfig.phoneDisplay}`}
+      className="focus-ring desktop-call-cta group min-h-12 items-center justify-center gap-2 overflow-hidden rounded-full bg-white px-5 text-sm font-extrabold text-brand-dark shadow-[0_12px_24px_rgba(0,122,146,0.22)] transition-colors hover:bg-sky"
+    >
+      <span className="relative h-5 w-[8.75rem] overflow-hidden text-center leading-5">
+        <span className="absolute inset-0 transition duration-300 ease-out group-hover:-translate-y-full group-hover:opacity-0 group-focus-visible:-translate-y-full group-focus-visible:opacity-0 motion-reduce:transition-none">
+          Hemen Arayın
+        </span>
+        <span className="absolute inset-0 translate-y-full opacity-0 transition duration-300 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 motion-reduce:transition-none">
+          {siteConfig.phoneDisplay}
+        </span>
+      </span>
+      <Icon name="arrow" className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-focus-visible:translate-x-0.5 motion-reduce:transition-none" />
+    </Link>
+  );
 }
 
 function HeroSlideContent({ slide, className }: { slide: HeroSlide; className?: string }) {
   return (
-    <div className={`grid min-h-[35rem] items-center gap-8 pb-14 pt-28 sm:pt-32 lg:grid-cols-[1.05fr_.95fr] lg:gap-10 lg:pb-20 lg:pt-36 ${className ?? ""}`}>
-      <div className="relative z-10" aria-live="polite">
-        <span className="inline-flex rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-extrabold uppercase tracking-[0.11em] text-white/92">{slide.eyebrow}</span>
-        <h1 className="display-title mt-6 text-white">{slide.title}</h1>
-        <p className="mt-6 max-w-xl text-lg leading-8 text-white/82">{slide.description}</p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <ButtonLink href="/iletisim" variant="light" icon className="desktop-call-cta">Hemen Arayın</ButtonLink>
+    <div className={`grid min-h-[35rem] items-center gap-8 pb-14 pt-28 sm:pt-32 lg:grid-cols-[1.05fr_.95fr] lg:items-stretch lg:gap-10 lg:pb-20 lg:pt-36 ${className ?? ""}`}>
+      <div className="relative z-10 flex flex-col lg:h-full" aria-live="polite">
+        <div>
+          <h1 className="display-title text-white">{slide.title}</h1>
+          <p className="mt-6 max-w-xl text-lg leading-8 text-white/82">{slide.description}</p>
+        </div>
+        <div className="mt-8 flex flex-wrap gap-3 lg:mt-auto lg:pt-8">
+          <HeroContactButton />
           <ButtonLink href={siteConfig.phoneHref} variant="light" icon className="mobile-call-cta">Hemen Arayın</ButtonLink>
-          <ButtonLink href={siteConfig.whatsappHref} target="_blank" variant="secondary" className="border-white/35 bg-white/10 text-white hover:bg-white hover:text-brand-dark">WhatsApp&apos;tan Yazın</ButtonLink>
+          <a href={siteConfig.whatsappHref} target="_blank" rel="noreferrer" className="focus-ring inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/35 bg-white/10 px-5 text-sm font-extrabold text-white transition-colors hover:bg-white hover:text-brand-dark">
+            <Icon name="whatsapp" className="h-4 w-4" /> WhatsApp
+          </a>
         </div>
       </div>
 
@@ -82,14 +102,28 @@ export function HeroCarousel() {
   const [progressKey, setProgressKey] = useState(0);
   const [canAutoAdvance, setCanAutoAdvance] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const slide = slides[active];
   const progressStyle = { "--hero-slide-duration": `${SLIDE_DURATION_MS}ms` } as CSSProperties;
 
-  const selectSlide = (index: number) => {
+  const selectSlide = useCallback((index: number) => {
     if (index === active) return;
     setLeavingSlide(prefersReducedMotion ? null : active);
     setActive(index);
     setProgressKey((current) => current + 1);
+  }, [active, prefersReducedMotion]);
+
+  const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    let target = index;
+    if (event.key === "ArrowRight") target = (index + 1) % slides.length;
+    else if (event.key === "ArrowLeft") target = (index - 1 + slides.length) % slides.length;
+    else if (event.key === "Home") target = 0;
+    else if (event.key === "End") target = slides.length - 1;
+    else return;
+
+    event.preventDefault();
+    selectSlide(target);
+    tabRefs.current[target]?.focus();
   };
 
   useEffect(() => {
@@ -107,17 +141,13 @@ export function HeroCarousel() {
     if (!canAutoAdvance) return;
     const timer = window.setTimeout(() => selectSlide((active + 1) % slides.length), SLIDE_DURATION_MS);
     return () => window.clearTimeout(timer);
-  }, [active, progressKey, canAutoAdvance]);
+  }, [active, progressKey, canAutoAdvance, selectSlide]);
 
   useEffect(() => {
     if (leavingSlide === null) return;
     const timer = window.setTimeout(() => setLeavingSlide(null), TRANSITION_DURATION_MS);
     return () => window.clearTimeout(timer);
   }, [leavingSlide]);
-
-  useEffect(() => {
-    if (prefersReducedMotion) setLeavingSlide(null);
-  }, [prefersReducedMotion]);
 
   return (
     <section className="relative isolate overflow-hidden bg-ink text-white">
@@ -127,7 +157,7 @@ export function HeroCarousel() {
       <div className="absolute bottom-[-11rem] left-[42%] h-[24rem] w-[24rem] rounded-full bg-white/7" />
       <div className="absolute bottom-8 right-[12%] hidden h-28 w-28 rounded-full dot-grid opacity-45 lg:block" />
 
-      <div className="container-hero relative">
+      <div id="hero-slide-panel" role="tabpanel" className="container-hero relative">
         {leavingSlide !== null ? <HeroSlideContent key={`leaving-${leavingSlide}`} slide={slides[leavingSlide]} className="hero-slide-exit pointer-events-none absolute inset-x-0 top-0 z-0" /> : null}
         <HeroSlideContent key={`active-${active}`} slide={slide} className="hero-slide-enter relative z-10" />
       </div>
@@ -135,8 +165,10 @@ export function HeroCarousel() {
       <div className="container-hero relative flex gap-2 pb-7" role="tablist" aria-label="Hero slaytları">
         {slides.map((item, index) => {
           const isActive = active === index;
-          return <button key={item.title} type="button" onClick={() => selectSlide(index)} role="tab" aria-selected={isActive} aria-label={`${index + 1}. slaytı göster`} className={`focus-ring relative h-2 overflow-hidden rounded-full transition-all ${isActive ? "w-11 bg-white/30" : "w-5 bg-white/40 hover:bg-white/70"}`}>
-            {isActive ? <span key={progressKey} style={progressStyle} className={`hero-progress absolute inset-y-0 left-0 w-full bg-white ${canAutoAdvance ? "" : "hero-progress-complete"}`} aria-hidden="true" /> : null}
+          return <button ref={(node) => { tabRefs.current[index] = node; }} key={item.title} type="button" onClick={() => selectSlide(index)} onKeyDown={(event) => handleTabKeyDown(event, index)} role="tab" aria-selected={isActive} aria-controls="hero-slide-panel" tabIndex={isActive ? 0 : -1} aria-label={`${index + 1}. slaytı göster`} className="focus-ring flex h-11 w-11 items-center justify-center rounded-full">
+            <span className={`relative h-2 overflow-hidden rounded-full transition-all ${isActive ? "w-11 bg-white/30" : "w-5 bg-white/40 hover:bg-white/70"}`}>
+              {isActive ? <span key={progressKey} style={progressStyle} className={`hero-progress absolute inset-y-0 left-0 w-full bg-white ${canAutoAdvance ? "" : "hero-progress-complete"}`} aria-hidden="true" /> : null}
+            </span>
           </button>;
         })}
       </div>

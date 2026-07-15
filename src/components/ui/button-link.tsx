@@ -20,7 +20,7 @@ const variants = {
 
 export function ButtonLink({ href, children, variant = "primary", icon = false, className = "", target }: Props) {
   return (
-    <Link href={href} target={target} className={`focus-ring inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 text-sm font-extrabold transition-colors ${variants[variant]} ${className}`}>
+    <Link href={href} target={target} rel={target === "_blank" ? "noopener noreferrer" : undefined} className={`focus-ring inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 text-sm font-extrabold transition-colors ${variants[variant]} ${className}`}>
       {children}
       {icon ? <Icon name="arrow" className="h-4 w-4" /> : null}
     </Link>

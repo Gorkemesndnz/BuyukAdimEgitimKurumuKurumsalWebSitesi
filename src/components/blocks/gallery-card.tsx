@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { Icon } from "@/components/ui/icon";
-import type { GalleryItem } from "@/data/content";
+import type { GalleryItem } from "@/data/gallery";
 
 const tones: Record<string, string> = {
   aqua: "from-[#dff8fa] to-[#8bdbe5] text-brand",

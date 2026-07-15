@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { Footprints } from "lucide-react";
 import { ShineBorder } from "@/components/ui/shine-border";
 import { firstStepsVisualConfig } from "./config";

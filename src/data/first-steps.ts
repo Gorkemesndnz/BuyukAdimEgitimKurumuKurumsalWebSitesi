@@ -3,26 +3,26 @@ import { FileCheck2, HeartHandshake, MessageCircle, MessagesSquare } from "lucid
 export const firstSteps = [
   {
     icon: MessageCircle,
-    title: "Bize ulaşın",
-    description: "Telefonla arayarak veya WhatsApp üzerinden yazarak çocuğunuzun mevcut durumunu ve aklınızdaki soruları paylaşın. İlk görüşmede sizi dikkatle dinleyelim.",
+    title: "Bize ulaşın, sizi dinleyelim",
+    description: "Telefon veya WhatsApp üzerinden aklınızdaki soruları, çocuğunuzla ilgili gözlemlerinizi ve mevcut sürecinizi paylaşın. İlk görüşmenin amacını birlikte netleştirelim.",
     stepNumber: 1,
   },
   {
     icon: MessagesSquare,
     title: "İhtiyaçları birlikte konuşalım",
-    description: "Ailenin beklentilerini, çocuğun güçlü yönlerini ve destek ihtiyacını genel hatlarıyla ele alalım. Kurumumuzdaki uygun hizmetler hakkında açık ve anlaşılır bilgi verelim.",
+    description: "Çocuğunuzun güçlü yönlerini, günlük yaşam ve okul deneyimini, ailenin beklentilerini ve varsa mevcut sağlık veya RAM raporlarını genel hatlarıyla ele alalım.",
     stepNumber: 2,
   },
   {
     icon: FileCheck2,
-    title: "RAM ve MEB sürecini takip edin",
-    description: "Gerekli durumlarda ikamet ettiğiniz bölgedeki RAM’a başvuru, eğitsel değerlendirme ve yönlendirme adımlarını güncel resmî bilgiler doğrultusunda takip edin. Karar ve raporlama işlemleri yetkili RAM ve MEB birimlerince yürütülür.",
+    title: "Resmî yönlendirme adımlarını netleştirin",
+    description: "Gerektiğinde sağlık kuruluşu, okul rehberlik servisi ve RAM başvurusuyla ilgili izlenebilecek yollar hakkında genel bilgi alın. Eğitsel değerlendirme ve resmî yönlendirme işlemleri yetkili RAM ve MEB birimlerince yürütülür.",
     stepNumber: 3,
   },
   {
     icon: HeartHandshake,
     title: "Destek planını birlikte oluşturalım",
-    description: "Resmî yönlendirme ve bireysel ihtiyaçlar doğrultusunda uygun destek alanlarını değerlendirelim. Hedefleri aileyle iş birliği içinde belirleyip gelişim sürecini düzenli olarak takip edelim.",
+    description: "Resmî yönlendirme ve bireysel ihtiyaçlar doğrultusunda uygun destek alanlarını, hedefleri ve aile iletişim planını belirleyelim. Gelişimi düzenli aralıklarla birlikte takip edelim.",
     stepNumber: 4,
   },
 ];

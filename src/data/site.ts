@@ -13,12 +13,16 @@ export const siteConfig = {
     "https://wa.me/905332633505?text=Merhaba%2C%20m%C3%BCsait%20oldu%C4%9Funuzda%20beni%20arayabilir%20misiniz%3F",
   email: "ozelbuyukadimrehabilitasyonmer@gmail.com",
   address: "Kirazlıdere Mah. Kadem Sk. No:5, Merkez / Amasya",
+  workingHours: "Pazartesi - Cumartesi, 09:00 - 17:00",
   mapsHref:
-    "https://www.google.com/maps/dir/?api=1&destination=Kirazlidere%20Mahallesi%20Kadem%20Sokak%20No%3A5%20Merkez%20Amasya",
+    "https://www.google.com/maps/dir/?api=1&destination=%C3%96zel%20B%C3%BCy%C3%BCk%20Ad%C4%B1m%20%C3%96zel%20E%C4%9Fitim%20ve%20Rehabilitasyon%20Merkezi%20Kirazl%C4%B1dere%20Mahallesi%20Kadem%20Sokak%20No%3A5%20Merkez%20Amasya",
   mapsEmbedHref:
-    "https://www.google.com/maps?q=Kirazlidere%20Mahallesi%20Kadem%20Sokak%20No%3A5%20Merkez%20Amasya&output=embed",
+    "https://www.google.com/maps?q=%C3%96zel%20B%C3%BCy%C3%BCk%20Ad%C4%B1m%20%C3%96zel%20E%C4%9Fitim%20ve%20Rehabilitasyon%20Merkezi%20Kirazl%C4%B1dere%20Mahallesi%20Kadem%20Sokak%20No%3A5%20Merkez%20Amasya&output=embed",
   founder: "Said Süheyl Ermiş",
-  instagram: "#",
+  founderTitle: "Kurucu Fizyoterapist",
+  founderQuote:
+    "Her bireyin güçlü yönlerini fark ederek, ailelerle birlikte ilerliyoruz.",
+  instagram: "https://www.instagram.com/ozelbuyukadimrehabilitasyon/",
 } as const;
 
 export const navigation = [

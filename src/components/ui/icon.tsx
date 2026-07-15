@@ -1,7 +1,7 @@
-import type { IconName } from "@/data/content";
+import type { IconName } from "@/data/services";
 
 type Props = {
-  name: IconName | "phone" | "map" | "arrow" | "menu" | "close" | "mail" | "instagram" | "chevron" | "clock" | "image";
+  name: IconName | "phone" | "map" | "arrow" | "menu" | "close" | "mail" | "whatsapp" | "instagram" | "chevron" | "clock" | "image";
   className?: string;
 };
 
@@ -23,6 +23,7 @@ const iconPaths = {
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   close: <path d="m6 6 12 12M18 6 6 18" />,
   mail: <><rect x="3.5" y="5" width="17" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></>,
+  whatsapp: <><path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.5L3.5 20.5l1.4-4.2A8.5 8.5 0 1 1 20.5 11.6Z" /><path d="M8.2 7.7c.2-.5.4-.5.7-.5h.5c.2 0 .4.1.5.4l.7 1.6c.1.3.1.5-.1.7l-.5.6c.5 1 1.3 1.8 2.3 2.3l.6-.5c.2-.2.4-.2.7-.1l1.6.7c.3.1.4.3.4.5v.5c0 .3 0 .5-.5.7-.5.2-1.1.3-1.7.1-2.7-.8-4.8-2.9-5.6-5.6-.2-.6-.1-1.2.1-1.7Z" /></>,
   instagram: <><rect x="4" y="4" width="16" height="16" rx="4" /><circle cx="12" cy="12" r="3.5" /><circle cx="17.3" cy="6.8" r=".6" fill="currentColor" /></>,
   chevron: <path d="m7 10 5 5 5-5" />,
   clock: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3.3 2" /></>,

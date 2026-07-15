@@ -1,4 +1,4 @@
-import type { Service } from "@/data/content";
+import type { Service } from "@/data/services";
 import { ServiceCard } from "@/components/blocks/service-card";
 import styles from "./service-marquee.module.css";
 

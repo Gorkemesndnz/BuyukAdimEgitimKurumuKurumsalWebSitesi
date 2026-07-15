@@ -10,5 +10,7 @@ export interface Step {
 export interface FirstStepsSectionProps {
   eyebrow?: string;
   heading?: string;
+  description?: string;
+  sectionId?: string;
   steps: Step[];
 }

@@ -1,36 +1,60 @@
 import { Icon } from "@/components/ui/icon";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { reasons } from "@/data/content";
+import { ShineBorder } from "@/components/ui/shine-border";
+import { homeReasons } from "@/data/home";
+import { siteConfig } from "@/data/site";
+
+const shineColors = ["#0d7a87", "#0db3c9", "#8fe3e8", "#007a92"];
 
 export function HomeWhyUsSection() {
   return (
     <section className="container-page section-space">
-      <div className="grid gap-10 lg:grid-cols-[1fr_.95fr] lg:items-center">
-        <div className="relative min-h-80 overflow-hidden rounded-[2rem] bg-brand p-8 text-white sm:p-10">
-          <div className="absolute -right-14 -top-14 h-64 w-64 rounded-full border-[2.3rem] border-white/12" />
+      <div className="grid gap-10 lg:grid-cols-[1fr_.95fr] lg:items-start">
+        <aside className="relative min-h-80 overflow-hidden rounded-[2rem] bg-[linear-gradient(135deg,#00677c_0%,#007a92_52%,#0b9aae_100%)] p-8 text-white sm:p-10 lg:sticky lg:top-28 lg:self-start">
           <div className="dot-grid absolute bottom-0 left-0 h-36 w-36 opacity-30" />
-          <Icon name="heart" className="absolute bottom-10 right-10 h-28 w-28 text-white/25" />
           <span className="relative text-xs font-extrabold uppercase tracking-[0.13em] text-white/80">
-            Özel Büyük Adım yaklaşımı
+            Kurucumuzdan
           </span>
           <blockquote className="relative mt-7 max-w-md text-3xl font-extrabold leading-tight tracking-[-0.05em]">
-            “Her bireyin güçlü yönlerini fark ederek, ailelerle birlikte ilerliyoruz.”
+            “{siteConfig.founderQuote}”
           </blockquote>
-          <p className="relative mt-6 text-sm text-white/75">Yönetim Kadromuz</p>
-        </div>
+          <footer className="relative mt-7 flex items-center gap-3 border-t border-white/20 pt-5">
+            <div
+              aria-hidden="true"
+              className="flex size-10 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/10 text-xs font-extrabold tracking-wide text-white"
+            >
+              SE
+            </div>
+            <div className="text-sm leading-5">
+              <cite className="block not-italic font-bold text-white">{siteConfig.founder}</cite>
+              <span className="text-white/75">{siteConfig.founderTitle}</span>
+            </div>
+          </footer>
+        </aside>
 
         <div>
           <SectionHeading
             eyebrow="Neden Büyük Adım?"
-            title="Güvene dayalı, destekleyici bir süreç."
-            description="Kurum kimliğimizi; bireye saygı, uzmanlık ve aileyle iletişim ilkeleri şekillendirir."
+            title="Güvene dayalı, bireye özel bir yolculuk."
+            description="Büyük Adım yaklaşımını; bireysel planlama, aileyle açık iletişim, güvenli öğrenme ortamı ve düzenli gelişim takibi şekillendirir."
           />
-          <div className="mt-7 grid gap-3 sm:grid-cols-2">
-            {reasons.map((reason) => (
-              <article key={reason.title} className="rounded-2xl border border-line bg-white p-5">
-                <Icon name={reason.icon} className="h-6 w-6 text-brand" />
-                <h3 className="mt-4 font-extrabold text-ink">{reason.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-ink-soft">{reason.description}</p>
+          <div className="mt-7 grid gap-4 sm:grid-cols-2">
+            {homeReasons.map((reason, index) => (
+              <article
+                key={reason.title}
+                className={`group relative overflow-hidden rounded-2xl bg-white p-5 shadow-[0_12px_28px_rgba(0,93,115,0.06)] ${index % 2 === 1 ? "lg:translate-y-6" : ""}`}
+              >
+                <ShineBorder
+                  shineColor={shineColors}
+                  borderWidth={1.25}
+                  duration={9}
+                  className="opacity-0 transition-opacity duration-300 motion-safe:[animation-play-state:paused] group-hover:opacity-100 group-hover:motion-safe:[animation-play-state:running]"
+                />
+                <div className="relative flex items-center gap-3">
+                  <Icon name={reason.icon} className="h-6 w-6 shrink-0 text-brand" />
+                  <h3 className="font-extrabold text-ink">{reason.title}</h3>
+                </div>
+                <p className="relative mt-3 text-sm leading-6 text-ink-soft">{reason.description}</p>
               </article>
             ))}
           </div>

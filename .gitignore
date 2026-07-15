@@ -19,6 +19,8 @@ next-env.d.ts
 # Logs and tool artifacts
 *.log
 .playwright-cli/
+playwright-report/
+test-results/
 
 # Hosting and operating system files
 .vercel/

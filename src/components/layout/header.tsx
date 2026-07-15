@@ -30,9 +30,14 @@ export function Header() {
         </nav>
 
         <div className="hidden items-center justify-self-end gap-2 md:flex">
-          <a href={siteConfig.whatsappHref} target="_blank" rel="noreferrer" className="focus-ring inline-flex h-10 w-10 items-center justify-center rounded-full bg-brand text-white shadow-[0_8px_18px_rgba(0,122,146,0.24)] transition hover:-translate-y-0.5 hover:bg-brand-dark lg:h-11 lg:w-11" aria-label="WhatsApp üzerinden iletişim" title="WhatsApp">
-            <Icon name="message" className="h-[1.1rem] w-[1.1rem]" />
+          <a href={siteConfig.whatsappHref} target="_blank" rel="noreferrer" className="focus-ring inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_8px_18px_rgba(37,211,102,0.28)] transition hover:-translate-y-0.5 hover:bg-[#1ebe5d] lg:h-11 lg:w-11" aria-label="WhatsApp üzerinden iletişim" title="WhatsApp">
+            <Icon name="whatsapp" className="h-[1.1rem] w-[1.1rem]" />
           </a>
+          {siteConfig.instagram ? (
+            <a href={siteConfig.instagram} target="_blank" rel="noopener noreferrer" className="focus-ring inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/80 bg-white/60 text-[#b73580] shadow-[0_5px_14px_rgba(0,76,94,0.07)] transition hover:-translate-y-0.5 hover:bg-white lg:h-11 lg:w-11" aria-label="Instagram" title="Instagram">
+              <Icon name="instagram" className="h-[1.05rem] w-[1.05rem]" />
+            </a>
+          ) : null}
           <Link href="/iletisim" className="focus-ring inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/80 bg-white/60 text-brand-dark shadow-[0_5px_14px_rgba(0,76,94,0.07)] transition hover:-translate-y-0.5 hover:bg-white lg:h-11 lg:w-11" aria-label="İletişim sayfası" title="İletişim">
             <Icon name="phone" className="h-[1.05rem] w-[1.05rem]" />
           </Link>
@@ -59,7 +64,7 @@ export function Header() {
                 <Icon name="phone" className="h-4 w-4" /> Ara
               </a>
               <a href={siteConfig.whatsappHref} target="_blank" rel="noreferrer" className="focus-ring inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand font-bold text-white">
-                <Icon name="message" className="h-4 w-4" /> WhatsApp
+                <Icon name="whatsapp" className="h-4 w-4" /> WhatsApp
               </a>
             </div>
           </nav>

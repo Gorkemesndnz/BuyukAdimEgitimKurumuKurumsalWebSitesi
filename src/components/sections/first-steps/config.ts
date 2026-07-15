@@ -6,8 +6,8 @@ export const firstStepsVisualConfig = {
     rootMargin: "-10% 0px -10% 0px",
   },
   cardMotion: {
-    hidden: { opacity: 0.14, y: 24, scale: 0.985 },
-    visible: { opacity: 1, y: 0, scale: 1 },
+    hidden: { y: 24, scale: 0.985 },
+    visible: { y: 0, scale: 1 },
     transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] as const },
   },
 } as const;

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { Service } from "@/data/content";
+import type { Service } from "@/data/services";
 import { Icon } from "@/components/ui/icon";
 import { ShineBorder } from "@/components/ui/shine-border";
 

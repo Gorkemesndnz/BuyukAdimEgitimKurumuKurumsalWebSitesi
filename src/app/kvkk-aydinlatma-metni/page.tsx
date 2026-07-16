@@ -45,8 +45,8 @@ export default function KvkkNoticePage() {
         <div className="mt-8 grid gap-10">
           {sections.map((section) => (
             <section key={section.title}>
-              <h2 className="text-2xl font-extrabold tracking-[-0.035em] text-ink">{section.title}</h2>
-              <p className="mt-3 text-base leading-8 text-ink-soft">{section.body}</p>
+              <h2 className="heading-subsection text-ink">{section.title}</h2>
+              <p className="body-text mt-3 text-ink-soft">{section.body}</p>
             </section>
           ))}
         </div>

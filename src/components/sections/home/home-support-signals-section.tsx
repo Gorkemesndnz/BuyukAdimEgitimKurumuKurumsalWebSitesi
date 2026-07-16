@@ -85,10 +85,10 @@ export function HomeSupportSignalsSection() {
                 <span className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-sky text-brand">
                   <Icon name={signal.icon} className="h-5 w-5" />
                 </span>
-                <h3 className="relative mt-5 text-lg font-extrabold tracking-[-0.035em] text-ink">
+                <h3 className="heading-card relative mt-5 text-ink">
                   {signal.title}
                 </h3>
-                <p className="relative mt-3 text-sm leading-6 text-ink-soft">{signal.description}</p>
+                <p className="body-text-small relative mt-3 text-ink-soft">{signal.description}</p>
               </motion.article>
             ))}
           </div>

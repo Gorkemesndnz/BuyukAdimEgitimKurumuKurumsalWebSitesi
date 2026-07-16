@@ -76,8 +76,8 @@ export default async function ArticlePage({ params }: Props) {
         <div className="container-page grid gap-8 lg:grid-cols-[.94fr_1.06fr] lg:items-center">
           <div>
             <span className="inline-flex rounded-full bg-white px-3 py-1 text-xs font-extrabold text-brand-dark">{article.category}</span>
-            <h1 className="mt-4 max-w-4xl text-4xl font-extrabold tracking-[-0.06em] text-ink sm:text-5xl xl:text-6xl">{article.title}</h1>
-            <p className="mt-4 max-w-2xl text-base leading-8 text-ink-soft sm:text-lg">{article.excerpt}</p>
+            <h1 className="heading-page mt-4 max-w-4xl text-ink">{article.title}</h1>
+            <p className="body-lead mt-4 max-w-2xl text-ink-soft">{article.excerpt}</p>
             <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-bold text-ink-soft">
               <time dateTime={article.publishedAt}>{formatTurkishDate(article.publishedAt)}</time>
               <span>{article.readingTime}</span>
@@ -104,7 +104,7 @@ export default async function ArticlePage({ params }: Props) {
           <aside className="grid gap-4 lg:sticky lg:top-28 lg:col-start-3" aria-label="Benzer blog yazıları">
             <div className="rounded-2xl border border-line bg-white p-5">
               <span className="eyebrow">Benzer içerikler</span>
-              <h2 className="mt-3 text-xl font-extrabold tracking-[-0.04em] text-ink">Aile rehberinden devam edin.</h2>
+              <h2 className="heading-card mt-3 text-ink">Aile rehberinden devam edin.</h2>
               <div className="mt-5 grid gap-3">
                 {relatedArticles.map((relatedArticle) => (
                   <Link
@@ -115,7 +115,7 @@ export default async function ArticlePage({ params }: Props) {
                     <ArticleCover article={relatedArticle} className="h-full min-h-24 rounded-xl" showBadge={false} />
                     <div className="min-w-0 py-2 pr-2">
                       <span className="text-[0.68rem] font-extrabold uppercase tracking-[0.1em] text-brand">{relatedArticle.category}</span>
-                      <h3 className="mt-1 text-sm font-extrabold leading-5 text-ink">{relatedArticle.title}</h3>
+                      <h3 className="heading-card mt-1 text-ink">{relatedArticle.title}</h3>
                       <div className="mt-2 flex items-center gap-2 text-xs font-bold text-ink-soft">
                         <Icon name="clock" className="h-4 w-4" />
                         <span>{relatedArticle.readingTime}</span>

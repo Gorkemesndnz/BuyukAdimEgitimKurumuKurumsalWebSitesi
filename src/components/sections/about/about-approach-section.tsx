@@ -12,7 +12,7 @@ export function AboutApproachSection() {
         className="min-h-80 rounded-[2rem] p-8 text-white sm:p-10"
       >
         <p className="relative text-xs font-extrabold uppercase tracking-[0.13em] text-white/75">{approach.eyebrow}</p>
-        <p className="relative mt-8 max-w-md text-3xl font-extrabold leading-tight tracking-[-0.05em]">{approach.statement}</p>
+        <p className="heading-section relative mt-8 max-w-md">{approach.statement}</p>
       </AboutVisualSurface>
       <div>
         <SectionHeading eyebrow="Biz kimiz?" title={approach.title} description={approach.description} />

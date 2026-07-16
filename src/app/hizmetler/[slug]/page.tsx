@@ -63,8 +63,8 @@ export default async function ServiceDetailPage({ params }: Props) {
           </span>
         </div>
         <div>
-          <p className="text-lg leading-8 text-ink-soft">{service.description}</p>
-          <h2 className="mt-8 text-2xl font-extrabold tracking-[-0.04em] text-ink">Desteklenen beceri alanları</h2>
+          <p className="body-lead text-ink-soft">{service.description}</p>
+          <h2 className="heading-subsection mt-8 text-ink">Desteklenen beceri alanları</h2>
           <ul className="mt-5 grid gap-3">
             {service.focusAreas.map((area) => (
               <li key={area} className="flex items-center gap-3 rounded-xl border border-line bg-white p-4 font-bold text-ink">
@@ -76,7 +76,7 @@ export default async function ServiceDetailPage({ params }: Props) {
           <div className="mt-8"><ButtonLink href="/iletisim" icon>Hizmet hakkında bilgi alın</ButtonLink></div>
         </div>
       </section>
-      <section className="bg-sand"><div className="container-page py-12 text-sm leading-7 text-ink-soft">Bu sayfadaki bilgiler genel bilgilendirme amacı taşır. Hizmet kapsamı ve uygun yönlendirme, kurumla yapılacak görüşme sonrasında netleştirilir.</div></section>
+      <section className="bg-sand"><div className="body-text-small container-page py-12 text-ink-soft">Bu sayfadaki bilgiler genel bilgilendirme amacı taşır. Hizmet kapsamı ve uygun yönlendirme, kurumla yapılacak görüşme sonrasında netleştirilir.</div></section>
       <ContactCta />
     </>
   );

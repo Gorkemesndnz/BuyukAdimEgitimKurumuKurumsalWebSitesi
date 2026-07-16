@@ -35,10 +35,10 @@ export default function ContactPage() {
       <section className="container-page section-space grid gap-10 lg:grid-cols-[minmax(18rem,.72fr)_minmax(0,1.28fr)] lg:items-start lg:gap-14">
         <aside aria-labelledby="contact-options-heading">
           <p className="eyebrow">Doğrudan iletişim</p>
-          <h2 id="contact-options-heading" className="mt-4 max-w-[18rem] text-2xl font-extrabold tracking-[-0.045em] text-ink sm:max-w-md sm:text-4xl">
+          <h2 id="contact-options-heading" className="heading-section mt-4 max-w-[18rem] text-ink sm:max-w-md">
             Size uygun kanaldan ulaşın.
           </h2>
-          <p className="mt-4 max-w-md text-base leading-7 text-ink-soft">
+          <p className="body-text mt-4 max-w-md text-ink-soft">
             Kurum ziyareti, değerlendirme süreci ve eğitim programları hakkındaki sorularınız için buradayız.
           </p>
 

@@ -43,15 +43,46 @@ test("galeri odağı modal içinde tutar ve açan karta geri verir", async ({ pa
   await expect(opener).toBeFocused();
 });
 
-test("iletişim formu tarayıcı doğrulamasını ve sunucu doğrulamasını uygular", async ({ page, request }) => {
+test("iletişim formu alan doğrulamasını, telefon maskesini ve API kontrollerini uygular", async ({ page, request }) => {
   await page.goto("/iletisim");
   await page.getByRole("button", { name: "Tümünü reddet" }).click();
   await expect(page.getByRole("textbox", { name: "Konu" })).toHaveAttribute("placeholder", "Konunuzu girin");
   await expect(page.getByRole("textbox", { name: /Mesajınız/ })).not.toHaveAttribute("required", "");
+
+  const phone = page.getByRole("textbox", { name: "Telefon Numarası" });
+  await phone.fill("");
+  await phone.pressSequentially("5380408420");
+  await expect(phone).toHaveValue("+90 538 040 84 20");
+  await phone.fill("05380408420");
+  await expect(phone).toHaveValue("+90 538 040 84 20");
+  await phone.fill("905380408420");
+  await expect(phone).toHaveValue("+90 538 040 84 20");
+  await phone.fill("+90 538 040 84 20");
+  await expect(phone).toHaveValue("+90 538 040 84 20");
+
   await page.getByRole("button", { name: "Mesajı gönder" }).click();
   await expect(page.getByRole("textbox", { name: "Ad Soyad" })).toBeFocused();
-  const invalid = await request.post("/api/contact", { data: { fullName: "A", phone: "1" } });
-  expect(invalid.status()).toBe(400);
+  await expect(page.getByText("Lütfen adınızı ve soyadınızı girin.")).toBeVisible();
+  await expect(page.getByText("Devam etmek için KVKK aydınlatma metnini onaylayın.")).toBeVisible();
+
+  const validPayload = {
+    fullName: "Ayşe Demir",
+    email: "ayse@example.com",
+    phone: "+90 538 040 84 20",
+    callTime: "10:00 - 11:00",
+    topic: "Bilgi talebi",
+    privacyNoticeAcknowledged: true,
+  };
+  const invalidName = await request.post("/api/contact", { data: { ...validPayload, fullName: "Ayşe" } });
+  expect(invalidName.status()).toBe(400);
+  const invalidEmail = await request.post("/api/contact", { data: { ...validPayload, email: "gecersiz" } });
+  expect(invalidEmail.status()).toBe(400);
+  const invalidPhone = await request.post("/api/contact", { data: { ...validPayload, phone: "+90 212 555 12 12" } });
+  expect(invalidPhone.status()).toBe(400);
+  const missingPrivacyNotice = await request.post("/api/contact", { data: { ...validPayload, privacyNoticeAcknowledged: false } });
+  expect(missingPrivacyNotice.status()).toBe(400);
+  const crossOrigin = await request.post("/api/contact", { headers: { Origin: "https://example.invalid" }, data: validPayload });
+  expect(crossOrigin.status()).toBe(403);
   const honeypot = await request.post("/api/contact", { data: { website: "spam.example" } });
   expect(honeypot.status()).toBe(200);
 });

@@ -12,9 +12,9 @@ export function TeamCard({ member, featured = false }: { member: TeamMember; fea
       </div>
       <div className="p-6">
         <p className="text-sm font-bold text-brand">{member.title}</p>
-        <h3 className="mt-1 text-xl font-extrabold text-ink">{member.name}</h3>
+        <h3 className="heading-card mt-1 text-ink">{member.name}</h3>
         <div className="mt-4 flex flex-wrap gap-2">{member.specialties.map((specialty) => <span key={specialty} className="rounded-full bg-sky px-3 py-1 text-xs font-bold text-brand-dark">{specialty}</span>)}</div>
-        <p className="mt-4 text-sm leading-6 text-ink-soft">{member.bio}</p>
+        <p className="body-text-small mt-4 text-ink-soft">{member.bio}</p>
       </div>
     </article>
   );

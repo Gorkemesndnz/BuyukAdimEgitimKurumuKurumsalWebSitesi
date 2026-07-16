@@ -18,8 +18,8 @@ export function AboutValuesSection() {
               <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand text-white">
                 <Icon name={value.icon} className="h-6 w-6" />
               </span>
-              <h2 className="mt-5 text-xl font-extrabold tracking-[-0.04em] text-ink">{value.title}</h2>
-              <p className="mt-3 text-sm leading-6 text-ink-soft">{value.description}</p>
+              <h2 className="heading-card mt-5 text-ink">{value.title}</h2>
+              <p className="body-text-small mt-3 text-ink-soft">{value.description}</p>
             </article>
           ))}
         </div>

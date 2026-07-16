@@ -121,7 +121,7 @@ export function LayoutGrid({ cards, className }: LayoutGridProps) {
                 </button>
                 <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 16 }} transition={{ delay: 0.12, duration: 0.3 }} className="absolute inset-x-0 bottom-0 z-10 p-6 text-white sm:p-10">
                   {selected.eyebrow ? <span className="text-xs font-extrabold uppercase tracking-[0.13em] text-aqua">{selected.eyebrow}</span> : null}
-                  <h2 id="gallery-dialog-title" className="mt-2 text-3xl font-extrabold tracking-[-0.05em] sm:text-4xl">{selected.title}</h2>
+                  <h2 id="gallery-dialog-title" className="heading-section mt-2">{selected.title}</h2>
                   {selected.content ? <div className="mt-3 max-w-2xl text-sm leading-6 text-white/75">{selected.content}</div> : null}
                 </motion.div>
               </motion.div>
@@ -142,7 +142,7 @@ export function LayoutGrid({ cards, className }: LayoutGridProps) {
               <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/5 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 p-5 text-white sm:p-6">
                 {card.eyebrow ? <span className="text-[0.68rem] font-extrabold uppercase tracking-[0.12em] text-white/75">{card.eyebrow}</span> : null}
-                <h2 className="mt-1 text-xl font-extrabold tracking-[-0.035em]">{card.title}</h2>
+                <h2 className="heading-card mt-1">{card.title}</h2>
               </div>
             </motion.button>
           </div>

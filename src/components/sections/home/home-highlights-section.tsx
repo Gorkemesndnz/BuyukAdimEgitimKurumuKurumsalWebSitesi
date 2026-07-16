@@ -13,8 +13,8 @@ export function HomeHighlightsSection() {
             <Icon name={highlight.icon} className="h-5 w-5" />
           </span>
           <div>
-            <h2 className="font-extrabold tracking-[-0.03em] text-ink">{highlight.title}</h2>
-            <p className="mt-1 text-sm leading-5 text-ink-soft">{highlight.description}</p>
+            <h2 className="heading-card text-ink">{highlight.title}</h2>
+            <p className="body-text-small mt-1 text-ink-soft">{highlight.description}</p>
           </div>
         </article>
       ))}

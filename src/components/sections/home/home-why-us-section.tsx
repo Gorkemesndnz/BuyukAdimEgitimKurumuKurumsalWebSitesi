@@ -15,7 +15,7 @@ export function HomeWhyUsSection() {
           <span className="relative text-xs font-extrabold uppercase tracking-[0.13em] text-white/80">
             Kurucumuzdan
           </span>
-          <blockquote className="relative mt-7 max-w-md text-3xl font-extrabold leading-tight tracking-[-0.05em]">
+          <blockquote className="heading-section relative mt-7 max-w-md">
             “{siteConfig.founderQuote}”
           </blockquote>
           <footer className="relative mt-7 flex items-center gap-3 border-t border-white/20 pt-5">
@@ -52,9 +52,9 @@ export function HomeWhyUsSection() {
                 />
                 <div className="relative flex items-center gap-3">
                   <Icon name={reason.icon} className="h-6 w-6 shrink-0 text-brand" />
-                  <h3 className="font-extrabold text-ink">{reason.title}</h3>
+                  <h3 className="heading-card text-ink">{reason.title}</h3>
                 </div>
-                <p className="relative mt-3 text-sm leading-6 text-ink-soft">{reason.description}</p>
+                <p className="body-text-small relative mt-3 text-ink-soft">{reason.description}</p>
               </article>
             ))}
           </div>

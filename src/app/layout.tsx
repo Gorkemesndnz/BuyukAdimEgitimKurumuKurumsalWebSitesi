@@ -2,11 +2,12 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { SiteShell } from "@/components/layout/site-shell";
 import { siteConfig } from "@/data/site";
-import { Geist } from "next/font/google";
+import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { JsonLd } from "@/components/seo/json-ld";
 
-const geist = Geist({subsets:['latin'],variable:'--font-sans'});
+const plusJakartaSans = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
+const playfairDisplay = Playfair_Display({ subsets: ["latin"], variable: "--font-playfair", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.siteUrl),
@@ -63,7 +64,7 @@ const organizationSchema = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="tr" data-scroll-behavior="smooth" className={cn("font-sans", geist.variable)}>
+    <html lang="tr" data-scroll-behavior="smooth" className={cn("font-sans", plusJakartaSans.variable, playfairDisplay.variable)}>
       <body>
         <JsonLd data={organizationSchema} />
         <SiteShell>{children}</SiteShell>

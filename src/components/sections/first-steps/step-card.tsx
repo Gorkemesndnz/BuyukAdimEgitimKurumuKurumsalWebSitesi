@@ -46,8 +46,8 @@ export function StepCard({ step, reduceMotion }: StepCardProps) {
       </div>
 
       <div className="relative px-5 pb-6 pt-5 sm:px-6 sm:pb-7">
-        <h3 className="text-xl font-bold tracking-[-0.035em] text-ink">{step.title}</h3>
-        <p className="mt-3 text-[0.95rem] leading-7 text-ink-soft">{step.description}</p>
+        <h3 className="heading-card text-ink">{step.title}</h3>
+        <p className="body-text mt-3 text-ink-soft">{step.description}</p>
       </div>
     </motion.article>
   );

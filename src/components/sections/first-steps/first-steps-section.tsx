@@ -20,10 +20,10 @@ export function FirstStepsSection({
       <div className="grid gap-12 lg:grid-cols-[0.78fr_1.22fr] lg:items-start lg:gap-16 xl:gap-24">
         <div className="lg:sticky lg:top-32">
           <p className="text-sm font-bold tracking-[0.12em] text-ink-soft">{eyebrow}</p>
-          <h2 id={headingId} className="mt-4 max-w-[12ch] font-serif text-4xl font-bold leading-[1.08] tracking-[-0.045em] text-ink sm:text-5xl lg:text-[3.5rem]">
+          <h2 id={headingId} className="heading-section mt-4 max-w-[12ch] text-ink">
             {heading}
           </h2>
-          {description ? <p className="mt-6 max-w-md text-base leading-7 text-ink-soft">{description}</p> : null}
+          {description ? <p className="body-text mt-6 max-w-md text-ink-soft">{description}</p> : null}
         </div>
 
         <div className="relative grid gap-8 lg:gap-[clamp(4.5rem,9vh,7rem)]">

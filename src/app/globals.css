@@ -11,7 +11,8 @@
   --color-sand: #fbf8f1;
   --color-line: #d8eaed;
   --color-white: #ffffff;
-  --font-sans: Arial, Helvetica, sans-serif;
+  --font-sans: var(--font-jakarta), Arial, Helvetica, sans-serif;
+  --font-display: var(--font-playfair), Georgia, "Times New Roman", serif;
 }
 * {
   box-sizing: border-box;
@@ -24,6 +25,14 @@ html {
 body {
   background: #fbfdfd;
   color: #123d4a;
+  font-family: var(--font-jakarta), Arial, Helvetica, sans-serif;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-playfair), Georgia, "Times New Roman", serif;
+  font-optical-sizing: auto;
 }
 
 ::selection {
@@ -68,6 +77,25 @@ a {
   padding-block: clamp(3.5rem, 6vw, 5.5rem);
 }
 
+.page-intro {
+  background-color: #e7f7fa;
+  background-image:
+    linear-gradient(110deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.34) 38%, rgba(255, 255, 255, 0) 68%),
+    radial-gradient(ellipse 62% 88% at 92% 8%, rgba(13, 179, 201, 0.18) 0%, rgba(13, 179, 201, 0.09) 36%, transparent 70%),
+    radial-gradient(ellipse 56% 72% at 74% 112%, rgba(0, 122, 146, 0.12) 0%, transparent 72%),
+    linear-gradient(135deg, #f4fbfc 0%, #e7f7fa 54%, #dff5f8 100%);
+}
+
+@media (max-width: 639px) {
+  .page-intro {
+    background-image:
+      linear-gradient(105deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.42) 58%, rgba(255, 255, 255, 0.08) 100%),
+      radial-gradient(ellipse 76% 58% at 108% 4%, rgba(13, 179, 201, 0.13) 0%, transparent 72%),
+      radial-gradient(ellipse 64% 48% at 100% 108%, rgba(0, 122, 146, 0.08) 0%, transparent 74%),
+      linear-gradient(135deg, #f4fbfc 0%, #e7f7fa 58%, #dff5f8 100%);
+  }
+}
+
 .eyebrow {
   display: inline-flex;
   align-items: center;
@@ -87,42 +115,89 @@ a {
   content: "";
 }
 
+.heading-hero,
 .display-title {
   max-width: 13ch;
   font-size: clamp(2.25rem, 6vw, 4.85rem);
-  font-weight: 800;
-  letter-spacing: -0.06em;
-  line-height: 0.99;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
 }
 
+.heading-page {
+  font-size: clamp(2.5rem, 5.8vw, 4.75rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.04;
+}
+
+.heading-section,
 .section-title {
   max-width: 17ch;
   font-size: clamp(2rem, 4.5vw, 3.35rem);
-  font-weight: 800;
-  letter-spacing: -0.055em;
-  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.heading-subsection {
+  font-size: clamp(1.55rem, 2.8vw, 2.2rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+
+.heading-card {
+  font-size: clamp(1.2rem, 2vw, 1.5rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.heading-card-featured {
+  font-size: clamp(1.75rem, 3vw, 2.4rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.12;
+}
+
+.body-lead {
+  font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
+  line-height: 1.7;
+}
+
+.body-text {
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.body-text-small {
+  font-size: 0.875rem;
+  line-height: 1.65;
 }
 
 .prose p {
   margin-block: 1rem;
   color: #37616c;
-  font-size: 1.075rem;
+  font-size: 1rem;
   line-height: 1.8;
 }
 
 .prose h2 {
   margin-top: 2.6rem;
   color: #123d4a;
-  font-size: clamp(1.55rem, 3vw, 2.2rem);
-  font-weight: 800;
-  letter-spacing: -0.04em;
+  font-size: clamp(1.65rem, 3vw, 2.2rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
 }
 
 .prose h3 {
   margin-top: 1.75rem;
   color: #123d4a;
   font-size: 1.2rem;
-  font-weight: 800;
+  font-weight: 700;
+  line-height: 1.25;
 }
 
 .prose ul,

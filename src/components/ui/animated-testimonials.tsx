@@ -124,7 +124,7 @@ export function AnimatedTestimonials({
             <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-brand">
               {activeProfile.designation}
             </p>
-            <h3 className="mt-3 text-3xl font-extrabold tracking-[-0.05em] text-ink">
+            <h3 className="heading-section mt-3 text-ink">
               {activeProfile.name}
             </h3>
             <div className="mt-5 flex flex-wrap gap-2">
@@ -134,7 +134,7 @@ export function AnimatedTestimonials({
                 </span>
               ))}
             </div>
-            <p className="mt-7 text-[1.05rem] leading-8 text-ink-soft">{activeProfile.quote}</p>
+            <p className="body-lead mt-7 text-ink-soft">{activeProfile.quote}</p>
           </motion.div>
         </AnimatePresence>
 

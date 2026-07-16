@@ -22,8 +22,8 @@ export function ArticleCard({ article, featured = false, compact = false }: Arti
           <span>{article.readingTime}</span>
           <time dateTime={article.publishedAt} className="text-ink-soft">{formatTurkishDate(article.publishedAt)}</time>
         </div>
-        <h2 className={`mt-3 font-extrabold tracking-[-0.05em] text-ink ${featured ? "text-3xl sm:text-4xl" : "text-2xl"}`}>{article.title}</h2>
-        <p className="mt-3 text-sm leading-6 text-ink-soft">{article.excerpt}</p>
+        <h2 className={`mt-3 text-ink ${featured ? "heading-card-featured" : "heading-card"}`}>{article.title}</h2>
+        <p className="body-text-small mt-3 text-ink-soft">{article.excerpt}</p>
         <span className="mt-6 inline-flex items-center gap-2 text-sm font-extrabold text-brand">
           Yazıyı oku <Icon name="arrow" className="h-4 w-4 transition-transform group-hover:translate-x-1" />
         </span>

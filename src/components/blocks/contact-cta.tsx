@@ -11,7 +11,7 @@ export function ContactCta({ compact = false }: { compact?: boolean }) {
         <div className="relative grid gap-5 lg:grid-cols-[1fr_auto] lg:items-center">
           <div>
             <span className="eyebrow text-white before:bg-white">Birlikte konuşalım</span>
-            <h2 className="mt-3 max-w-xl text-3xl font-extrabold tracking-[-0.05em] sm:text-4xl">Sorularınız için yanınızdayız.</h2>
+            <h2 className="heading-section mt-3 max-w-xl">Sorularınız için yanınızdayız.</h2>
             <p className="mt-3 max-w-2xl text-white">Telefonla arayın, WhatsApp&apos;tan yazın veya uygun olduğunuzda sizi aramamızı isteyin.</p>
           </div>
           <div className="flex flex-wrap gap-3">

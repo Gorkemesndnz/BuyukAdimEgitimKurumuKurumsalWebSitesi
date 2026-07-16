@@ -17,7 +17,7 @@ export function GalleryCard({ item, large = false }: { item: GalleryItem; large?
       {item.image ? <><Image src={item.image} alt={item.title} fill sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition duration-500 group-hover:scale-105" /><div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/5 to-brand/15" /></> : <><div className="absolute inset-0 dot-grid opacity-25" /><div className="absolute left-6 top-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/65"><Icon name="image" className="h-6 w-6" /></div></>}
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/30 to-transparent p-5 text-white">
         <span className="text-[0.65rem] font-extrabold uppercase tracking-[0.12em] text-white/75">{item.tag}</span>
-        <h3 className="mt-1 text-lg font-extrabold">{item.title}</h3>
+        <h3 className="heading-card mt-1">{item.title}</h3>
       </div>
     </div>
   );

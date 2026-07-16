@@ -27,8 +27,8 @@ export function ServiceCard({ service, tabIndex, ariaHidden = false }: ServiceCa
         className="opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 group-active:opacity-100"
       />
       <div className={`flex h-12 w-12 items-center justify-center rounded-2xl ${styles[service.color]}`}><Icon name={service.icon} className="h-6 w-6" /></div>
-      <h3 className="mt-6 text-xl font-extrabold tracking-[-0.04em] text-ink">{service.shortTitle}</h3>
-      <p className="mt-3 text-sm leading-6 text-ink-soft">{service.summary}</p>
+      <h3 className="heading-card mt-6 text-ink">{service.shortTitle}</h3>
+      <p className="body-text-small mt-3 text-ink-soft">{service.summary}</p>
       <span className="mt-6 inline-flex items-center gap-2 text-sm font-extrabold text-brand group-hover:text-brand-dark">Detaylı bilgi <Icon name="arrow" className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
     </Link>
   );

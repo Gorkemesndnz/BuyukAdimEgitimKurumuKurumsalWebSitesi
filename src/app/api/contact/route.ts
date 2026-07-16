@@ -1,15 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-
-const callTimes = new Set([
-  "09:00 - 10:00",
-  "10:00 - 11:00",
-  "11:00 - 12:00",
-  "12:00 - 13:00",
-  "13:00 - 14:00",
-  "14:00 - 15:00",
-  "15:00 - 16:00",
-  "16:00 - 17:00",
-]);
+import { formatTurkishMobile, normalizeText, type ContactFormValues, validateContactForm } from "@/lib/contact-validation";
 
 type ContactPayload = {
   fullName?: unknown;
@@ -21,10 +11,6 @@ type ContactPayload = {
   privacyNoticeAcknowledged?: unknown;
   website?: unknown;
 };
-
-function text(value: unknown, maxLength: number) {
-  return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
-}
 
 export async function POST(request: NextRequest) {
   if (request.headers.get("content-type")?.split(";", 1)[0] !== "application/json") {
@@ -48,27 +34,21 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ message: "Form verisi okunamadı." }, { status: 400 });
   }
 
-  if (text(payload.website, 120)) {
+  if (normalizeText(payload.website, 120)) {
     return NextResponse.json({ success: true });
   }
 
-  const fullName = text(payload.fullName, 80);
-  const email = text(payload.email, 120);
-  const phone = text(payload.phone, 20);
-  const callTime = text(payload.callTime, 20);
-  const topic = text(payload.topic, 100);
-  const message = text(payload.message, 1200);
-  const normalizedPhone = phone.replace(/[^\d+]/g, "");
+  const values: ContactFormValues = {
+    fullName: normalizeText(payload.fullName, 80),
+    email: normalizeText(payload.email, 120),
+    phone: normalizeText(payload.phone, 20),
+    callTime: normalizeText(payload.callTime, 20),
+    topic: normalizeText(payload.topic, 100),
+    privacyNoticeAcknowledged: payload.privacyNoticeAcknowledged === true,
+  };
+  const message = normalizeText(payload.message, 1200);
 
-  const invalid =
-    fullName.length < 2 ||
-    (email.length > 0 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) ||
-    !/^(?:\+?90|0)?5\d{9}$/.test(normalizedPhone) ||
-    !callTimes.has(callTime) ||
-    topic.length < 2 ||
-    payload.privacyNoticeAcknowledged !== true;
-
-  if (invalid) {
+  if (Object.keys(validateContactForm(values)).length > 0) {
     return NextResponse.json({ message: "Lütfen form alanlarını kontrol edin." }, { status: 400 });
   }
 
@@ -85,11 +65,11 @@ export async function POST(request: NextRequest) {
         access_key: accessKey,
         subject: "Web sitesi - Yeni geri dönüş talebi",
         from_name: "Özel Büyük Adım Web Sitesi",
-        "Ad Soyad": fullName,
-        Eposta: email || "Belirtilmedi",
-        Telefon: phone,
-        "Aranma Saati": callTime,
-        Konu: topic,
+        email: values.email || undefined,
+        "Ad Soyad": values.fullName,
+        Telefon: formatTurkishMobile(values.phone),
+        "Aranma Saati": values.callTime,
+        Konu: values.topic,
         Mesaj: message || "Belirtilmedi",
       }),
       cache: "no-store",

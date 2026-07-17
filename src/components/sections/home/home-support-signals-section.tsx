@@ -29,9 +29,6 @@ export function HomeSupportSignalsSection() {
             <p className="relative mt-5 max-w-xl text-[0.98rem] leading-7 text-white/82">
               Her farklılık bir tanı anlamına gelmez. Ancak günlük yaşamda tekrar eden ve sizi düşündüren durumları bir uzmanla konuşmak, izlenebilecek yolu netleştirmeye yardımcı olabilir.
             </p>
-            <p className="relative mt-5 rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-sm leading-6 text-white/85">
-              Bu gözlemler tek başına tanı veya değerlendirme sonucu değildir.
-            </p>
             <div className="relative mt-7 flex flex-wrap gap-3">
               <ButtonLink href="/iletisim" variant="light" icon>
                 Sorunuzu paylaşın

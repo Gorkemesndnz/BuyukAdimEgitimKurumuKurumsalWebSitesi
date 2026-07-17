@@ -91,7 +91,10 @@ export function ConsentProvider({ children }: { children: ReactNode }) {
                 <div className="min-w-0">
                   <h2 id="cookie-consent-heading" className="text-base font-extrabold leading-tight text-ink sm:text-lg">Çerez ve harici içerik tercihleri</h2>
                   <p id="cookie-consent-description" className="mt-1 max-w-3xl text-xs leading-5 text-ink-soft sm:text-sm sm:leading-6">
-                    Site işlevleri için gerekli yerel depolamayı kullanıyoruz. Google Haritalar ve YouTube yalnızca izin verirseniz yüklenir; analitik veya reklam çerezi kullanmıyoruz.
+                    Site işlevleri için gerekli yerel depolamayı kullanıyoruz. Google Haritalar ve YouTube yalnızca izin verirseniz yüklenir; analitik veya reklam çerezi kullanmıyoruz.{" "}
+                    <Link href="/cerez-politikasi" className="focus-ring inline font-extrabold text-brand underline underline-offset-4">
+                      Çerez politikasını inceleyin
+                    </Link>
                   </p>
                 </div>
               </div>
@@ -120,9 +123,6 @@ export function ConsentProvider({ children }: { children: ReactNode }) {
                 </div>
               ) : null}
 
-              <Link href="/cerez-politikasi" className="focus-ring mt-2 inline-flex text-xs font-extrabold text-brand underline underline-offset-4">
-                Çerez politikasını inceleyin
-              </Link>
             </div>
 
             <div className="grid grid-cols-3 items-stretch gap-1.5 sm:gap-2 lg:min-w-[28rem]">

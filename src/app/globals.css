@@ -59,18 +59,17 @@ a {
   margin-inline: auto;
 }
 
-.desktop-call-cta {
-  display: none;
+.navigation-surface {
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 1.45rem;
+  background: rgba(255, 255, 255, 0.42);
+  box-shadow: 0 12px 35px rgba(0, 76, 94, 0.12);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
 }
 
-@media (min-width: 768px) {
-  .desktop-call-cta {
-    display: inline-flex;
-  }
-
-  .mobile-call-cta {
-    display: none;
-  }
+.mobile-contact-bar {
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
 
 .section-space {
@@ -238,15 +237,64 @@ a {
   box-shadow: 0 1.25rem 3.25rem rgba(0, 93, 115, 0.12);
 }
 
+.feedback-surface,
+.launch-overlay {
+  background-color: #e7f7fa;
+  background-image:
+    linear-gradient(115deg, rgba(255, 255, 255, 0.76) 0%, rgba(255, 255, 255, 0.28) 56%, transparent 100%),
+    radial-gradient(circle at 86% 8%, rgba(13, 179, 201, 0.2), transparent 35%),
+    radial-gradient(circle at 12% 92%, rgba(0, 122, 146, 0.11), transparent 34%),
+    linear-gradient(135deg, #f4fbfc 0%, #e7f7fa 58%, #dff5f8 100%);
+}
+
+.feedback-pulse {
+  animation: feedback-pulse 1800ms ease-in-out infinite;
+}
+
+.feedback-enter {
+  animation: feedback-enter 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.brand-loader-ring::after {
+  position: absolute;
+  inset: -3px;
+  border: 2px solid transparent;
+  border-top-color: currentColor;
+  border-radius: 999px;
+  animation: feedback-spin 900ms linear infinite;
+  content: "";
+}
+
+.typing-cursor {
+  animation: typing-cursor 650ms steps(1, end) infinite;
+}
+
+@keyframes feedback-pulse {
+  0%, 100% { opacity: 0.55; transform: scale(0.94); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+
+@keyframes feedback-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes feedback-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes typing-cursor {
+  50% { opacity: 0; }
+}
+
 .hero-progress {
   animation: hero-progress var(--hero-slide-duration) linear forwards;
   transform: scaleX(0);
   transform-origin: left center;
 }
 
-.hero-progress-complete {
-  animation: none;
-  transform: scaleX(1);
+.hero-progress-paused {
+  animation-play-state: paused;
 }
 
 .hero-slide-enter {
@@ -315,6 +363,13 @@ a {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .feedback-pulse,
+  .feedback-enter,
+  .brand-loader-ring::after,
+  .typing-cursor {
+    animation: none;
+  }
+
   .hero-progress {
     animation: none;
     transform: scaleX(1);

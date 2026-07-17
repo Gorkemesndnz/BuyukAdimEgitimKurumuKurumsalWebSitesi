@@ -8,6 +8,7 @@ import { Icon } from "@/components/ui/icon";
 import { services } from "@/data/services";
 import { siteConfig } from "@/data/site";
 import { createPageMetadata } from "@/lib/metadata";
+import { SmartBackLink } from "@/components/navigation/smart-back-link";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -54,7 +55,9 @@ export default async function ServiceDetailPage({ params }: Props) {
   return (
     <>
       <JsonLd data={serviceSchema} />
-      <PageIntro eyebrow="Hizmet alanı" title={service.title} description={service.summary} />
+      <PageIntro eyebrow="Hizmet alanı" title={service.title} description={service.summary}>
+        <SmartBackLink fallbackHref="/hizmetler" fallbackLabel="tüm hizmetlere dön" />
+      </PageIntro>
       <section className="container-page section-space grid gap-10 lg:grid-cols-[.85fr_1.15fr] lg:items-center">
         <div className="relative flex min-h-72 items-center justify-center overflow-hidden rounded-[2rem] bg-brand text-white">
           <div className="dot-grid absolute inset-0 opacity-25" />

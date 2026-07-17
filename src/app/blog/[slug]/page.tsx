@@ -10,6 +10,7 @@ import { articleModuleLoaders, articles } from "@/data/articles";
 import { formatTurkishDate } from "@/lib/date";
 import { createPageMetadata } from "@/lib/metadata";
 import { siteConfig } from "@/data/site";
+import { SmartBackLink } from "@/components/navigation/smart-back-link";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -75,6 +76,7 @@ export default async function ArticlePage({ params }: Props) {
       <header className="bg-sky pb-10 pt-28 sm:pb-14 sm:pt-32">
         <div className="container-page grid gap-8 lg:grid-cols-[.94fr_1.06fr] lg:items-center">
           <div>
+            <div className="mb-6"><SmartBackLink fallbackHref="/blog" fallbackLabel="tüm yazılara dön" /></div>
             <span className="inline-flex rounded-full bg-white px-3 py-1 text-xs font-extrabold text-brand-dark">{article.category}</span>
             <h1 className="heading-page mt-4 max-w-4xl text-ink">{article.title}</h1>
             <p className="body-lead mt-4 max-w-2xl text-ink-soft">{article.excerpt}</p>

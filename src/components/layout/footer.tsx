@@ -7,7 +7,7 @@ import { FooterBackToTop } from "./footer-back-to-top";
 
 export function Footer() {
   return (
-    <footer className="bg-ink pb-24 pt-14 text-white sm:pb-14">
+    <footer className="bg-ink pb-24 pt-14 text-white md:pb-14">
       <div className="container-page grid gap-10 lg:grid-cols-[1.15fr_.8fr_1fr] lg:gap-14">
         <div>
           <BrandMark inverted />

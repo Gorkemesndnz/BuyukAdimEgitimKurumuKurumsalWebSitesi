@@ -1,7 +1,7 @@
 import type { IconName } from "@/data/services";
 
 type Props = {
-  name: IconName | "phone" | "map" | "arrow" | "menu" | "close" | "mail" | "whatsapp" | "instagram" | "chevron" | "clock" | "image";
+  name: IconName | "phone" | "map" | "arrow" | "menu" | "close" | "mail" | "whatsapp" | "instagram" | "chevron" | "clock" | "image" | "wifi-off" | "check";
   className?: string;
 };
 
@@ -28,6 +28,8 @@ const iconPaths = {
   chevron: <path d="m7 10 5 5 5-5" />,
   clock: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3.3 2" /></>,
   image: <><rect x="3.5" y="4.5" width="17" height="15" rx="2" /><circle cx="8.5" cy="9" r="1.5" /><path d="m4 17 4.5-4 3.2 2.7 2.4-2 5.9 4.8" /></>,
+  "wifi-off": <><path d="m3 3 18 18" /><path d="M8.5 8.6A10.7 10.7 0 0 1 21 10.5M3 10.5a14.7 14.7 0 0 1 2.8-1.7M6.5 14a9 9 0 0 1 6.8-2.4M17.5 14a9.4 9.4 0 0 1 .9.6M9.5 17.5a3.8 3.8 0 0 1 5 0M12 21h.01" /></>,
+  check: <><circle cx="12" cy="12" r="9" /><path d="m8 12 2.7 2.7L16.5 9" /></>,
 };
 
 export function Icon({ name, className = "" }: Props) {

@@ -24,9 +24,135 @@ test("mobil menü route geçişinden sonra kapanır", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page.getByRole("button", { name: "Menüyü aç" }).click();
-  await page.getByRole("navigation", { name: "Mobil menü" }).getByRole("link", { name: "Galeri" }).click();
+  const mobileMenu = page.getByRole("navigation", { name: "Mobil menü" });
+  await expect(mobileMenu.getByRole("link")).toHaveCount(6);
+  await expect(mobileMenu.getByRole("link", { name: "Ara", exact: true })).toHaveCount(0);
+  await expect(mobileMenu.getByRole("link", { name: "WhatsApp", exact: true })).toHaveCount(0);
+  await mobileMenu.getByRole("link", { name: "Galeri" }).click();
   await expect(page).toHaveURL(/\/galeri$/);
   await expect(page.getByRole("navigation", { name: "Mobil menü" })).toBeHidden();
+});
+
+test("mobil menü dış alan ve Escape ile kapanır, odağı geri verir", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const opener = page.getByRole("button", { name: "Menüyü aç" });
+
+  await opener.click();
+  await expect(page.getByRole("dialog", { name: "Mobil menü" })).toBeVisible();
+  await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
+  await expect(page.getByRole("navigation", { name: "Mobil menü" }).getByRole("link").first()).toBeFocused();
+  await page.getByRole("button", { name: "Mobil menüyü kapat" }).click({ position: { x: 8, y: 500 } });
+  await expect(page.getByRole("dialog", { name: "Mobil menü" })).toBeHidden();
+  await expect(opener).toBeFocused();
+
+  await opener.click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "Mobil menü" })).toBeHidden();
+  await expect(opener).toBeFocused();
+  await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
+});
+
+test("detay sayfaları doğrudan girişte listeye, site içi girişte önceki sayfaya döner", async ({ page }) => {
+  await page.goto("/blog/ram-sureci-rehberi");
+  await page.getByRole("button", { name: /Önceki sayfaya dön/ }).click();
+  await expect(page).toHaveURL(/\/blog$/);
+
+  await page.goto("/hizmetler/fizik-tedavi");
+  await page.getByRole("button", { name: /Önceki sayfaya dön/ }).click();
+  await expect(page).toHaveURL(/\/hizmetler$/);
+
+  await page.goto("/");
+  await page.locator('a[href="/blog/ram-sureci-rehberi"]').first().click();
+  await expect(page).toHaveURL(/\/blog\/ram-sureci-rehberi$/);
+  await page.getByRole("button", { name: /Önceki sayfaya dön/ }).click();
+  await expect(page).toHaveURL(/\/$/);
+});
+
+test("hero slaytları mobilde sabit kalır ve iletişim kontrolleri çakışmaz", async ({ page }) => {
+  const viewports = [
+    { width: 320, height: 700 },
+    { width: 390, height: 844 },
+    { width: 700, height: 900 },
+    { width: 1440, height: 900 },
+  ];
+
+  for (const viewport of viewports) {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    const rejectCookies = page.getByRole("button", { name: "Tümünü reddet" });
+    if (await rejectCookies.isVisible()) await rejectCookies.click();
+    const hero = page.getByRole("region", { name: "Öne çıkan bilgiler" });
+    const callLink = hero.getByRole("link", { name: /Hemen arayın/ });
+    await expect(callLink).toHaveAttribute("href", "tel:+903582127999");
+
+    const measurements: Array<{ height: number; ctaTop: number }> = [];
+    for (let index = 1; index <= 3; index += 1) {
+      await hero.getByRole("tab", { name: `${index}. slaytı göster` }).click();
+      await page.waitForTimeout(900);
+      const heroBox = await hero.boundingBox();
+      const ctaBox = await callLink.boundingBox();
+      const ctaDocumentTop = await callLink.evaluate((element) => element.getBoundingClientRect().top + window.scrollY);
+      expect(heroBox).not.toBeNull();
+      expect(ctaBox).not.toBeNull();
+      measurements.push({ height: heroBox!.height, ctaTop: ctaDocumentTop });
+    }
+
+    expect(Math.max(...measurements.map(({ height }) => height)) - Math.min(...measurements.map(({ height }) => height))).toBeLessThanOrEqual(2);
+    expect(Math.max(...measurements.map(({ ctaTop }) => ctaTop)) - Math.min(...measurements.map(({ ctaTop }) => ctaTop))).toBeLessThanOrEqual(2);
+
+    if (viewport.width < 768) {
+      const controlsBox = await hero.getByRole("tablist", { name: "Hero slaytları" }).boundingBox();
+      const quickBarBox = await page.getByRole("complementary", { name: "Hızlı iletişim" }).boundingBox();
+      expect(controlsBox).not.toBeNull();
+      expect(quickBarBox).not.toBeNull();
+      expect(controlsBox!.y + controlsBox!.height <= quickBarBox!.y || controlsBox!.y >= quickBarBox!.y + quickBarBox!.height).toBe(true);
+    }
+  }
+});
+
+test("hero otomatik geçişi duraklatır ve azaltılmış hareket tercihini korur", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const hero = page.getByRole("region", { name: "Öne çıkan bilgiler" });
+  const firstTab = hero.getByRole("tab", { name: "1. slaytı göster" });
+  await hero.getByRole("button", { name: "Slaytları duraklat" }).click();
+  await page.mouse.move(0, 0);
+  await page.locator("body").focus();
+  await page.waitForTimeout(7200);
+  await expect(firstTab).toHaveAttribute("aria-selected", "true");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await page.waitForTimeout(7200);
+  await expect(hero.getByRole("tab", { name: "1. slaytı göster" })).toHaveAttribute("aria-selected", "true");
+});
+
+test("mobil hızlı iletişim çubuğu doğru aksiyonları ve breakpoint davranışını korur", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+
+  const quickContact = page.getByRole("complementary", { name: "Hızlı iletişim" });
+  await expect(quickContact).toBeVisible();
+  await expect(quickContact.getByRole("link", { name: "Ara", exact: true })).toHaveAttribute("href", "tel:+903582127999");
+  await expect(quickContact.getByRole("link", { name: "WhatsApp", exact: true })).toHaveAttribute("href", /^https:\/\/wa\.me\//);
+  await expect(quickContact.getByRole("link", { name: "Yol Tarifi", exact: true })).toHaveAttribute("href", /^https:\/\/www\.google\.com\/maps\/dir\//);
+
+  const touchTargets = await quickContact.locator("a").evaluateAll((links) =>
+    links.map((link) => {
+      const rect = link.getBoundingClientRect();
+      return { width: rect.width, height: rect.height };
+    }),
+  );
+  expect(touchTargets.every(({ width, height }) => width >= 44 && height >= 44)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+
+  await page.setViewportSize({ width: 700, height: 900 });
+  await expect(quickContact).toBeVisible();
+
+  await page.setViewportSize({ width: 768, height: 900 });
+  await expect(quickContact).toBeHidden();
+  await expect(page.getByRole("navigation", { name: "Ana menü" })).toBeVisible();
 });
 
 test("galeri odağı modal içinde tutar ve açan karta geri verir", async ({ page }) => {

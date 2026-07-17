@@ -1,15 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useReducedMotion } from "motion/react";
 import { BrandEmblem } from "@/components/ui/brand-emblem";
 import { SpinningText } from "@/components/ui/spinning-text";
 import { TypingAnimation } from "@/components/ui/typing-animation";
+import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 
 const SESSION_KEY = "buyuk-adim-welcome-shown";
 
 export function LaunchOverlay() {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = usePrefersReducedMotion();
   const [isVisible, setIsVisible] = useState(false);
 
   const dismiss = useCallback(() => {

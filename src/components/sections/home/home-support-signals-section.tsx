@@ -1,7 +1,4 @@
-"use client";
-
 import Link from "next/link";
-import { motion, useReducedMotion, type Variants } from "motion/react";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Icon } from "@/components/ui/icon";
 import { ShineBorder } from "@/components/ui/shine-border";
@@ -9,34 +6,14 @@ import { supportSignals } from "@/data/home";
 
 const shineColors = ["#0d7a87", "#0db3c9", "#8fe3e8", "#007a92"];
 
-const containerVariants: Variants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.1 } },
-};
-
-const itemVariants: Variants = {
-  hidden: { y: 12 },
-  visible: {
-    y: 0,
-    transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
-  },
-};
-
 export function HomeSupportSignalsSection() {
-  const shouldReduceMotion = Boolean(useReducedMotion());
-
   return (
     <section className="bg-sky/70" aria-labelledby="support-signals-heading">
       <div className="container-page section-space">
-        <motion.div
+        <div
           className="grid gap-5 lg:grid-cols-[0.82fr_1.18fr] lg:items-stretch"
-          variants={containerVariants}
-          initial={shouldReduceMotion ? false : "hidden"}
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.25 }}
         >
-          <motion.div
-            variants={itemVariants}
+          <div
             className="relative overflow-hidden rounded-[2rem] bg-[linear-gradient(145deg,#005e73_0%,#007a92_58%,#0b9aae_100%)] p-7 text-white sm:p-9"
           >
             <div className="dot-grid absolute -bottom-5 -right-5 h-40 w-40 opacity-25" aria-hidden="true" />
@@ -67,13 +44,12 @@ export function HomeSupportSignalsSection() {
                 <Icon name="arrow" className="h-4 w-4" />
               </Link>
             </div>
-          </motion.div>
+          </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             {supportSignals.map((signal) => (
-              <motion.article
+              <article
                 key={signal.title}
-                variants={itemVariants}
                 className="group relative overflow-hidden rounded-[1.75rem] border border-line bg-white p-6"
               >
                 <ShineBorder
@@ -89,10 +65,10 @@ export function HomeSupportSignalsSection() {
                   {signal.title}
                 </h3>
                 <p className="body-text-small relative mt-3 text-ink-soft">{signal.description}</p>
-              </motion.article>
+              </article>
             ))}
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

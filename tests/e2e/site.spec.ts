@@ -83,7 +83,7 @@ test("hero slaytları mobilde sabit kalır ve iletişim kontrolleri çakışmaz"
     const rejectCookies = page.getByRole("button", { name: "Tümünü reddet" });
     if (await rejectCookies.isVisible()) await rejectCookies.click();
     const hero = page.getByRole("region", { name: "Öne çıkan bilgiler" });
-    const callLink = hero.getByRole("link", { name: /Hemen arayın/ });
+    const callLink = hero.getByRole("link", { name: /Hemen Arayın/ });
     await expect(callLink).toHaveAttribute("href", "tel:+903582127999");
 
     const measurements: Array<{ height: number; ctaTop: number }> = [];
@@ -111,21 +111,32 @@ test("hero slaytları mobilde sabit kalır ve iletişim kontrolleri çakışmaz"
   }
 });
 
-test("hero otomatik geçişi duraklatır ve azaltılmış hareket tercihini korur", async ({ page }) => {
+test("hero ilerleme göstergesi dolar, otomatik geçiş ve azaltılmış hareket tercihi çalışır", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   const hero = page.getByRole("region", { name: "Öne çıkan bilgiler" });
   const firstTab = hero.getByRole("tab", { name: "1. slaytı göster" });
-  await hero.getByRole("button", { name: "Slaytları duraklat" }).click();
-  await page.mouse.move(0, 0);
-  await page.locator("body").focus();
+  await expect(hero.getByRole("button", { name: /Slaytları (duraklat|devam ettir)/ })).toHaveCount(0);
+  await expect(firstTab.locator(".hero-progress")).toHaveCSS("animation-name", "hero-progress");
   await page.waitForTimeout(7200);
-  await expect(firstTab).toHaveAttribute("aria-selected", "true");
+  await expect(hero.getByRole("tab", { name: "2. slaytı göster" })).toHaveAttribute("aria-selected", "true");
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.reload();
   await page.waitForTimeout(7200);
   await expect(hero.getByRole("tab", { name: "1. slaytı göster" })).toHaveAttribute("aria-selected", "true");
+});
+
+test("robots ve llms metinleri botlar için erişilebilirdir", async ({ request }) => {
+  const robots = await request.get("/robots.txt");
+  expect(robots.status()).toBe(200);
+  expect(robots.headers()["content-type"]).toContain("text/plain");
+  expect(await robots.text()).toContain("Sitemap: https://buyukadimrehabilitasyon.com/sitemap.xml");
+
+  const llms = await request.get("/llms.txt");
+  expect(llms.status()).toBe(200);
+  expect(llms.headers()["content-type"]).toContain("text/plain");
+  expect(await llms.text()).toContain("# Özel Büyük Adım Eğitim ve Rehabilitasyon Merkezi");
 });
 
 test("mobil hızlı iletişim çubuğu doğru aksiyonları ve breakpoint davranışını korur", async ({ page }) => {
@@ -221,6 +232,69 @@ test("harici içerikler izin verilene kadar yüklenmez ve tercih kalıcıdır", 
   await expect(page.locator('iframe[title="Özel Büyük Adım kurum konumu"]')).toBeVisible();
   await page.reload();
   await expect(page.locator('iframe[title="Özel Büyük Adım kurum konumu"]')).toBeVisible();
+});
+
+test("çerez paneli tüm ekranlarda kompakt kalır ve aksiyonları aynı sırada gösterir", async ({ page }) => {
+  const storageKey = "buyuk-adim-cookie-preferences-v1";
+  const viewports = [
+    { width: 320, height: 700 },
+    { width: 390, height: 844 },
+    { width: 700, height: 900 },
+    { width: 1440, height: 900 },
+  ];
+
+  for (const viewport of viewports) {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    await page.evaluate((key) => window.localStorage.removeItem(key), storageKey);
+    await page.reload();
+    await expect(page.locator(".launch-overlay")).toBeHidden();
+
+    const panel = page.locator('section[aria-labelledby="cookie-consent-heading"]');
+    await expect(panel).toBeVisible();
+    const actions = [
+      page.getByRole("button", { name: "Tümünü reddet" }),
+      page.getByRole("button", { name: "Tercihler", exact: true }),
+      page.getByRole("button", { name: "Tümünü kabul et" }),
+    ];
+    const actionBoxes = await Promise.all(actions.map((action) => action.boundingBox()));
+    expect(actionBoxes.every((box) => box && box.height >= 44)).toBe(true);
+    expect(Math.max(...actionBoxes.map((box) => box!.y)) - Math.min(...actionBoxes.map((box) => box!.y))).toBeLessThanOrEqual(1);
+
+    const panelBox = await panel.boundingBox();
+    expect(panelBox).not.toBeNull();
+    expect(panelBox!.x).toBeLessThanOrEqual(16);
+    expect(viewport.width - panelBox!.x - panelBox!.width).toBeLessThanOrEqual(16);
+    expect(panelBox!.height).toBeLessThanOrEqual(320);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+
+    if (viewport.width < 768) {
+      const quickBarBox = await page.getByRole("complementary", { name: "Hızlı iletişim" }).boundingBox();
+      expect(quickBarBox).not.toBeNull();
+      expect(panelBox!.y + panelBox!.height).toBeLessThanOrEqual(quickBarBox!.y);
+    }
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Tercihler", exact: true }).click();
+  const openPanel = page.locator('section[aria-labelledby="cookie-consent-heading"]');
+  const openActions = [
+    page.getByRole("button", { name: "Tümünü reddet" }),
+    page.getByRole("button", { name: "Tercihleri kaydet" }),
+    page.getByRole("button", { name: "Tümünü kabul et" }),
+  ];
+  const openActionBoxes = await Promise.all(openActions.map((action) => action.boundingBox()));
+  expect(Math.max(...openActionBoxes.map((box) => box!.y)) - Math.min(...openActionBoxes.map((box) => box!.y))).toBeLessThanOrEqual(1);
+  const openPanelBox = await openPanel.boundingBox();
+  expect(openPanelBox).not.toBeNull();
+  expect(openPanelBox!.height).toBeLessThanOrEqual(844 - 112);
+
+  await page.getByRole("checkbox", { name: /Harici içerikler/ }).check();
+  await page.getByRole("button", { name: "Tercihleri kaydet" }).click();
+  await expect(openPanel).toBeHidden();
+  await page.reload();
+  await expect(openPanel).toBeHidden();
+  expect(await page.evaluate((key) => window.localStorage.getItem(key), storageKey)).toBe("accepted");
 });
 
 test("bilinmeyen route özel 404 sayfasını döndürür", async ({ page }) => {

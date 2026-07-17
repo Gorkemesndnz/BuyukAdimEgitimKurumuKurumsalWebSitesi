@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useReducedMotion } from "motion/react";
+import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { cn } from "@/lib/utils";
 
 type TypingAnimationProps = {
@@ -13,7 +13,7 @@ type TypingAnimationProps = {
 };
 
 export function TypingAnimation({ children, className, delay = 180, typeSpeed = 42, showCursor = true }: TypingAnimationProps) {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = usePrefersReducedMotion();
   const [visibleCharacters, setVisibleCharacters] = useState(reduceMotion ? children.length : 0);
 
   useEffect(() => {

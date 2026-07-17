@@ -1,7 +1,4 @@
-"use client";
-
 import type { CSSProperties } from "react";
-import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
 type SpinningTextProps = {
@@ -14,16 +11,17 @@ type SpinningTextProps = {
 };
 
 export function SpinningText({ children, duration = 20, reverse = false, radius = 5.4, className, style }: SpinningTextProps) {
-  const reduceMotion = useReducedMotion();
   const text = Array.isArray(children) ? children.join("") : children;
   const letters = Array.from(`${text} `);
 
   return (
-    <motion.div
-      className={cn("relative", className)}
-      style={style}
-      animate={reduceMotion ? undefined : { rotate: reverse ? -360 : 360 }}
-      transition={reduceMotion ? undefined : { repeat: Infinity, ease: "linear", duration }}
+    <div
+      className={cn("spinning-text relative", className)}
+      style={{
+        "--spinning-text-duration": `${duration}s`,
+        "--spinning-text-direction": reverse ? "reverse" : "normal",
+        ...style,
+      } as CSSProperties}
     >
       {letters.map((letter, index) => (
         <span
@@ -44,6 +42,6 @@ export function SpinningText({ children, duration = 20, reverse = false, radius 
         </span>
       ))}
       <span className="sr-only">{text}</span>
-    </motion.div>
+    </div>
   );
 }

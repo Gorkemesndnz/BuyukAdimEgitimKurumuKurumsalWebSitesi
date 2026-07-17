@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, ArrowRight, Footprints } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 
 export type AnimatedTestimonial = {
   id: string;
@@ -34,7 +34,7 @@ export function AnimatedTestimonials({
 }: AnimatedTestimonialsProps) {
   const [active, setActive] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const shouldReduceMotion = Boolean(useReducedMotion());
+  const shouldReduceMotion = usePrefersReducedMotion();
   const itemCount = testimonials.length;
 
   useEffect(() => {
@@ -67,22 +67,16 @@ export function AnimatedTestimonials({
           const rotation = rotations[index % rotations.length];
 
           return (
-            <motion.div
+            <div
               key={testimonial.id}
-              className="absolute inset-0 origin-bottom overflow-hidden rounded-[2rem] border border-white/70 bg-white shadow-[0_24px_60px_rgba(0,93,115,0.14)]"
-              initial={false}
-              animate={
-                shouldReduceMotion
-                  ? { opacity: isActive ? 1 : 0, scale: 1, rotate: 0, x: 0 }
-                  : {
-                      opacity: isActive ? 1 : 0.34,
-                      scale: isActive ? 1 : 0.93,
-                      rotate: isActive ? 0 : rotation,
-                      x: isActive ? 0 : index % 2 === 0 ? -12 : 12,
-                    }
-              }
-              transition={{ duration: shouldReduceMotion ? 0 : 0.55, ease: [0.22, 1, 0.36, 1] }}
-              style={{ zIndex: isActive ? 20 : itemCount - index }}
+              className="absolute inset-0 origin-bottom overflow-hidden rounded-[2rem] border border-white/70 bg-white shadow-[0_24px_60px_rgba(0,93,115,0.14)] transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none"
+              style={{
+                zIndex: isActive ? 20 : itemCount - index,
+                opacity: isActive ? 1 : shouldReduceMotion ? 0 : 0.34,
+                transform: shouldReduceMotion
+                  ? "none"
+                  : `translateX(${isActive ? 0 : index % 2 === 0 ? -12 : 12}px) scale(${isActive ? 1 : 0.93}) rotate(${isActive ? 0 : rotation}deg)`,
+              }}
             >
               {testimonial.src ? (
                 <Image
@@ -107,20 +101,13 @@ export function AnimatedTestimonials({
                   {testimonial.badge}
                 </span>
               ) : null}
-            </motion.div>
+            </div>
           );
         })}
       </div>
 
       <div className="flex min-h-[22rem] flex-col justify-between rounded-[2rem] border border-line bg-white p-6 sm:p-8">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={activeProfile.id}
-            initial={shouldReduceMotion ? false : { opacity: 0, x: 18 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={shouldReduceMotion ? undefined : { opacity: 0, x: -12 }}
-            transition={{ duration: shouldReduceMotion ? 0 : 0.35, ease: [0.22, 1, 0.36, 1] }}
-          >
+        <div key={activeProfile.id} className={shouldReduceMotion ? "" : "testimonial-copy-enter"}>
             <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-brand">
               {activeProfile.designation}
             </p>
@@ -135,8 +122,7 @@ export function AnimatedTestimonials({
               ))}
             </div>
             <p className="body-lead mt-7 text-ink-soft">{activeProfile.quote}</p>
-          </motion.div>
-        </AnimatePresence>
+        </div>
 
         {itemCount > 1 ? <div className="mt-8 flex items-center justify-between gap-5 border-t border-line pt-5">
           <span className="min-w-12 text-center text-xs font-extrabold tracking-[0.08em] text-ink-soft" aria-hidden="true">

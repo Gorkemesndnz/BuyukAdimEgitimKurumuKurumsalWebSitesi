@@ -1,32 +1,19 @@
-"use client";
-
-import { useRef } from "react";
-import { motion } from "motion/react";
 import { Footprints } from "lucide-react";
 import { ShineBorder } from "@/components/ui/shine-border";
 import { firstStepsVisualConfig } from "./config";
 import type { Step } from "./types";
-import { useStableIntersection } from "./use-stable-intersection";
 
 interface StepCardProps {
   step: Step;
-  reduceMotion: boolean;
 }
 
-export function StepCard({ step, reduceMotion }: StepCardProps) {
-  const cardRef = useRef<HTMLElement>(null);
-  const isVisible = useStableIntersection(cardRef, reduceMotion);
+export function StepCard({ step }: StepCardProps) {
   const StepIcon = step.icon;
-  const { cardMotion, shineColors } = firstStepsVisualConfig;
+  const { shineColors } = firstStepsVisualConfig;
 
   return (
-    <motion.article
-      ref={cardRef}
+    <article
       className="group relative overflow-hidden rounded-[1.75rem] border border-line bg-white shadow-[0_16px_36px_rgba(0,93,115,0.07)]"
-      initial={reduceMotion ? false : "hidden"}
-      animate={reduceMotion || isVisible ? "visible" : "hidden"}
-      variants={{ hidden: cardMotion.hidden, visible: cardMotion.visible }}
-      transition={reduceMotion ? { duration: 0 } : cardMotion.transition}
     >
       <ShineBorder
         shineColor={[...shineColors]}
@@ -49,6 +36,6 @@ export function StepCard({ step, reduceMotion }: StepCardProps) {
         <h3 className="heading-card text-ink">{step.title}</h3>
         <p className="body-text mt-3 text-ink-soft">{step.description}</p>
       </div>
-    </motion.article>
+    </article>
   );
 }

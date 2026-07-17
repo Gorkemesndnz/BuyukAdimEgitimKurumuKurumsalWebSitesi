@@ -1,5 +1,3 @@
-"use client";
-
 import { BrandEmblem } from "@/components/ui/brand-emblem";
 import { SpinningText } from "@/components/ui/spinning-text";
 

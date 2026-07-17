@@ -1,0 +1,31 @@
+# Özel Büyük Adım Eğitim ve Rehabilitasyon Merkezi
+
+> Amasya'da bireyin ihtiyaçlarını ve ailenin yolculuğunu merkeze alan özel eğitim ve rehabilitasyon merkezi.
+
+Bu site kurumsal bilgilendirme amacı taşır. Sağlık veya eğitim içerikleri tanı, tıbbi görüş ya da kişiye özel değerlendirme yerine geçmez. Güncel ve kişisel bilgi için kurumla doğrudan iletişime geçilmelidir.
+
+## Kurumsal
+
+- [Ana sayfa](https://buyukadimrehabilitasyon.com/): Kurum yaklaşımı, öne çıkan hizmetler ve iletişim seçenekleri.
+- [Hakkımızda](https://buyukadimrehabilitasyon.com/hakkimizda): Kurumun yaklaşımı, değerleri ve çalışma anlayışı.
+- [Kadromuz](https://buyukadimrehabilitasyon.com/kadromuz): Eğitim ve rehabilitasyon ekibi hakkında bilgiler.
+- [İletişim](https://buyukadimrehabilitasyon.com/iletisim): Telefon, adres, yol tarifi ve geri arama formu.
+
+## Hizmetler
+
+- [Tüm hizmetler](https://buyukadimrehabilitasyon.com/hizmetler): Merkezde sunulan destek programlarının özeti.
+- [Fizik tedavi](https://buyukadimrehabilitasyon.com/hizmetler/fizik-tedavi): Fizik tedavi hizmeti hakkında bilgi.
+- [Otizm destek eğitimi](https://buyukadimrehabilitasyon.com/hizmetler/otizm-destek-egitimi): Otizm destek eğitimi yaklaşımı.
+- [Zihinsel yetersizlik destek eğitimi](https://buyukadimrehabilitasyon.com/hizmetler/zihinsel-yetersizlik-destek-egitimi): Bireyselleştirilmiş destek eğitimi hakkında bilgi.
+- [Özel eğitim](https://buyukadimrehabilitasyon.com/hizmetler/ozel-egitim): Özel eğitim süreci ve hedefleri.
+
+## Bilgilendirme
+
+- [Blog](https://buyukadimrehabilitasyon.com/blog): Ailelere yönelik eğitim ve rehabilitasyon yazıları.
+- [KVKK aydınlatma metni](https://buyukadimrehabilitasyon.com/kvkk-aydinlatma-metni): Kişisel verilerin işlenmesine ilişkin açıklamalar.
+- [Çerez politikası](https://buyukadimrehabilitasyon.com/cerez-politikasi): Yerel depolama ve harici içerik tercihleri.
+
+## Optional
+
+- [Galeri](https://buyukadimrehabilitasyon.com/galeri): Kurum ortamı ve etkinliklerden görseller.
+- [Sitemap](https://buyukadimrehabilitasyon.com/sitemap.xml): İndekslenebilir sayfaların listesi.

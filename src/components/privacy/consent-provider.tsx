@@ -78,34 +78,34 @@ export function ConsentProvider({ children }: { children: ReactNode }) {
 
       {state !== "pending" && shouldShowPanel ? (
         <section
-          className="fixed inset-x-3 bottom-20 z-[160] mx-auto max-w-4xl rounded-2xl border border-line bg-white p-5 shadow-[0_24px_70px_rgba(18,61,74,0.24)] sm:bottom-5 sm:p-6"
+          className="fixed inset-x-2 bottom-24 z-[160] max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-2xl border border-line bg-white p-3 shadow-[0_24px_70px_rgba(18,61,74,0.24)] sm:inset-x-4 sm:p-4 md:bottom-4 md:max-h-[calc(100dvh-2rem)]"
           aria-labelledby="cookie-consent-heading"
           aria-describedby="cookie-consent-description"
         >
-          <div className="grid gap-5 lg:grid-cols-[1fr_auto] lg:items-end">
-            <div>
-              <div className="flex items-start gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky text-brand">
-                  <Cookie className="h-5 w-5" aria-hidden="true" />
+          <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(28rem,auto)] lg:items-center">
+            <div className="min-w-0">
+              <div className="flex items-start gap-2.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky text-brand">
+                  <Cookie className="h-[1.125rem] w-[1.125rem]" aria-hidden="true" />
                 </span>
-                <div>
-                  <h2 id="cookie-consent-heading" className="text-lg font-extrabold text-ink">Çerez ve harici içerik tercihleri</h2>
-                  <p id="cookie-consent-description" className="mt-1 max-w-2xl text-sm leading-6 text-ink-soft">
+                <div className="min-w-0">
+                  <h2 id="cookie-consent-heading" className="text-base font-extrabold leading-tight text-ink sm:text-lg">Çerez ve harici içerik tercihleri</h2>
+                  <p id="cookie-consent-description" className="mt-1 max-w-3xl text-xs leading-5 text-ink-soft sm:text-sm sm:leading-6">
                     Site işlevleri için gerekli yerel depolamayı kullanıyoruz. Google Haritalar ve YouTube yalnızca izin verirseniz yüklenir; analitik veya reklam çerezi kullanmıyoruz.
                   </p>
                 </div>
               </div>
 
               {panelOpen ? (
-                <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                  <div className="flex gap-3 rounded-xl border border-line bg-sky/30 p-4">
+                <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                  <div className="flex gap-2.5 rounded-xl border border-line bg-sky/30 p-3">
                     <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
                     <div>
                       <p className="text-sm font-extrabold text-ink">Gerekli depolama</p>
                       <p className="mt-1 text-xs leading-5 text-ink-soft">Tercihinizi hatırlamak ve güvenli site işlevleri için kullanılır. Kapatılamaz.</p>
                     </div>
                   </div>
-                  <label className="flex cursor-pointer gap-3 rounded-xl border border-line p-4">
+                  <label className="flex cursor-pointer gap-2.5 rounded-xl border border-line p-3">
                     <input
                       type="checkbox"
                       checked={draftExternalMedia}
@@ -120,31 +120,31 @@ export function ConsentProvider({ children }: { children: ReactNode }) {
                 </div>
               ) : null}
 
-              <Link href="/cerez-politikasi" className="focus-ring mt-3 inline-flex text-xs font-extrabold text-brand underline underline-offset-4">
+              <Link href="/cerez-politikasi" className="focus-ring mt-2 inline-flex text-xs font-extrabold text-brand underline underline-offset-4">
                 Çerez politikasını inceleyin
               </Link>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap lg:max-w-sm lg:justify-end">
+            <div className="grid grid-cols-3 items-stretch gap-1.5 sm:gap-2 lg:min-w-[28rem]">
               <button
                 type="button"
                 onClick={() => closeWithConsent("rejected")}
-                className="focus-ring min-h-11 rounded-full border border-brand/25 px-4 text-sm font-extrabold text-brand hover:bg-sky/45"
+                className="focus-ring min-h-11 w-full rounded-full border border-brand/25 px-1.5 text-[0.625rem] font-extrabold leading-tight text-brand hover:bg-sky/45 min-[360px]:px-2 min-[360px]:text-xs sm:px-3 sm:text-sm"
               >
                 Tümünü reddet
               </button>
               <button
                 type="button"
                 onClick={panelOpen ? () => closeWithConsent(draftExternalMedia ? "accepted" : "rejected") : openPreferences}
-                className="focus-ring inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-brand/25 px-4 text-sm font-extrabold text-brand hover:bg-sky/45"
+                className="focus-ring inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-full border border-brand/25 px-1.5 text-[0.625rem] font-extrabold leading-tight text-brand hover:bg-sky/45 min-[360px]:gap-1.5 min-[360px]:px-2 min-[360px]:text-xs sm:px-3 sm:text-sm"
               >
                 {panelOpen ? "Tercihleri kaydet" : "Tercihler"}
-                {!panelOpen ? <Settings2 className="h-4 w-4" aria-hidden="true" /> : null}
+                {!panelOpen ? <Settings2 className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" /> : null}
               </button>
               <button
                 type="button"
                 onClick={() => closeWithConsent("accepted")}
-                className="focus-ring col-span-2 min-h-11 rounded-full bg-brand px-4 text-sm font-extrabold text-white hover:bg-brand-dark"
+                className="focus-ring min-h-11 w-full rounded-full bg-brand px-1.5 text-[0.625rem] font-extrabold leading-tight text-white hover:bg-brand-dark min-[360px]:px-2 min-[360px]:text-xs sm:px-3 sm:text-sm"
               >
                 Tümünü kabul et
               </button>

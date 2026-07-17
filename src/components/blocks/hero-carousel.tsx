@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { siteConfig } from "@/data/site";
 import { Icon } from "@/components/ui/icon";
 
@@ -57,7 +57,6 @@ function HeroContactButton() {
   return (
     <Link
       href={siteConfig.phoneHref}
-      aria-label={`Hemen arayın: ${siteConfig.phoneDisplay}`}
       className="focus-ring group inline-flex min-h-12 items-center justify-center gap-2 overflow-hidden rounded-full bg-white px-5 text-sm font-extrabold text-brand-dark shadow-[0_12px_24px_rgba(0,122,146,0.22)] transition-colors hover:bg-sky"
     >
       <span className="relative h-5 w-[8.75rem] overflow-hidden text-center leading-5">
@@ -74,13 +73,9 @@ export function HeroCarousel() {
   const [leavingSlide, setLeavingSlide] = useState<number | null>(null);
   const [progressKey, setProgressKey] = useState(0);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-  const [isPausedByUser, setIsPausedByUser] = useState(false);
-  const [isFocusWithin, setIsFocusWithin] = useState(false);
-  const [isHovered, setIsHovered] = useState(false);
-  const [isDocumentHidden, setIsDocumentHidden] = useState(false);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const slide = slides[active];
-  const canAutoAdvance = !prefersReducedMotion && !isPausedByUser && !isFocusWithin && !isHovered && !isDocumentHidden;
+  const canAutoAdvance = !prefersReducedMotion;
   const progressStyle = { "--hero-slide-duration": `${SLIDE_DURATION_MS}ms` } as CSSProperties;
 
   const selectSlide = useCallback((index: number) => {
@@ -102,22 +97,12 @@ export function HeroCarousel() {
     tabRefs.current[target]?.focus();
   };
 
-  const handleBlur = (event: FocusEvent<HTMLElement>) => {
-    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setIsFocusWithin(false);
-  };
-
   useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     const syncPreference = () => setPrefersReducedMotion(mediaQuery.matches);
     syncPreference();
     mediaQuery.addEventListener("change", syncPreference);
     return () => mediaQuery.removeEventListener("change", syncPreference);
-  }, []);
-
-  useEffect(() => {
-    const syncVisibility = () => setIsDocumentHidden(document.hidden);
-    document.addEventListener("visibilitychange", syncVisibility);
-    return () => document.removeEventListener("visibilitychange", syncVisibility);
   }, []);
 
   useEffect(() => {
@@ -135,10 +120,6 @@ export function HeroCarousel() {
   return (
     <section
       className="relative isolate overflow-hidden bg-ink text-white"
-      onFocusCapture={() => setIsFocusWithin(true)}
-      onBlurCapture={handleBlur}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
       aria-roledescription="carousel"
       aria-label="Öne çıkan bilgiler"
     >
@@ -150,7 +131,7 @@ export function HeroCarousel() {
 
       <div className="container-hero relative z-10 grid gap-x-10 gap-y-5 pb-10 pt-28 sm:pt-32 lg:min-h-[48rem] lg:grid-cols-[1.05fr_.95fr] lg:grid-rows-[1fr_auto] lg:items-center lg:pb-14 lg:pt-36">
         <div className="flex min-h-[25.5rem] flex-col min-[360px]:min-h-[22rem] lg:min-h-0 lg:self-stretch lg:py-8">
-          <div id="hero-slide-panel" role="tabpanel" aria-live="polite" aria-atomic="true" className="relative">
+          <div id="hero-slide-panel" role="tabpanel" aria-labelledby={`hero-slide-tab-${active}`} aria-live="polite" aria-atomic="true" className="relative">
             {leavingSlide !== null ? <div className="hero-slide-exit pointer-events-none absolute inset-0" aria-hidden="true"><h1 className="display-title text-white">{slides[leavingSlide].title}</h1><p className="mt-6 max-w-xl text-lg leading-8 text-white/82">{slides[leavingSlide].description}</p></div> : null}
             <div key={`copy-${active}`} className="hero-slide-enter"><h1 className="display-title text-white">{slide.title}</h1><p className="mt-6 max-w-xl text-lg leading-8 text-white/82">{slide.description}</p></div>
           </div>
@@ -163,15 +144,12 @@ export function HeroCarousel() {
         <div className="flex items-center gap-2 lg:col-start-1 lg:row-start-2" role="tablist" aria-label="Hero slaytları">
           {slides.map((item, index) => {
             const isActive = active === index;
-            return <button ref={(node) => { tabRefs.current[index] = node; }} key={item.title} type="button" onClick={() => selectSlide(index)} onKeyDown={(event) => handleTabKeyDown(event, index)} role="tab" aria-selected={isActive} aria-controls="hero-slide-panel" tabIndex={isActive ? 0 : -1} aria-label={`${index + 1}. slaytı göster`} className="focus-ring flex h-11 w-11 items-center justify-center rounded-full">
+            return <button id={`hero-slide-tab-${index}`} ref={(node) => { tabRefs.current[index] = node; }} key={item.title} type="button" onClick={() => selectSlide(index)} onKeyDown={(event) => handleTabKeyDown(event, index)} role="tab" aria-selected={isActive} aria-controls="hero-slide-panel" tabIndex={isActive ? 0 : -1} aria-label={`${index + 1}. slaytı göster`} className="focus-ring flex h-11 w-11 items-center justify-center rounded-full">
               <span className={`relative h-2 overflow-hidden rounded-full transition-all ${isActive ? "w-11 bg-white/30" : "w-5 bg-white/40 hover:bg-white/70"}`}>
-                {isActive ? <span key={`${progressKey}-${canAutoAdvance}`} style={progressStyle} className={`hero-progress absolute inset-y-0 left-0 w-full bg-white ${canAutoAdvance ? "" : "hero-progress-paused"}`} aria-hidden="true" /> : null}
+                {isActive ? <span key={progressKey} style={progressStyle} className="hero-progress absolute inset-y-0 left-0 w-full bg-white" aria-hidden="true" /> : null}
               </span>
             </button>;
           })}
-          <button type="button" onClick={() => setIsPausedByUser((value) => !value)} className="focus-ring ml-1 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition-colors hover:bg-white hover:text-brand-dark" aria-label={isPausedByUser ? "Slaytları devam ettir" : "Slaytları duraklat"} aria-pressed={isPausedByUser}>
-            <span aria-hidden="true" className="text-sm font-black">{isPausedByUser ? "▶" : "Ⅱ"}</span>
-          </button>
         </div>
 
         <div className="relative min-h-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">

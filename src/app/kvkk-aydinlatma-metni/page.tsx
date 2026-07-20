@@ -9,46 +9,54 @@ export const metadata: Metadata = createPageMetadata({
   path: "/kvkk-aydinlatma-metni",
 });
 
-const sections = [
-  {
-    title: "Veri sorumlusu",
-    body: `${siteConfig.legalName}, iletişim formu üzerinden elde edilen kişisel veriler bakımından veri sorumlusudur. Sorularınız için ${siteConfig.email} adresinden veya ${siteConfig.phoneDisplay} numarasından bize ulaşabilirsiniz.`,
-  },
-  {
-    title: "İşlenen veriler ve amaç",
-    body: "Ad soyad, telefon numarası, isteğe bağlı e-posta adresi, tercih edilen aranma saati, iletişim konusu ve mesaj içeriği; talebinizi almak, sizinle iletişime geçmek, randevu ve kurum hizmetleri hakkında bilgi vermek ve iletişim güvenliğini sağlamak amacıyla işlenir.",
-  },
-  {
-    title: "Toplama yöntemi ve hukuki sebep",
-    body: "Veriler, web sitesindeki formu sizin doldurmanız yoluyla elektronik ortamda elde edilir. İşleme faaliyeti, talebinizin karşılanması, bir hizmet ilişkisinin kurulması için gerekli adımların atılması ve veri sorumlusunun meşru menfaati kapsamında yürütülür. Açık rızaya dayanan ayrı bir faaliyet söz konusu olduğunda ayrıca ve açık biçimde rızanız istenir.",
-  },
-  {
-    title: "Aktarım ve saklama",
-    body: "Verileriniz, yalnızca iletişim talebinin teknik olarak iletilmesi için form altyapısı sağlayıcısı ve yetkili kurum personeliyle, amaçla sınırlı olarak paylaşılabilir. Yasal yükümlülük bulunması halinde yetkili kamu kurumlarına aktarılabilir. Veriler, talebin sonuçlandırılması ve ilgili yasal süreler için gerekli olduğu kadar saklanır.",
-  },
-  {
-    title: "Sağlık verileri hakkında",
-    body: "Bu form tanı, rapor, sağlık geçmişi veya özel nitelikli kişisel veri toplamak için tasarlanmamıştır. Mesaj alanına sağlık raporu, tanı belgesi, kimlik numarası veya ayrıntılı sağlık bilgisi yazmayınız. Bu tür bilgiler gerekiyorsa kurumumuz sizinle uygun ve güvenli kanal üzerinden iletişim kuracaktır.",
-  },
-  {
-    title: "Haklarınız",
-    body: "KVKK'nın 11. maddesi kapsamında verilerinizin işlenip işlenmediğini öğrenme, işlenmişse bilgi talep etme, amacına uygun kullanılıp kullanılmadığını öğrenme, aktarılan üçüncü kişileri bilme, eksik veya yanlış işlenen verilerin düzeltilmesini ve şartları oluştuğunda silinmesini isteme haklarına sahipsiniz. Taleplerinizi veri sorumlusuna yazılı olarak iletebilirsiniz.",
-  },
-];
+const updatedAt = "20 Temmuz 2026";
 
 export default function KvkkNoticePage() {
   return (
     <>
-      <PageIntro eyebrow="Gizlilik" title="KVKK Aydınlatma Metni" description="İletişim formunda paylaştığınız bilgilerin nasıl işlendiğini açık ve anlaşılır biçimde açıklıyoruz." />
+      <PageIntro title="KVKK Aydınlatma Metni" description="İletişim formunda paylaştığınız verilerin hangi amaçla işlendiğini ve haklarınızı açıklarız." />
       <article className="container-page max-w-4xl py-14 sm:py-20">
-        <p className="text-sm font-bold text-ink-soft">Son güncelleme: 15 Temmuz 2026</p>
+        <p className="text-sm font-bold text-ink-soft">Son güncelleme: {updatedAt}</p>
         <div className="mt-8 grid gap-10">
-          {sections.map((section) => (
-            <section key={section.title}>
-              <h2 className="heading-subsection text-ink">{section.title}</h2>
-              <p className="body-text mt-3 text-ink-soft">{section.body}</p>
-            </section>
-          ))}
+          <section>
+            <h2 className="heading-subsection text-ink">1. Veri sorumlusu ve iletişim</h2>
+            <p className="body-text mt-3 text-ink-soft"><strong className="text-ink">{siteConfig.legalName}</strong>, web sitesi iletişim formu kapsamındaki kişisel veriler bakımından veri sorumlusudur. Adresimiz {siteConfig.address}; iletişim kanallarımız {siteConfig.email} ve {siteConfig.phoneDisplay} numaralı telefondur.</p>
+          </section>
+
+          <section>
+            <h2 className="heading-subsection text-ink">2. İşlenen veri kategorileri ve amaçları</h2>
+            <div className="body-text mt-3 overflow-x-auto text-ink-soft">
+              <table className="w-full min-w-[34rem] border-collapse text-left text-sm leading-6">
+                <thead><tr className="border-b border-line text-ink"><th className="px-3 py-3 font-extrabold">Veri kategorisi</th><th className="px-3 py-3 font-extrabold">Örnek veriler</th><th className="px-3 py-3 font-extrabold">Amaç</th></tr></thead>
+                <tbody>
+                  <tr className="border-b border-line"><td className="px-3 py-3 font-bold text-ink">Kimlik ve iletişim</td><td className="px-3 py-3">Ad soyad, telefon, isteğe bağlı e-posta</td><td className="px-3 py-3">Talebinizi almak ve sizinle geri dönüş için iletişim kurmak</td></tr>
+                  <tr className="border-b border-line"><td className="px-3 py-3 font-bold text-ink">Talep bilgisi</td><td className="px-3 py-3">Aranma saati, konu, isteğe bağlı mesaj</td><td className="px-3 py-3">Talebinizi uygun birim tarafından değerlendirmek ve yanıtlamak</td></tr>
+                  <tr><td className="px-3 py-3 font-bold text-ink">İşlem güvenliği</td><td className="px-3 py-3">Form doğrulama ve kötüye kullanım önleme kayıtları</td><td className="px-3 py-3">Hizmetin güvenliğini ve bütünlüğünü korumak</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section>
+            <h2 className="heading-subsection text-ink">3. Toplama yöntemi ve hukuki sebep</h2>
+            <p className="body-text mt-3 text-ink-soft">Verileriniz, iletişim formunu doldurmanızla elektronik ortamda toplanır. İşleme; talebiniz üzerine sözleşme öncesi adımların atılması veya iletişim talebinizin değerlendirilmesi için gerekli olması, temel hak ve özgürlüklerinize zarar vermemek kaydıyla meşru menfaatimiz ve kanuni yükümlülüklerimizin yerine getirilmesi hukuki sebeplerine dayanır. Aydınlatma metnini okuduğunuza ilişkin kutucuk, açık rıza değil; bilgilendirmenin yapıldığını teyit eder.</p>
+          </section>
+
+          <section>
+            <h2 className="heading-subsection text-ink">4. Alıcı grupları ve aktarım</h2>
+            <p className="body-text mt-3 text-ink-soft">Verileriniz; talebinize yanıt vermekle yetkili kurum personeline, bilgi teknolojileri/hosting sağlayıcılarına ve form iletim hizmeti sağlayıcısı Web3Forms&apos;a yalnızca hizmetin sağlanması, güvenliği ve talebinizin iletilmesi amaçlarıyla aktarılabilir. Yetkili kamu kurum ve kuruluşlarına yapılacak aktarımlar, ilgili mevzuatın zorunlu kıldığı hâllerle sınırlıdır.</p>
+            <p className="body-text mt-3 text-ink-soft">Web3Forms altyapısının yurt dışındaki sunucular veya alt işleyenler üzerinden çalışması ihtimali nedeniyle, yurt dışı aktarımı söz konusu olduğunda 6698 sayılı Kanun&apos;un 9. maddesindeki şartların sağlanması veri sorumlusunun sorumluluğundadır. Bu metin tek başına yurt dışı aktarımı için açık rıza veya uygun güvence yerine geçmez.</p>
+          </section>
+
+          <section>
+            <h2 className="heading-subsection text-ink">5. Saklama süresi ve özel nitelikli veriler</h2>
+            <p className="body-text mt-3 text-ink-soft">İletişim talebine ilişkin kayıtlar, talebin sonuçlanmasından itibaren en fazla 12 ay; uyuşmazlık veya kanuni saklama zorunluluğu varsa ilgili süre boyunca saklanır ve süre sonunda silinir, yok edilir veya anonim hâle getirilir. Form; tanı, rapor, sağlık geçmişi, T.C. kimlik numarası ya da başka özel nitelikli kişisel veri toplamak için tasarlanmamıştır. Mesaj alanına bu bilgileri yazmayın.</p>
+          </section>
+
+          <section>
+            <h2 className="heading-subsection text-ink">6. Haklarınız ve başvuru</h2>
+            <p className="body-text mt-3 text-ink-soft">KVKK&apos;nın 11. maddesi kapsamında verilerinizin işlenip işlenmediğini öğrenme, bilgi talep etme, işleme amacını ve aktarılan kişi gruplarını öğrenme, düzeltme, silme/yok etme isteme, otomatik sistem analizine itiraz etme ve zararın giderilmesini talep etme haklarına sahipsiniz. Başvurunuzu kimliğinizi doğrulayacak bilgi ve talebinizle birlikte {siteConfig.address} adresine yazılı olarak veya {siteConfig.email} adresine iletebilirsiniz. Başvurular, niteliğine göre en geç 30 gün içinde sonuçlandırılır.</p>
+          </section>
         </div>
       </article>
     </>

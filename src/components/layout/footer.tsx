@@ -14,29 +14,20 @@ export function Footer() {
           <p className="mt-5 max-w-sm text-sm leading-6 text-white/70">
             Her bireyin gelişim yolculuğunda ailelerle birlikte; sevgi, sabır ve uzmanlıkla ilerliyoruz.
           </p>
-          <div className="mt-6 flex items-center gap-2">
+          <div className="mt-8">
+            <h2 className="text-xs font-extrabold uppercase tracking-[0.12em] text-aqua">Sosyal medya hesaplarımız</h2>
             <a
-              href={siteConfig.whatsappHref}
+              href={siteConfig.instagram}
               target="_blank"
-              rel="noreferrer"
-              className="focus-ring inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/10 text-white transition hover:-translate-y-0.5 hover:bg-white/20"
-              aria-label="WhatsApp üzerinden iletişim"
-              title="WhatsApp"
+              rel="noopener noreferrer"
+              className="focus-ring mt-4 inline-flex items-center gap-2.5 text-sm font-semibold text-white/72 transition hover:text-white"
+              aria-label="Instagram hesabımızı aç"
             >
-              <Icon name="whatsapp" className="h-4 w-4" />
-            </a>
-            {siteConfig.instagram ? (
-              <a
-                href={siteConfig.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="focus-ring inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/10 text-white transition hover:-translate-y-0.5 hover:bg-white/20"
-                aria-label="Instagram"
-                title="Instagram"
-              >
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/10 text-white">
                 <Icon name="instagram" className="h-4 w-4" />
-              </a>
-            ) : null}
+              </span>
+              <span>Instagram</span>
+            </a>
           </div>
         </div>
 
@@ -65,6 +56,10 @@ export function Footer() {
               <a className="focus-ring break-all font-semibold transition hover:text-white" href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
             </li>
             <li className="flex gap-3">
+              <Icon name="instagram" className="mt-0.5 h-4 w-4 shrink-0 text-aqua" />
+              <a className="focus-ring font-semibold transition hover:text-white" href={siteConfig.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
+            </li>
+            <li className="flex gap-3">
               <Icon name="map" className="mt-0.5 h-4 w-4 shrink-0 text-aqua" />
               <a className="focus-ring leading-6 transition hover:text-white" href={siteConfig.mapsHref} target="_blank" rel="noreferrer">{siteConfig.address}</a>
             </li>
@@ -83,9 +78,6 @@ export function Footer() {
             <Link href="/cerez-politikasi" className="focus-ring transition hover:text-white">Çerez Politikası</Link>
             <CookiePreferencesButton />
           </nav>
-          <p className="flex items-center gap-1.5 text-white/70">
-            Büyük Adım için <Icon name="heart" className="h-3.5 w-3.5 text-aqua" /> özenle hazırlandı.
-          </p>
           <div className="sm:hidden">
             <FooterBackToTop />
           </div>

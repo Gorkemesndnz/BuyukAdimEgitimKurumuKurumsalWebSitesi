@@ -9,10 +9,11 @@ export function AboutApproachSection() {
     <section className="container-page section-space grid gap-10 lg:grid-cols-[1.02fr_.98fr] lg:items-center">
       <AboutVisualSurface
         visual={{ alt: "Büyük Adım yaklaşımını temsil eden dekoratif görsel", label: approach.eyebrow }}
-        className="min-h-80 rounded-[2rem] p-8 text-white sm:p-10"
+        className="min-h-80 rounded-[2rem] p-8 text-center text-white sm:p-10 lg:text-left"
+        showLabel={false}
       >
         <p className="relative text-xs font-extrabold uppercase tracking-[0.13em] text-white/75">{approach.eyebrow}</p>
-        <p className="heading-section relative mt-8 max-w-md">{approach.statement}</p>
+        <p className="heading-section relative mx-auto mt-8 max-w-md lg:mx-0">{approach.statement}</p>
       </AboutVisualSurface>
       <div>
         <SectionHeading eyebrow="Biz kimiz?" title={approach.title} description={approach.description} />

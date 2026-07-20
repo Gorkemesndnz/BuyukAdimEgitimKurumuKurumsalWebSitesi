@@ -1,4 +1,4 @@
-export type ArticleCategory = "Eğitim Grupları" | "RAM Rehberi" | "Evde Destek" | "Kurumdan";
+export type ArticleCategory = string;
 
 export type ArticleCover = {
   src?: string;
@@ -107,7 +107,9 @@ export const articles: ArticleMeta[] = [
   },
 ];
 
-export const articleCategories: ArticleCategory[] = ["Eğitim Grupları", "RAM Rehberi", "Evde Destek", "Kurumdan"];
+// Categories are derived from published content so empty, non-functional filters
+// never appear. Adding an article with a new category creates its filter automatically.
+export const articleCategories = [...new Set(articles.map((article) => article.category))];
 
 export const articleModuleLoaders = {
   "ram-sureci-rehberi": () => import("@/content/articles/ram-sureci-rehberi.mdx"),

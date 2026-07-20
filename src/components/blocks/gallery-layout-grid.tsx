@@ -22,14 +22,14 @@ const cardShapes = [
   "lg:col-span-3",
 ];
 
-export function GalleryLayoutGrid({ items }: { items: GalleryItem[] }) {
-  const cards: LayoutGridCard[] = items.map((item, index) => ({
-    id: `${item.title}-${index}`,
+function toLayoutGridCard(item: GalleryItem, index: number, compact: boolean): LayoutGridCard {
+  return {
+    id: item.id,
     title: item.title,
     eyebrow: item.tag,
     thumbnail: item.image,
     imageAlt: item.title,
-    className: cardShapes[index % cardShapes.length],
+    className: compact ? undefined : cardShapes[index % cardShapes.length],
     fallbackClassName: toneClasses[item.tone],
     fallback: (
       <>
@@ -39,7 +39,12 @@ export function GalleryLayoutGrid({ items }: { items: GalleryItem[] }) {
         </div>
       </>
     ),
-  }));
+  };
+}
 
-  return <LayoutGrid cards={cards} />;
+export function GalleryLayoutGrid({ items, compact = false, navigationItems }: { items: GalleryItem[]; compact?: boolean; navigationItems?: GalleryItem[] }) {
+  const cards = items.map((item, index) => toLayoutGridCard(item, index, compact));
+  const navigationCards = (navigationItems ?? items).map((item, index) => toLayoutGridCard(item, index, compact));
+
+  return <LayoutGrid cards={cards} navigationCards={navigationCards} />;
 }

@@ -16,6 +16,7 @@ export const metadata: Metadata = createPageMetadata({
 const contactItems = [
   { icon: "phone" as const, title: "Telefon", text: siteConfig.phoneDisplay, href: siteConfig.phoneHref },
   { icon: "whatsapp" as const, title: "WhatsApp", text: siteConfig.whatsappDisplay, href: siteConfig.whatsappHref },
+  { icon: "instagram" as const, title: "Instagram", text: siteConfig.instagramDisplay, href: siteConfig.instagram },
   { icon: "mail" as const, title: "E-posta", text: siteConfig.email, href: `mailto:${siteConfig.email}` },
   { icon: "map" as const, title: "Adres", text: siteConfig.address, href: siteConfig.mapsHref },
   { icon: "clock" as const, title: "Çalışma saatleri", text: siteConfig.workingHours },
@@ -27,22 +28,15 @@ export default function ContactPage() {
   return (
     <>
       <PageIntro
-        eyebrow="İletişim"
-        title="İlk adımı birlikte atalım."
-        description="Mesaj bırakın ya da size uygun iletişim kanalından bize ulaşın. Sorularınızı dinleyip ihtiyaçlarınıza göre bilgi verelim."
+        title="Bize ulaşın."
+        description="Kurum ziyareti, değerlendirme süreci ve eğitim programları hakkında bilgi almak için telefon, WhatsApp, Instagram veya e-posta üzerinden bizimle iletişime geçebilirsiniz."
       />
 
-      <section className="container-page section-space grid gap-10 lg:grid-cols-[minmax(18rem,.72fr)_minmax(0,1.28fr)] lg:items-start lg:gap-14">
-        <aside aria-labelledby="contact-options-heading">
-          <p className="eyebrow">Doğrudan iletişim</p>
-          <h2 id="contact-options-heading" className="heading-section mt-4 max-w-[18rem] text-ink sm:max-w-md">
-            Size uygun kanaldan ulaşın.
-          </h2>
-          <p className="body-text mt-4 max-w-md text-ink-soft">
-            Kurum ziyareti, değerlendirme süreci ve eğitim programları hakkındaki sorularınız için buradayız.
-          </p>
+      <section className="container-page section-space grid grid-cols-1 gap-10 lg:grid-cols-[minmax(18rem,.72fr)_minmax(0,1.28fr)] lg:items-start lg:gap-14">
+        <aside aria-labelledby="contact-options-heading" className="min-w-0">
+          <h2 id="contact-options-heading" className="eyebrow">İletişim kanalları</h2>
 
-          <div className="mt-8 divide-y divide-line border-y border-line">
+          <div className="mt-5 divide-y divide-line border-y border-line">
             {contactItems.map((item) => {
               const href = "href" in item ? item.href : undefined;
               const content = (
@@ -78,7 +72,7 @@ export default function ContactPage() {
 
         <CallbackForm kvkkNoticeUrl="/kvkk-aydinlatma-metni" enabled={isFormEnabled} />
 
-        <div className="overflow-hidden rounded-2xl border border-line bg-white p-2 lg:col-span-2">
+        <div className="min-w-0 overflow-hidden rounded-2xl border border-line bg-white p-2 lg:col-span-2">
           <div className="relative overflow-hidden rounded-xl">
             <ConsentEmbed
               kind="map"

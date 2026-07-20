@@ -11,6 +11,7 @@ export function HomeBlogPreviewSection() {
           eyebrow="Blog & aile rehberi"
           title="Süreci anlamanıza yardımcı olacak yazılar."
           description="Eğitim grupları, RAM süreci ve günlük yaşamı destekleyen konularda anlaşılır içerikler."
+          align="center"
         >
           <ButtonLink href="/blog" variant="secondary" icon>
             Tüm yazılar

@@ -20,6 +20,38 @@ for (const route of routes) {
   });
 }
 
+test("hakkımızda girişi misyon ve vizyon kartlarını tüm ekranlarda dengeli gösterir", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/hakkimizda");
+
+  const cards = page.getByTestId("about-purpose-cards");
+  const mission = cards.getByRole("heading", { name: "Misyonumuz" });
+  const vision = cards.getByRole("heading", { name: "Vizyonumuz" });
+  await expect(mission).toBeVisible();
+  await expect(vision).toBeVisible();
+  await expect(page.locator("#main-content").getByText("Yaklaşımımız", { exact: true })).toHaveCount(1);
+
+  const [titleBox, cardsBox] = await Promise.all([page.locator("h1").boundingBox(), cards.boundingBox()]);
+  expect(titleBox).not.toBeNull();
+  expect(cardsBox).not.toBeNull();
+  expect(cardsBox!.x).toBeGreaterThan(titleBox!.x + titleBox!.width);
+
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.reload();
+  await expect(page.locator("#main-content").getByText("Yaklaşımımız", { exact: true })).toHaveCSS("text-align", "center");
+  const [introTitleBox, missionBox, visionBox] = await Promise.all([
+    page.locator("#main-content h1").boundingBox(),
+    mission.boundingBox(),
+    vision.boundingBox(),
+  ]);
+  expect(introTitleBox).not.toBeNull();
+  expect(missionBox).not.toBeNull();
+  expect(visionBox).not.toBeNull();
+  expect(missionBox!.y).toBeGreaterThan(introTitleBox!.y + introTitleBox!.height);
+  expect(visionBox!.y).toBeGreaterThan(missionBox!.y + missionBox!.height);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});
+
 test("mobil menü route geçişinden sonra kapanır", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
@@ -33,7 +65,7 @@ test("mobil menü route geçişinden sonra kapanır", async ({ page }) => {
   await expect(page.getByRole("navigation", { name: "Mobil menü" })).toBeHidden();
 });
 
-test("mobil menü dış alan ve Escape ile kapanır, odağı geri verir", async ({ page }) => {
+test("mobil menü dokunmada odak halkası oluşturmaz, klavyede odağı korur", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   const opener = page.getByRole("button", { name: "Menüyü aç" });
@@ -41,16 +73,31 @@ test("mobil menü dış alan ve Escape ile kapanır, odağı geri verir", async 
   await opener.click();
   await expect(page.getByRole("dialog", { name: "Mobil menü" })).toBeVisible();
   await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
-  await expect(page.getByRole("navigation", { name: "Mobil menü" }).getByRole("link").first()).toBeFocused();
+  await expect(page.getByRole("navigation", { name: "Mobil menü" }).getByRole("link").first()).not.toBeFocused();
   await page.getByRole("button", { name: "Mobil menüyü kapat" }).click({ position: { x: 8, y: 500 } });
   await expect(page.getByRole("dialog", { name: "Mobil menü" })).toBeHidden();
-  await expect(opener).toBeFocused();
 
-  await opener.click();
+  await opener.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("navigation", { name: "Mobil menü" }).getByRole("link").first()).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog", { name: "Mobil menü" })).toBeHidden();
   await expect(opener).toBeFocused();
   await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
+});
+
+test("blog konu filtreleri yalnız ilgili yazıları gösterir", async ({ page }) => {
+  await page.goto("/blog");
+  await page.getByRole("button", { name: "Evde Destek" }).click();
+
+  await expect(page).toHaveURL(/\/blog\?konu=Evde(\+|%20)Destek$/);
+  await expect(page.getByRole("heading", { name: "Evde Destekleyici Rutinler Oluşturmak" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Evde Görsel Rutin Kartları Nasıl Kullanılır?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Otizm Hakkında Bilinmesi Gerekenler" })).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Tüm yazılar" }).click();
+  await expect(page).toHaveURL(/\/blog$/);
+  await expect(page.getByRole("heading", { name: "Otizm Hakkında Bilinmesi Gerekenler" })).toBeVisible();
 });
 
 test("detay sayfaları doğrudan girişte listeye, site içi girişte önceki sayfaya döner", async ({ page }) => {
@@ -69,6 +116,74 @@ test("detay sayfaları doğrudan girişte listeye, site içi girişte önceki sa
   await expect(page).toHaveURL(/\/$/);
 });
 
+test("hizmet detayları mobilde açıklayıcı içerik ve görünür dönüş yolu sunar", async ({ page }) => {
+  const serviceRoutes = [
+    "/hizmetler/fizik-tedavi",
+    "/hizmetler/otizm-destek-egitimi",
+    "/hizmetler/zihinsel-yetersizlik-destek-egitimi",
+    "/hizmetler/ozel-egitim",
+  ];
+
+  await page.setViewportSize({ width: 320, height: 568 });
+  for (const route of serviceRoutes) {
+    await page.goto(route);
+
+    const backLink = page.getByRole("button", { name: /Önceki sayfaya dön/ });
+    await expect(backLink).toBeVisible();
+    await expect(backLink).toHaveText("Tüm hizmetlere dön");
+    await expect(page.getByText("Hizmet alanı", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("Bu sayfadaki bilgiler genel bilgilendirme amacı taşır.", { exact: false })).toHaveCount(0);
+    await expect(page.getByTestId("service-detail-content").locator("p")).toHaveCount(4);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  }
+});
+
+test("ana sayfa galeri albümleri ilgili galeri bölümüne yönlendirir", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+
+  const rejectCookies = page.getByRole("button", { name: "Reddet" });
+  if (await rejectCookies.isVisible()) await rejectCookies.click();
+
+  const albums = page.getByTestId("home-gallery-albums");
+  const albumLinks = albums.getByRole("link");
+  await expect(albumLinks).toHaveCount(4);
+  await expect(albumLinks.nth(0)).toHaveAttribute("href", "/galeri#album-etkinlik");
+  await expect(albumLinks.nth(1)).toHaveAttribute("href", "/galeri#album-egitim");
+  await expect(albumLinks.nth(2)).toHaveAttribute("href", "/galeri#album-rehabilitasyon");
+  await expect(albumLinks.nth(3)).toHaveAttribute("href", "/galeri#album-kurumdan");
+  expect(await albums.evaluate((element) => getComputedStyle(element).scrollSnapType)).toContain("x");
+  expect(await albums.evaluate((element) => getComputedStyle(element).touchAction)).toBe("auto");
+  await albums.scrollIntoViewIfNeeded();
+  await expect(albums.locator(".gallery-album-swipe-hint")).toHaveCount(1);
+  const swipeCopy = albums.getByText("Sağa kaydırın");
+  await expect(swipeCopy).toBeVisible();
+  const [firstCardBox, swipeCopyBox] = await Promise.all([albumLinks.nth(0).boundingBox(), swipeCopy.boundingBox()]);
+  expect(firstCardBox).not.toBeNull();
+  expect(swipeCopyBox).not.toBeNull();
+  expect(swipeCopyBox!.y).toBeGreaterThanOrEqual(firstCardBox!.y + firstCardBox!.height);
+  await albums.dispatchEvent("pointerdown", { pointerType: "touch", clientX: 220, clientY: 160 });
+  await albums.dispatchEvent("pointerup", { pointerType: "touch", clientX: 120, clientY: 165 });
+  await expect(swipeCopy).toHaveCount(0);
+
+  await albumLinks.nth(0).click();
+  await expect(page).toHaveURL(/\/galeri#album-etkinlik$/);
+  const targetAlbum = page.locator("#album-etkinlik");
+  await expect(targetAlbum).toBeInViewport();
+  const [targetBox, headerBox] = await Promise.all([targetAlbum.boundingBox(), page.locator("header").boundingBox()]);
+  expect(targetBox).not.toBeNull();
+  expect(headerBox).not.toBeNull();
+  expect(targetBox!.y).toBeGreaterThanOrEqual(headerBox!.y + headerBox!.height);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const reducedMotionAlbums = page.getByTestId("home-gallery-albums");
+  await expect(reducedMotionAlbums.getByRole("link")).toHaveCount(4);
+  await reducedMotionAlbums.scrollIntoViewIfNeeded();
+  await expect(reducedMotionAlbums.locator(".gallery-album-swipe-hint")).toHaveCount(0);
+  await expect(reducedMotionAlbums.getByText("Sağa kaydırın")).toHaveCount(0);
+});
+
 test("hero slaytları mobilde sabit kalır ve iletişim kontrolleri çakışmaz", async ({ page }) => {
   const viewports = [
     { width: 320, height: 568 },
@@ -83,24 +198,35 @@ test("hero slaytları mobilde sabit kalır ve iletişim kontrolleri çakışmaz"
   for (const viewport of viewports) {
     await page.setViewportSize(viewport);
     await page.goto("/");
-    const rejectCookies = page.getByRole("button", { name: "Tümünü reddet" });
+    const rejectCookies = page.getByRole("button", { name: "Reddet" });
     if (await rejectCookies.isVisible()) await rejectCookies.click();
     const hero = page.getByRole("region", { name: "Öne çıkan bilgiler" });
     const callLink = hero.getByRole("link", { name: /Hemen Arayın/ });
+    const whatsappLink = hero.getByRole("link", { name: "WhatsApp" });
     await expect(callLink).toHaveAttribute("href", "tel:+903582127999");
 
     if (viewport.width < 768) {
       const visualBox = await hero.getByTestId("hero-visual").boundingBox();
       const copyBox = await hero.locator("#hero-slide-panel").boundingBox();
       const callBox = await callLink.boundingBox();
+      const whatsappBox = await whatsappLink.boundingBox();
       const controlsBox = await hero.getByRole("tablist", { name: "Hero slaytları" }).boundingBox();
       expect(visualBox).not.toBeNull();
       expect(copyBox).not.toBeNull();
       expect(callBox).not.toBeNull();
+      expect(whatsappBox).not.toBeNull();
       expect(controlsBox).not.toBeNull();
       expect(visualBox!.y + visualBox!.height).toBeLessThanOrEqual(copyBox!.y);
       expect(copyBox!.y + copyBox!.height).toBeLessThanOrEqual(callBox!.y);
       expect(callBox!.y + callBox!.height).toBeLessThanOrEqual(controlsBox!.y);
+      expect(callBox!.x).toBeGreaterThanOrEqual(0);
+      expect(callBox!.x + callBox!.width).toBeLessThanOrEqual(viewport.width + 1);
+      expect(whatsappBox!.x).toBeGreaterThanOrEqual(0);
+      expect(whatsappBox!.x + whatsappBox!.width).toBeLessThanOrEqual(viewport.width + 1);
+      expect(visualBox!.x).toBeLessThanOrEqual(1);
+      expect(visualBox!.width).toBeGreaterThanOrEqual(viewport.width - 1);
+      expect(visualBox!.height / visualBox!.width).toBeGreaterThan(0.7);
+      expect(visualBox!.height / visualBox!.width).toBeLessThan(0.8);
     }
 
     const measurements: Array<{ height: number; ctaTop: number }> = [];
@@ -173,6 +299,51 @@ test("mobil ilk adımlar alanı kaydırmayla frame içinde ilerler", async ({ pa
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
     await expect(section.locator("ol.sr-only li")).toHaveCount(4);
   }
+});
+
+test("mobil kadro carousel'i swipe ve minimal görsel kontrollerle ilerler", async ({ page }) => {
+  for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 767, height: 900 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+
+    const rejectCookies = page.getByRole("button", { name: "Reddet" });
+    if (await rejectCookies.isVisible()) await rejectCookies.click();
+
+    const teamSection = page.getByRole("region", { name: "Kadromuz" });
+    const visual = teamSection.getByTestId("team-profile-visual");
+    const previous = teamSection.getByTestId("team-profile-previous");
+    const next = teamSection.getByTestId("team-profile-next");
+    await expect(teamSection.getByTestId("team-profile-indicator")).toHaveCount(0);
+    await visual.scrollIntoViewIfNeeded();
+
+    const controlSize = await next.evaluate((element) => {
+      const box = element.getBoundingClientRect();
+      return { width: box.width, height: box.height, background: getComputedStyle(element).backgroundColor };
+    });
+    expect(controlSize.width).toBeGreaterThanOrEqual(44);
+    expect(controlSize.height).toBeGreaterThanOrEqual(44);
+    expect(controlSize.background).toBe("rgba(0, 0, 0, 0)");
+
+    await next.click();
+    await visual.dispatchEvent("pointerdown", { pointerType: "touch", clientX: 220, clientY: 180 });
+    await visual.dispatchEvent("pointerup", { pointerType: "touch", clientX: 120, clientY: 185 });
+    await expect(teamSection.getByRole("heading", { name: "Emre Kaya" })).toBeVisible();
+    await visual.dispatchEvent("pointerdown", { pointerType: "touch", clientX: 180, clientY: 160 });
+    await visual.dispatchEvent("pointerup", { pointerType: "touch", clientX: 190, clientY: 290 });
+    await expect(teamSection.getByRole("heading", { name: "Emre Kaya" })).toBeVisible();
+    await previous.click();
+    await expect(teamSection.getByRole("heading", { name: "Ayşe Demir" })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  }
+});
+
+test("kadro carousel'i tablet ve masaüstünde mevcut kontrol düzenini korur", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 900 });
+  await page.goto("/");
+
+  const teamSection = page.getByRole("region", { name: "Kadromuz" });
+  await expect(teamSection.getByTestId("team-profile-next")).toBeHidden();
+  await expect(teamSection.getByRole("button", { name: "Sonraki kadro profili" })).toBeVisible();
 });
 
 test("ilk adımlar masaüstü düzenini ve azaltılmış hareket geri dönüşünü korur", async ({ page }) => {
@@ -257,16 +428,23 @@ test("galeri odağı modal içinde tutar ve açan karta geri verir", async ({ pa
   await opener.click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(page.locator(".page-shell")).toHaveAttribute("aria-hidden", "true");
+  await expect(page.getByRole("button", { name: "Albümü kapat" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Önceki fotoğraf" })).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("button", { name: "Albümü kapat" })).toBeFocused();
-  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Sonraki fotoğraf" })).toBeFocused();
+  await page.getByRole("button", { name: "Sonraki fotoğraf" }).click();
+  await expect(page.getByRole("dialog").getByRole("heading", { name: "Bireysel eğitim alanı" })).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("dialog").getByRole("heading", { name: "Fizyoterapi alanı" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Önceki fotoğraf" })).toBeVisible();
+  await page.getByRole("dialog").getByRole("heading", { name: "Fizyoterapi alanı" }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
   await expect(opener).toBeFocused();
 });
 
 test("iletişim formu alan doğrulamasını, telefon maskesini ve API kontrollerini uygular", async ({ page, request }) => {
   await page.goto("/iletisim");
-  await page.getByRole("button", { name: "Tümünü reddet" }).click();
+  await page.getByRole("button", { name: "Reddet" }).click();
   await expect(page.getByRole("textbox", { name: "Konu" })).toHaveAttribute("placeholder", "Konunuzu girin");
   await expect(page.getByRole("textbox", { name: /Mesajınız/ })).not.toHaveAttribute("required", "");
 
@@ -308,10 +486,35 @@ test("iletişim formu alan doğrulamasını, telefon maskesini ve API kontroller
   expect(honeypot.status()).toBe(200);
 });
 
+test("iletişim formu mobilde ekran dışına taşmaz", async ({ page }) => {
+  for (const viewport of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { width: 390, height: 844 }, { width: 767, height: 900 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/iletisim");
+
+    const rejectCookies = page.getByRole("button", { name: "Reddet" });
+    if (await rejectCookies.isVisible()) await rejectCookies.click();
+
+    const form = page.getByTestId("callback-form");
+    const formBox = await form.boundingBox();
+    expect(formBox).not.toBeNull();
+    expect(formBox!.x).toBeGreaterThanOrEqual(0);
+    expect(formBox!.x + formBox!.width).toBeLessThanOrEqual(viewport.width + 1);
+
+    const fields = await form.locator('input:not([type="hidden"]):not([name="website"]), textarea, select').evaluateAll((elements) =>
+      elements.map((element) => {
+        const rect = element.getBoundingClientRect();
+        return { x: rect.x, width: rect.width, right: rect.right };
+      }),
+    );
+    expect(fields.every(({ x, width, right }) => x >= 0 && width > 0 && right <= viewport.width + 1)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  }
+});
+
 test("harici içerikler izin verilene kadar yüklenmez ve tercih kalıcıdır", async ({ page }) => {
   await page.goto("/iletisim");
   await expect(page.locator('iframe[title="Özel Büyük Adım kurum konumu"]')).toHaveCount(0);
-  await page.getByRole("button", { name: "Tümünü reddet" }).click();
+  await page.getByRole("button", { name: "Reddet" }).click();
   await page.getByRole("button", { name: "Haritayı etkinleştir" }).click();
   await expect(page.locator('iframe[title="Özel Büyük Adım kurum konumu"]')).toBeVisible();
   await page.reload();
@@ -332,14 +535,13 @@ test("çerez paneli tüm ekranlarda kompakt kalır ve aksiyonları aynı sırada
     await page.goto("/");
     await page.evaluate((key) => window.localStorage.removeItem(key), storageKey);
     await page.reload();
-    await expect(page.locator(".launch-overlay")).toBeHidden();
 
     const panel = page.locator('section[aria-labelledby="cookie-consent-heading"]');
     await expect(panel).toBeVisible();
     const actions = [
-      page.getByRole("button", { name: "Tümünü reddet" }),
+      page.getByRole("button", { name: "Reddet" }),
       page.getByRole("button", { name: "Tercihler", exact: true }),
-      page.getByRole("button", { name: "Tümünü kabul et" }),
+      page.getByRole("button", { name: "İzin ver" }),
     ];
     const actionBoxes = await Promise.all(actions.map((action) => action.boundingBox()));
     expect(actionBoxes.every((box) => box && box.height >= 44)).toBe(true);
@@ -353,9 +555,14 @@ test("çerez paneli tüm ekranlarda kompakt kalır ve aksiyonları aynı sırada
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 
     if (viewport.width < 768) {
-      const quickBarBox = await page.getByRole("complementary", { name: "Hızlı iletişim" }).boundingBox();
-      expect(quickBarBox).not.toBeNull();
-      expect(panelBox!.y + panelBox!.height).toBeLessThanOrEqual(quickBarBox!.y);
+      const quickBar = page.getByTestId("mobile-contact-bar");
+      if (await quickBar.getAttribute("aria-hidden") === "false") {
+        const quickBarBox = await quickBar.boundingBox();
+        expect(quickBarBox).not.toBeNull();
+        expect(panelBox!.y + panelBox!.height).toBeLessThanOrEqual(quickBarBox!.y);
+      } else {
+        await expect(quickBar).toHaveAttribute("aria-hidden", "true");
+      }
     }
   }
 
@@ -363,9 +570,9 @@ test("çerez paneli tüm ekranlarda kompakt kalır ve aksiyonları aynı sırada
   await page.getByRole("button", { name: "Tercihler", exact: true }).click();
   const openPanel = page.locator('section[aria-labelledby="cookie-consent-heading"]');
   const openActions = [
-    page.getByRole("button", { name: "Tümünü reddet" }),
+    page.getByRole("button", { name: "Reddet" }),
     page.getByRole("button", { name: "Tercihleri kaydet" }),
-    page.getByRole("button", { name: "Tümünü kabul et" }),
+    page.getByRole("button", { name: "İzin ver" }),
   ];
   const openActionBoxes = await Promise.all(openActions.map((action) => action.boundingBox()));
   expect(Math.max(...openActionBoxes.map((box) => box!.y)) - Math.min(...openActionBoxes.map((box) => box!.y))).toBeLessThanOrEqual(1);

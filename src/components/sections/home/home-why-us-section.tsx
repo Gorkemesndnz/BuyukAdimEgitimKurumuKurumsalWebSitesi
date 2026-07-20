@@ -10,15 +10,15 @@ export function HomeWhyUsSection() {
   return (
     <section className="container-page section-space">
       <div className="grid gap-10 lg:grid-cols-[1fr_.95fr] lg:items-start">
-        <aside className="relative min-h-80 overflow-hidden rounded-[2rem] bg-[linear-gradient(135deg,#00677c_0%,#007a92_52%,#0b9aae_100%)] p-8 text-white sm:p-10 lg:sticky lg:top-28 lg:self-start">
+        <aside className="relative flex min-h-80 flex-col overflow-hidden rounded-[2rem] bg-[linear-gradient(135deg,#00677c_0%,#007a92_52%,#0b9aae_100%)] p-8 text-center text-white sm:p-10 lg:sticky lg:top-28 lg:self-start">
           <div className="dot-grid absolute bottom-0 left-0 h-36 w-36 opacity-30" />
-          <span className="relative text-xs font-extrabold uppercase tracking-[0.13em] text-white/80">
+          <span className="relative self-center text-xs font-extrabold uppercase tracking-[0.13em] text-white/80">
             Kurucumuzdan
           </span>
-          <blockquote className="heading-section relative mt-7 max-w-md">
+          <blockquote className="heading-section relative mt-7 w-full max-w-none text-balance text-center">
             “{siteConfig.founderQuote}”
           </blockquote>
-          <footer className="relative mt-7 flex items-center gap-3 border-t border-white/20 pt-5">
+          <footer className="relative mt-auto flex items-center justify-center gap-3 border-t border-white/20 pt-5 text-left">
             <div
               aria-hidden="true"
               className="flex size-10 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/10 text-xs font-extrabold tracking-wide text-white"

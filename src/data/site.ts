@@ -23,6 +23,7 @@ export const siteConfig = {
   founderQuote:
     "Her bireyin güçlü yönlerini fark ederek, ailelerle birlikte ilerliyoruz.",
   instagram: "https://www.instagram.com/ozelbuyukadimrehabilitasyon/",
+  instagramDisplay: "@ozelbuyukadimrehabilitasyon",
 } as const;
 
 export const navigation = [

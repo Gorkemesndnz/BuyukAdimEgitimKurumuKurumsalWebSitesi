@@ -12,8 +12,16 @@ export function Header() {
   const pathname = usePathname();
   const dialogRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const openedWithKeyboardRef = useRef(false);
 
   const closeMenu = useCallback(() => setIsOpen(false), []);
+
+  const toggleMenu = (event: React.MouseEvent<HTMLButtonElement>) => {
+    // iOS can render a programmatically focused link as focus-visible after a touch.
+    // The menu needs autofocus only for keyboard and assistive-technology activation.
+    openedWithKeyboardRef.current = event.detail === 0;
+    setIsOpen((value) => !value);
+  };
 
   useEffect(() => {
     const timer = window.setTimeout(closeMenu);
@@ -25,10 +33,13 @@ export function Header() {
 
     const previousOverflow = document.body.style.overflow;
     const menuButton = menuButtonRef.current;
+    const shouldManageFocus = openedWithKeyboardRef.current;
     document.body.style.overflow = "hidden";
-    const focusTimer = window.setTimeout(() => {
-      dialogRef.current?.querySelector<HTMLElement>("[data-mobile-menu-link]")?.focus();
-    });
+    const focusTimer = shouldManageFocus
+      ? window.setTimeout(() => {
+          dialogRef.current?.querySelector<HTMLElement>("[data-mobile-menu-link]")?.focus();
+        })
+      : undefined;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -53,10 +64,10 @@ export function Header() {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => {
-      window.clearTimeout(focusTimer);
+      if (focusTimer !== undefined) window.clearTimeout(focusTimer);
       window.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = previousOverflow;
-      menuButton?.focus();
+      if (shouldManageFocus) menuButton?.focus();
     };
   }, [isOpen, closeMenu]);
 
@@ -92,7 +103,7 @@ export function Header() {
           </Link>
         </div>
 
-        <button ref={menuButtonRef} type="button" className="focus-ring inline-flex h-11 w-11 items-center justify-center justify-self-end rounded-full border border-white/80 bg-white/55 text-brand-dark shadow-[0_5px_14px_rgba(0,76,94,0.07)] md:hidden" onClick={() => setIsOpen((value) => !value)} aria-expanded={isOpen} aria-controls="mobile-menu" aria-label={isOpen ? "Menüyü kapat" : "Menüyü aç"}>
+        <button ref={menuButtonRef} type="button" className="focus-ring inline-flex h-11 w-11 items-center justify-center justify-self-end rounded-full border border-white/80 bg-white/55 text-brand-dark shadow-[0_5px_14px_rgba(0,76,94,0.07)] md:hidden" onClick={toggleMenu} aria-expanded={isOpen} aria-controls="mobile-menu" aria-label={isOpen ? "Menüyü kapat" : "Menüyü aç"}>
           <Icon name={isOpen ? "close" : "menu"} className="h-5 w-5" />
         </button>
       </div>

@@ -4,6 +4,7 @@ import { PageIntro } from "@/components/blocks/page-intro";
 import { AboutApproachSection } from "@/components/sections/about/about-approach-section";
 import { AboutFacilitySection } from "@/components/sections/about/about-facility-section";
 import { AboutFounderSection } from "@/components/sections/about/about-founder-section";
+import { AboutPurposeCards } from "@/components/sections/about/about-purpose-cards";
 import { AboutValuesSection } from "@/components/sections/about/about-values-section";
 import { aboutContent } from "@/data/about";
 import { createPageMetadata } from "@/lib/metadata";
@@ -17,7 +18,7 @@ export const metadata: Metadata = createPageMetadata({
 export default function AboutPage() {
   return (
     <>
-      <PageIntro {...aboutContent.intro} />
+      <PageIntro {...aboutContent.intro} aside={<AboutPurposeCards />} />
       <AboutApproachSection />
       <AboutFounderSection />
       <AboutValuesSection />

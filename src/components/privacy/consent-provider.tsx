@@ -91,7 +91,7 @@ export function ConsentProvider({ children }: { children: ReactNode }) {
                 <div className="min-w-0">
                   <h2 id="cookie-consent-heading" className="text-base font-extrabold leading-tight text-ink sm:text-lg">Çerez ve harici içerik tercihleri</h2>
                   <p id="cookie-consent-description" className="mt-1 max-w-3xl text-xs leading-5 text-ink-soft sm:text-sm sm:leading-6">
-                    Site işlevleri için gerekli yerel depolamayı kullanıyoruz. Google Haritalar ve YouTube yalnızca izin verirseniz yüklenir; analitik veya reklam çerezi kullanmıyoruz.{" "}
+                    Harici içerik tercihinizi hatırlamak için gerekli yerel depolamayı kullanıyoruz. Google Haritalar ve YouTube yalnızca olumlu seçiminizden sonra yüklenir; analitik veya reklam çerezi kullanmıyoruz.{" "}
                     <Link href="/cerez-politikasi" className="focus-ring inline font-extrabold text-brand underline underline-offset-4">
                       Çerez politikasını inceleyin
                     </Link>
@@ -104,8 +104,8 @@ export function ConsentProvider({ children }: { children: ReactNode }) {
                   <div className="flex gap-2.5 rounded-xl border border-line bg-sky/30 p-3">
                     <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
                     <div>
-                      <p className="text-sm font-extrabold text-ink">Gerekli depolama</p>
-                      <p className="mt-1 text-xs leading-5 text-ink-soft">Tercihinizi hatırlamak ve güvenli site işlevleri için kullanılır. Kapatılamaz.</p>
+                      <p className="text-sm font-extrabold text-ink">Gerekli tercih kaydı</p>
+                      <p className="mt-1 text-xs leading-5 text-ink-soft">Harici içerik kararınızı hatırlamak için kullanılır. Tarayıcı verisini temizlediğinizde silinir.</p>
                     </div>
                   </div>
                   <label className="flex cursor-pointer gap-2.5 rounded-xl border border-line p-3">
@@ -131,7 +131,7 @@ export function ConsentProvider({ children }: { children: ReactNode }) {
                 onClick={() => closeWithConsent("rejected")}
                 className="focus-ring min-h-11 w-full rounded-full border border-brand/25 px-1.5 text-[0.625rem] font-extrabold leading-tight text-brand hover:bg-sky/45 min-[360px]:px-2 min-[360px]:text-xs sm:px-3 sm:text-sm"
               >
-                Tümünü reddet
+                Reddet
               </button>
               <button
                 type="button"
@@ -146,7 +146,7 @@ export function ConsentProvider({ children }: { children: ReactNode }) {
                 onClick={() => closeWithConsent("accepted")}
                 className="focus-ring min-h-11 w-full rounded-full bg-brand px-1.5 text-[0.625rem] font-extrabold leading-tight text-white hover:bg-brand-dark min-[360px]:px-2 min-[360px]:text-xs sm:px-3 sm:text-sm"
               >
-                Tümünü kabul et
+                İzin ver
               </button>
             </div>
           </div>

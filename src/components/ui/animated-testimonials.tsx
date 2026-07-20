@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Footprints } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
@@ -25,6 +25,7 @@ type AnimatedTestimonialsProps = {
 };
 
 const rotations = [-6, 4, -3, 6, -4, 3];
+const SWIPE_THRESHOLD_PX = 48;
 
 export function AnimatedTestimonials({
   testimonials,
@@ -35,6 +36,7 @@ export function AnimatedTestimonials({
   const [active, setActive] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const shouldReduceMotion = usePrefersReducedMotion();
+  const pointerStart = useRef<{ x: number; y: number } | null>(null);
   const itemCount = testimonials.length;
 
   useEffect(() => {
@@ -53,15 +55,41 @@ export function AnimatedTestimonials({
   const showPrevious = () => setActive((current) => (current - 1 + itemCount) % itemCount);
   const activeProfile = testimonials[active];
 
+  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    pointerStart.current = { x: event.clientX, y: event.clientY };
+  };
+
+  const handlePointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    const start = pointerStart.current;
+    pointerStart.current = null;
+    if (!start) return;
+
+    const horizontalDistance = event.clientX - start.x;
+    const verticalDistance = event.clientY - start.y;
+    if (Math.abs(horizontalDistance) < SWIPE_THRESHOLD_PX || Math.abs(horizontalDistance) <= Math.abs(verticalDistance)) return;
+
+    if (horizontalDistance < 0) showNext();
+    else showPrevious();
+  };
+
   return (
     <div
-      className={cn("mt-10 grid gap-9 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:gap-14", className)}
+      className={cn("mt-10 grid gap-6 md:gap-9 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:gap-14", className)}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onFocusCapture={() => setIsPaused(true)}
       onBlurCapture={() => setIsPaused(false)}
     >
-      <div className="relative mx-auto h-[22rem] w-full max-w-xl sm:h-[26rem]" aria-hidden="true">
+      <div
+        data-testid="team-profile-visual"
+        className="relative mx-auto h-[clamp(16rem,64vw,20rem)] w-full max-w-xl touch-pan-y md:h-[26rem]"
+        role="group"
+        aria-label="Kadro profili görseli. Yatay kaydırarak profiller arasında geçebilirsiniz."
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={() => { pointerStart.current = null; }}
+      >
         {testimonials.map((testimonial, index) => {
           const isActive = index === active;
           const rotation = rotations[index % rotations.length];
@@ -69,7 +97,8 @@ export function AnimatedTestimonials({
           return (
             <div
               key={testimonial.id}
-              className="absolute inset-0 origin-bottom overflow-hidden rounded-[2rem] border border-white/70 bg-white shadow-[0_24px_60px_rgba(0,93,115,0.14)] transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none"
+              className="pointer-events-none absolute inset-0 origin-bottom overflow-hidden rounded-[2rem] border border-white/70 bg-white shadow-[0_24px_60px_rgba(0,93,115,0.14)] transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none"
+              aria-hidden="true"
               style={{
                 zIndex: isActive ? 20 : itemCount - index,
                 opacity: isActive ? 1 : shouldReduceMotion ? 0 : 0.34,
@@ -104,32 +133,37 @@ export function AnimatedTestimonials({
             </div>
           );
         })}
+        {itemCount > 1 ? <>
+          <button data-testid="team-profile-previous" type="button" onClick={showPrevious} aria-label="Önceki kadro profili" className="focus-ring absolute bottom-5 left-1 z-30 flex h-11 w-11 items-center justify-center text-white drop-shadow-[0_2px_4px_rgba(0,36,45,0.85)] transition-colors hover:bg-white/10 active:bg-white/15 md:hidden">
+            <ArrowLeft className="h-5 w-5" />
+          </button>
+          <button data-testid="team-profile-next" type="button" onClick={showNext} aria-label="Sonraki kadro profili" className="focus-ring absolute bottom-5 right-1 z-30 flex h-11 w-11 items-center justify-center text-white drop-shadow-[0_2px_4px_rgba(0,36,45,0.85)] transition-colors hover:bg-white/10 active:bg-white/15 md:hidden">
+            <ArrowRight className="h-5 w-5" />
+          </button>
+        </> : null}
       </div>
 
-      <div className="flex min-h-[22rem] flex-col justify-between rounded-[2rem] border border-line bg-white p-6 sm:p-8">
-        <div key={activeProfile.id} className={shouldReduceMotion ? "" : "testimonial-copy-enter"}>
-            <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-brand">
-              {activeProfile.designation}
-            </p>
-            <h3 className="heading-section mt-3 text-ink">
-              {activeProfile.name}
-            </h3>
-            <div className="mt-5 flex flex-wrap gap-2">
-              {activeProfile.specialties.map((specialty) => (
-                <span key={specialty} className="rounded-full bg-sky px-3 py-1.5 text-xs font-bold text-brand-dark">
-                  {specialty}
-                </span>
-              ))}
-            </div>
-            <p className="body-lead mt-7 text-ink-soft">{activeProfile.quote}</p>
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col justify-between rounded-[2rem] border border-line bg-white p-5 md:min-h-[22rem] md:p-8">
+          <div key={activeProfile.id} className={shouldReduceMotion ? "" : "testimonial-copy-enter"}>
+              <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-brand">
+                {activeProfile.designation}
+              </p>
+              <h3 className="heading-section mt-3 text-ink">
+                {activeProfile.name}
+              </h3>
+              <div className="mt-5 flex flex-wrap gap-2">
+                {activeProfile.specialties.map((specialty) => (
+                  <span key={specialty} className="rounded-full bg-sky px-3 py-1.5 text-xs font-bold text-brand-dark">
+                    {specialty}
+                  </span>
+                ))}
+              </div>
+              <p className="body-lead mt-7 text-ink-soft">{activeProfile.quote}</p>
+          </div>
         </div>
 
-        {itemCount > 1 ? <div className="mt-8 flex items-center justify-between gap-5 border-t border-line pt-5">
-          <span className="min-w-12 text-center text-xs font-extrabold tracking-[0.08em] text-ink-soft" aria-hidden="true">
-            {String(active + 1).padStart(2, "0")} / {String(itemCount).padStart(2, "0")}
-          </span>
-
-          <div className="ml-auto flex items-center gap-3">
+        {itemCount > 1 ? <div className="hidden justify-end gap-3 md:flex">
             <button
               type="button"
               onClick={showPrevious}
@@ -146,7 +180,6 @@ export function AnimatedTestimonials({
             >
               <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-0.5" />
             </button>
-          </div>
         </div> : null}
       </div>
     </div>

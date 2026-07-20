@@ -13,13 +13,29 @@ export type AboutValue = {
   icon: IconName;
 };
 
+export type AboutPurpose = {
+  title: string;
+  description: string;
+};
+
 export const aboutContent = {
   intro: {
-    eyebrow: "Kurumumuz",
     title: "Her adımda birlikte güçleniyoruz.",
     description:
       "Özel Büyük Adım; bireyin gelişimini, ailenin desteğini ve güvenli öğrenme ortamını birlikte önemseyen bir eğitim ve rehabilitasyon merkezidir.",
   },
+  purpose: [
+    {
+      title: "Misyonumuz",
+      description:
+        "Her bireyin güçlü yönlerini temel alarak; ailelerle açık iletişim içinde, güvenli ve nitelikli bir eğitim ve rehabilitasyon süreci sunmak.",
+    },
+    {
+      title: "Vizyonumuz",
+      description:
+        "Amasya’da özel eğitim ve rehabilitasyon alanında güvenle başvurulan, her bireyin toplumsal yaşama katılımını destekleyen bir merkez olmak.",
+    },
+  ] satisfies AboutPurpose[],
   approach: {
     eyebrow: "Yaklaşımımız",
     statement: "Sevgi, sabır ve uzmanlığı aynı yolculukta buluşturmak.",

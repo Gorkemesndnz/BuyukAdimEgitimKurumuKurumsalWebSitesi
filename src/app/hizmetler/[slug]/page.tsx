@@ -55,18 +55,21 @@ export default async function ServiceDetailPage({ params }: Props) {
   return (
     <>
       <JsonLd data={serviceSchema} />
-      <PageIntro eyebrow="Hizmet alanı" title={service.title} description={service.summary}>
-        <SmartBackLink fallbackHref="/hizmetler" fallbackLabel="tüm hizmetlere dön" />
+      <PageIntro title={service.title} description={service.summary} titleClassName="service-detail-title">
+        <SmartBackLink fallbackHref="/hizmetler" fallbackLabel="tüm hizmetlere dön" label="Tüm hizmetlere dön" />
       </PageIntro>
-      <section className="container-page section-space grid gap-10 lg:grid-cols-[.85fr_1.15fr] lg:items-center">
-        <div className="relative flex min-h-72 items-center justify-center overflow-hidden rounded-[2rem] bg-brand text-white">
+      <section data-testid="service-detail-content" className="container-page section-space grid gap-10 lg:grid-cols-[.85fr_1.15fr] lg:items-center">
+        <div className="relative flex min-h-56 items-center justify-center overflow-hidden rounded-[2rem] bg-brand text-white sm:min-h-72">
           <div className="dot-grid absolute inset-0 opacity-25" />
           <span className="flex h-28 w-28 items-center justify-center rounded-[2rem] border border-white/25 bg-white/10">
             <Icon name={service.icon} className="h-14 w-14" />
           </span>
         </div>
         <div>
-          <p className="body-lead text-ink-soft">{service.description}</p>
+          <div className="grid gap-4">
+            <p className="body-lead text-ink-soft">{service.description}</p>
+            {service.details.map((detail) => <p key={detail} className="body-text text-ink-soft">{detail}</p>)}
+          </div>
           <h2 className="heading-subsection mt-8 text-ink">Desteklenen beceri alanları</h2>
           <ul className="mt-5 grid gap-3">
             {service.focusAreas.map((area) => (
@@ -79,7 +82,6 @@ export default async function ServiceDetailPage({ params }: Props) {
           <div className="mt-8"><ButtonLink href="/iletisim" icon>Hizmet hakkında bilgi alın</ButtonLink></div>
         </div>
       </section>
-      <section className="bg-sand"><div className="body-text-small container-page py-12 text-ink-soft">Bu sayfadaki bilgiler genel bilgilendirme amacı taşır. Hizmet kapsamı ve uygun yönlendirme, kurumla yapılacak görüşme sonrasında netleştirilir.</div></section>
       <ContactCta />
     </>
   );

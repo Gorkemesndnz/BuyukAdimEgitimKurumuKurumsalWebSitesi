@@ -15,7 +15,7 @@ type SubmitStatus =
 const inputClassName = "min-h-12 w-full rounded-[calc(0.75rem-1px)] border-0 bg-white px-4 text-sm font-semibold text-ink outline-none placeholder:font-normal placeholder:text-ink-soft/55 disabled:cursor-not-allowed disabled:bg-sky/40";
 
 function FieldBorder({ children }: { children: ReactNode }) {
-  return <HoverBorderGradient containerClassName="w-full" className="w-full">{children}</HoverBorderGradient>;
+  return <HoverBorderGradient containerClassName="min-w-0 w-full" className="min-w-0 w-full">{children}</HoverBorderGradient>;
 }
 
 function FieldError({ id, message }: { id: string; message?: string }) {
@@ -98,14 +98,14 @@ export function CallbackForm({ kvkkNoticeUrl, enabled }: { kvkkNoticeUrl: string
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-[0_20px_55px_rgba(0,93,115,0.08)]">
+    <div data-testid="callback-form" className="min-w-0 overflow-hidden rounded-2xl border border-line bg-white shadow-[0_20px_55px_rgba(0,93,115,0.08)]">
       <div className="border-b border-line bg-sky/65 px-5 py-4 sm:px-6 sm:py-5">
         <span className="text-[0.65rem] font-extrabold uppercase tracking-[0.12em] text-brand">Mesaj formu</span>
         <h2 className="mt-1 text-xl font-extrabold text-ink sm:text-2xl">Bize mesaj gönderin</h2>
         <p className="mt-1 text-xs leading-5 text-ink-soft sm:text-sm">Bilgilerinizi bırakın, seçtiğiniz saat diliminde size geri dönüş yapalım.</p>
       </div>
 
-      <form className="grid gap-5 p-5 sm:grid-cols-2 sm:p-8" noValidate onSubmit={handleSubmit}>
+      <form className="grid min-w-0 grid-cols-1 gap-5 p-5 sm:grid-cols-2 sm:p-8" noValidate onSubmit={handleSubmit}>
         <div className="hidden" aria-hidden="true">
           <label htmlFor="website">Web sitesi</label>
           <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />

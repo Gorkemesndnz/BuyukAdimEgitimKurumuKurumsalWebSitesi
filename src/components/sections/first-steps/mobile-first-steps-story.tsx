@@ -31,8 +31,9 @@ export function MobileFirstStepsStory({ steps, children }: MobileFirstStepsStory
   useEffect(() => {
     if (reduceMotion || activeIndex === targetIndex) return;
 
+    const nextIndex = activeIndex + Math.sign(targetIndex - activeIndex);
     const timer = window.setTimeout(() => {
-      setActiveIndex((current) => current + Math.sign(targetIndex - current));
+      setActiveIndex(nextIndex);
     }, 400);
 
     return () => window.clearTimeout(timer);

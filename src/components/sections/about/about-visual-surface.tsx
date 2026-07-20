@@ -7,9 +7,10 @@ type AboutVisualSurfaceProps = {
   className?: string;
   monogram?: string;
   children?: ReactNode;
+  showLabel?: boolean;
 };
 
-export function AboutVisualSurface({ visual, className = "", monogram, children }: AboutVisualSurfaceProps) {
+export function AboutVisualSurface({ visual, className = "", monogram, children, showLabel = true }: AboutVisualSurfaceProps) {
   const hasImage = Boolean(visual.src);
 
   return (
@@ -29,9 +30,11 @@ export function AboutVisualSurface({ visual, className = "", monogram, children 
           ) : null}
         </>
       )}
-      <span className="absolute bottom-5 left-5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-bold text-white/90 backdrop-blur-sm">
-        {visual.label}
-      </span>
+      {showLabel ? (
+        <span className="absolute bottom-5 left-5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-bold text-white/90 backdrop-blur-sm">
+          {visual.label}
+        </span>
+      ) : null}
       {children}
     </div>
   );

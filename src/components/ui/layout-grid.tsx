@@ -2,10 +2,10 @@
 
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { X } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type LayoutGridCard = {
@@ -22,21 +22,35 @@ export type LayoutGridCard = {
 
 interface LayoutGridProps {
   cards: LayoutGridCard[];
+  navigationCards?: LayoutGridCard[];
   className?: string;
 }
 
-export function LayoutGrid({ cards, className }: LayoutGridProps) {
+export function LayoutGrid({ cards, navigationCards = cards, className }: LayoutGridProps) {
   const [selected, setSelected] = useState<LayoutGridCard | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
+  const isDialogOpen = Boolean(selected);
 
   const openCard = (card: LayoutGridCard) => {
     openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setSelected(card);
   };
 
+  const showAdjacentCard = useCallback((direction: -1 | 1) => {
+    if (navigationCards.length < 2) return;
+    setSelected((current) => {
+      if (!current) return current;
+      const currentIndex = navigationCards.findIndex((card) => card.id === current.id);
+      const nextIndex = currentIndex < 0
+        ? 0
+        : (currentIndex + direction + navigationCards.length) % navigationCards.length;
+      return navigationCards[nextIndex];
+    });
+  }, [navigationCards]);
+
   useEffect(() => {
-    if (!selected) return;
+    if (!isDialogOpen) return;
 
     const shell = document.querySelector<HTMLElement>(".page-shell");
     const previousOverflow = document.body.style.overflow;
@@ -47,13 +61,26 @@ export function LayoutGrid({ cards, className }: LayoutGridProps) {
     }
 
     const focusTimer = window.setTimeout(() => {
-      dialogRef.current?.querySelector<HTMLElement>("[data-dialog-close]")?.focus();
+      const initialFocusTarget = dialogRef.current?.querySelector<HTMLElement>("[data-gallery-previous]") ?? dialogRef.current;
+      initialFocusTarget?.focus();
     });
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
         setSelected(null);
+        return;
+      }
+
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        showAdjacentCard(-1);
+        return;
+      }
+
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        showAdjacentCard(1);
         return;
       }
 
@@ -83,7 +110,7 @@ export function LayoutGrid({ cards, className }: LayoutGridProps) {
       }
       openerRef.current?.focus();
     };
-  }, [selected]);
+  }, [isDialogOpen, showAdjacentCard]);
 
   const modal = typeof document !== "undefined"
     ? createPortal(
@@ -105,20 +132,40 @@ export function LayoutGrid({ cards, className }: LayoutGridProps) {
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="gallery-dialog-title"
+                tabIndex={-1}
                 layoutId={`gallery-card-${selected.id}`}
+                onClick={() => setSelected(null)}
                 className="relative h-[min(78vh,48rem)] w-full max-w-5xl overflow-hidden rounded-[2rem] border border-white/25 bg-ink shadow-2xl"
               >
                 <GalleryVisual card={selected} expanded />
                 <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/5 to-ink/10" />
-                <button
-                  type="button"
-                  data-dialog-close
-                  onClick={() => setSelected(null)}
-                  aria-label="Albümü kapat"
-                  className="focus-ring absolute right-4 top-4 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-ink/55 text-white backdrop-blur-md transition hover:bg-white hover:text-ink"
-                >
-                  <X className="h-5 w-5" aria-hidden="true" />
-                </button>
+                {navigationCards.length > 1 ? (
+                  <>
+                    <button
+                      type="button"
+                      data-gallery-previous
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        showAdjacentCard(-1);
+                      }}
+                      aria-label="Önceki fotoğraf"
+                      className="focus-ring absolute left-3 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-transparent bg-transparent text-white transition active:scale-95 sm:left-5 sm:border-white/25 sm:bg-ink/45 sm:backdrop-blur-md sm:hover:bg-white sm:hover:text-ink"
+                    >
+                      <ChevronLeft className="h-6 w-6" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        showAdjacentCard(1);
+                      }}
+                      aria-label="Sonraki fotoğraf"
+                      className="focus-ring absolute right-3 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-transparent bg-transparent text-white transition active:scale-95 sm:right-5 sm:border-white/25 sm:bg-ink/45 sm:backdrop-blur-md sm:hover:bg-white sm:hover:text-ink"
+                    >
+                      <ChevronRight className="h-6 w-6" aria-hidden="true" />
+                    </button>
+                  </>
+                ) : null}
                 <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 16 }} transition={{ delay: 0.12, duration: 0.3 }} className="absolute inset-x-0 bottom-0 z-10 p-6 text-white sm:p-10">
                   {selected.eyebrow ? <span className="text-xs font-extrabold uppercase tracking-[0.13em] text-aqua">{selected.eyebrow}</span> : null}
                   <h2 id="gallery-dialog-title" className="heading-section mt-2">{selected.title}</h2>

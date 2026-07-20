@@ -59,6 +59,13 @@ a {
   margin-inline: auto;
 }
 
+@media (max-width: 767px) {
+  .hero-visual-mobile-fullbleed {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+  }
+}
+
 .navigation-surface {
   border: 1px solid rgba(255, 255, 255, 0.6);
   border-radius: 1.45rem;
@@ -128,6 +135,13 @@ a {
   font-weight: 700;
   letter-spacing: -0.045em;
   line-height: 1.04;
+}
+
+@media (max-width: 639px) {
+  .service-detail-title {
+    font-size: clamp(2.15rem, 11vw, 3.25rem);
+    line-height: 1.05;
+  }
 }
 
 .heading-section,
@@ -237,8 +251,7 @@ a {
   box-shadow: 0 1.25rem 3.25rem rgba(0, 93, 115, 0.12);
 }
 
-.feedback-surface,
-.launch-overlay {
+.feedback-surface {
   background-color: #e7f7fa;
   background-image:
     linear-gradient(115deg, rgba(255, 255, 255, 0.76) 0%, rgba(255, 255, 255, 0.28) 56%, transparent 100%),
@@ -328,6 +341,26 @@ a {
 @keyframes service-marquee {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .gallery-album-swipe-hint {
+    animation: gallery-album-swipe-hint 900ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+  }
+
+  .gallery-swipe-copy svg {
+    animation: gallery-swipe-arrow 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes gallery-album-swipe-hint {
+  0%, 100% { transform: translateX(0); }
+  44% { transform: translateX(-1.25rem); }
+}
+
+@keyframes gallery-swipe-arrow {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(0.3rem); }
 }
 
 @keyframes testimonial-copy-enter {

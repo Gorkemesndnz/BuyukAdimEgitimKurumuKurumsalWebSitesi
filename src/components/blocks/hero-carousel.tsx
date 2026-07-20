@@ -44,12 +44,12 @@ const tones = {
 };
 
 function BrandIllustration() {
-  return <div className="soft-shadow relative aspect-square overflow-hidden rounded-[2.4rem] border border-white/20 bg-white/12"><div className="absolute inset-5 rounded-[2rem] border border-white/20" /><div className="absolute left-[16%] top-[17%] h-[27%] w-[27%] rounded-full bg-white/90" /><div className="absolute right-[15%] top-[17%] h-[27%] w-[27%] rounded-full bg-white/90" /><div className="absolute left-[14%] top-[40%] h-[41%] w-[38%] rounded-[45%_45%_50%_50%] bg-white/92" /><div className="absolute right-[14%] top-[40%] h-[41%] w-[38%] rounded-[45%_45%_50%_50%] bg-white/92" /><div className="absolute left-1/2 top-[38%] h-[36%] w-[36%] -translate-x-1/2 rotate-45 rounded-[28%] bg-brand" /><div className="absolute left-1/2 top-[43%] h-[26%] w-[26%] -translate-x-1/2 rotate-45 rounded-[30%] bg-white" /><div className="absolute left-[10%] top-[9%] h-3 w-3 rounded-full bg-white/80" /><div className="absolute left-[18%] top-[4%] h-5 w-5 rounded-full bg-white/80" /><div className="absolute right-[18%] top-[4%] h-5 w-5 rounded-full bg-white/80" /><div className="absolute right-[10%] top-[9%] h-3 w-3 rounded-full bg-white/80" /></div>;
+  return <div className="relative aspect-[4/3] overflow-hidden bg-white/12 shadow-none md:aspect-square md:rounded-[2.4rem] md:border md:border-white/20 md:shadow-[0_1.25rem_3.25rem_rgba(0,93,115,0.12)]"><div className="absolute inset-5 rounded-[2rem] border border-white/20" /><div className="absolute left-[16%] top-[17%] h-[27%] w-[27%] rounded-full bg-white/90" /><div className="absolute right-[15%] top-[17%] h-[27%] w-[27%] rounded-full bg-white/90" /><div className="absolute left-[14%] top-[40%] h-[41%] w-[38%] rounded-[45%_45%_50%_50%] bg-white/92" /><div className="absolute right-[14%] top-[40%] h-[41%] w-[38%] rounded-[45%_45%_50%_50%] bg-white/92" /><div className="absolute left-1/2 top-[38%] h-[36%] w-[36%] -translate-x-1/2 rotate-45 rounded-[28%] bg-brand" /><div className="absolute left-1/2 top-[43%] h-[26%] w-[26%] -translate-x-1/2 rotate-45 rounded-[30%] bg-white" /><div className="absolute left-[10%] top-[9%] h-3 w-3 rounded-full bg-white/80" /><div className="absolute left-[18%] top-[4%] h-5 w-5 rounded-full bg-white/80" /><div className="absolute right-[18%] top-[4%] h-5 w-5 rounded-full bg-white/80" /><div className="absolute right-[10%] top-[9%] h-3 w-3 rounded-full bg-white/80" /></div>;
 }
 
 function HeroVisual({ slide }: { slide: HeroSlide }) {
-  return <div data-testid="hero-visual" className="relative mx-auto w-full max-w-[clamp(16rem,78vw,24rem)] md:max-w-md lg:max-w-[32rem] lg:justify-self-end lg:self-center" aria-hidden="true">
-    {slide.image ? <div className="soft-shadow relative aspect-square overflow-hidden rounded-[2.4rem] border border-white/20 bg-white/12"><Image src={slide.image} alt={slide.imageAlt ?? ""} fill priority sizes="(min-width: 1024px) 38vw, 90vw" className="object-cover" /><div className="absolute inset-0 bg-gradient-to-tr from-brand/45 via-transparent to-white/10" /></div> : <BrandIllustration />}
+  return <div data-testid="hero-visual" className="hero-visual-mobile-fullbleed relative w-full max-w-none md:mx-auto md:max-w-md lg:max-w-[32rem] lg:justify-self-end lg:self-center" aria-hidden="true">
+    {slide.image ? <div className="relative aspect-[4/3] overflow-hidden bg-white/12 shadow-none md:aspect-square md:rounded-[2.4rem] md:border md:border-white/20 md:shadow-[0_1.25rem_3.25rem_rgba(0,93,115,0.12)]"><Image src={slide.image} alt={slide.imageAlt ?? ""} fill priority sizes="(min-width: 1024px) 38vw, 100vw" className="object-cover" /><div className="absolute inset-0 bg-gradient-to-tr from-brand/45 via-transparent to-white/10" /></div> : <BrandIllustration />}
   </div>;
 }
 
@@ -152,7 +152,7 @@ export function HeroCarousel() {
           })}
         </div>
 
-        <div className="order-1 relative min-h-0 md:order-none lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <div className="order-1 relative min-h-0 min-w-0 md:order-none lg:col-start-2 lg:row-span-2 lg:row-start-1">
           {leavingSlide !== null ? <div className="hero-slide-exit pointer-events-none absolute inset-0" aria-hidden="true"><HeroVisual slide={slides[leavingSlide]} /></div> : null}
           <div key={`visual-${active}`} className="hero-slide-enter relative"><HeroVisual slide={slide} /></div>
         </div>

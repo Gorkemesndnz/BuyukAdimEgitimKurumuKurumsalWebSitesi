@@ -1,6 +1,10 @@
 import createMDX from "@next/mdx";
 
 const isDevelopment = process.env.NODE_ENV !== "production";
+// ngrok forwards the public hostname to the local development server. Next.js
+// only accepts localhost by default, which prevents the dev client from
+// connecting through this tunnel.
+const allowedDevOrigins = ["applied-capricorn-playset.ngrok-free.dev"];
 
 const contentSecurityPolicy = [
   "default-src 'self'",
@@ -22,6 +26,7 @@ const withMDX = createMDX({
 
 export default withMDX({
   poweredByHeader: false,
+  allowedDevOrigins,
   pageExtensions: ["ts", "tsx", "md", "mdx"],
   images: {
     formats: ["image/avif", "image/webp"],

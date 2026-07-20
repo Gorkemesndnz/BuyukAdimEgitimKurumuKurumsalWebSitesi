@@ -48,7 +48,7 @@ function BrandIllustration() {
 }
 
 function HeroVisual({ slide }: { slide: HeroSlide }) {
-  return <div className="relative mx-auto w-full max-w-md lg:max-w-[32rem] lg:justify-self-end lg:self-center" aria-hidden="true">
+  return <div data-testid="hero-visual" className="relative mx-auto w-full max-w-[clamp(16rem,78vw,24rem)] md:max-w-md lg:max-w-[32rem] lg:justify-self-end lg:self-center" aria-hidden="true">
     {slide.image ? <div className="soft-shadow relative aspect-square overflow-hidden rounded-[2.4rem] border border-white/20 bg-white/12"><Image src={slide.image} alt={slide.imageAlt ?? ""} fill priority sizes="(min-width: 1024px) 38vw, 90vw" className="object-cover" /><div className="absolute inset-0 bg-gradient-to-tr from-brand/45 via-transparent to-white/10" /></div> : <BrandIllustration />}
   </div>;
 }
@@ -57,7 +57,7 @@ function HeroContactButton() {
   return (
     <Link
       href={siteConfig.phoneHref}
-      className="focus-ring group inline-flex min-h-12 items-center justify-center gap-2 overflow-hidden rounded-full bg-white px-5 text-sm font-extrabold text-brand-dark shadow-[0_12px_24px_rgba(0,122,146,0.22)] transition-colors hover:bg-sky"
+      className="focus-ring group inline-flex min-h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-white px-5 text-sm font-extrabold text-brand-dark shadow-[0_12px_24px_rgba(0,122,146,0.22)] transition-colors hover:bg-sky md:w-auto"
     >
       <span className="relative h-5 w-[8.75rem] overflow-hidden text-center leading-5">
         <span className="absolute inset-0 transition duration-300 ease-out group-hover:-translate-y-full group-hover:opacity-0 group-focus-visible:-translate-y-full group-focus-visible:opacity-0 motion-reduce:transition-none">Hemen Arayın</span>
@@ -129,19 +129,19 @@ export function HeroCarousel() {
       <div className="absolute bottom-[-11rem] left-[42%] h-[24rem] w-[24rem] rounded-full bg-white/7" />
       <div className="absolute bottom-8 right-[12%] hidden h-28 w-28 rounded-full dot-grid opacity-45 lg:block" />
 
-      <div className="container-hero relative z-10 grid gap-x-10 gap-y-5 pb-10 pt-28 sm:pt-32 lg:min-h-[48rem] lg:grid-cols-[1.05fr_.95fr] lg:grid-rows-[1fr_auto] lg:items-center lg:pb-14 lg:pt-36">
-        <div className="flex min-h-[25.5rem] flex-col min-[360px]:min-h-[22rem] lg:min-h-0 lg:self-stretch lg:py-8">
-          <div id="hero-slide-panel" role="tabpanel" aria-labelledby={`hero-slide-tab-${active}`} aria-live="polite" aria-atomic="true" className="relative">
+      <div data-home-hero className="container-hero relative z-10 grid gap-x-10 gap-y-6 pb-9 pt-[clamp(6rem,18vw,7rem)] md:gap-y-5 md:pb-10 md:pt-32 lg:min-h-[48rem] lg:grid-cols-[1.05fr_.95fr] lg:grid-rows-[1fr_auto] lg:items-center lg:pb-14 lg:pt-36">
+        <div className="order-2 flex min-h-0 flex-col md:order-none lg:self-stretch lg:py-8">
+          <div id="hero-slide-panel" role="tabpanel" aria-labelledby={`hero-slide-tab-${active}`} aria-live="polite" aria-atomic="true" className="relative min-h-[clamp(11rem,calc(33rem-80vw),17rem)] md:min-h-0">
             {leavingSlide !== null ? <div className="hero-slide-exit pointer-events-none absolute inset-0" aria-hidden="true"><h1 className="display-title text-white">{slides[leavingSlide].title}</h1><p className="mt-6 max-w-xl text-lg leading-8 text-white/82">{slides[leavingSlide].description}</p></div> : null}
             <div key={`copy-${active}`} className="hero-slide-enter"><h1 className="display-title text-white">{slide.title}</h1><p className="mt-6 max-w-xl text-lg leading-8 text-white/82">{slide.description}</p></div>
           </div>
-          <div className="mt-auto flex flex-wrap gap-3 pt-8">
+          <div className="mt-6 grid grid-cols-2 gap-3 md:mt-auto md:flex md:flex-wrap md:pt-8">
             <HeroContactButton />
-            <a href={siteConfig.whatsappHref} target="_blank" rel="noreferrer" className="focus-ring inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/35 bg-white/10 px-5 text-sm font-extrabold text-white transition-colors hover:bg-white hover:text-brand-dark"><Icon name="whatsapp" className="h-4 w-4" /> WhatsApp</a>
+            <a href={siteConfig.whatsappHref} target="_blank" rel="noreferrer" className="focus-ring inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-white/35 bg-white/10 px-5 text-sm font-extrabold text-white transition-colors hover:bg-white hover:text-brand-dark md:w-auto"><Icon name="whatsapp" className="h-4 w-4" /> WhatsApp</a>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 lg:col-start-1 lg:row-start-2" role="tablist" aria-label="Hero slaytları">
+        <div className="order-3 flex items-center gap-2 md:order-none lg:col-start-1 lg:row-start-2" role="tablist" aria-label="Hero slaytları">
           {slides.map((item, index) => {
             const isActive = active === index;
             return <button id={`hero-slide-tab-${index}`} ref={(node) => { tabRefs.current[index] = node; }} key={item.title} type="button" onClick={() => selectSlide(index)} onKeyDown={(event) => handleTabKeyDown(event, index)} role="tab" aria-selected={isActive} aria-controls="hero-slide-panel" tabIndex={isActive ? 0 : -1} aria-label={`${index + 1}. slaytı göster`} className="focus-ring flex h-11 w-11 items-center justify-center rounded-full">
@@ -152,7 +152,7 @@ export function HeroCarousel() {
           })}
         </div>
 
-        <div className="relative min-h-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <div className="order-1 relative min-h-0 md:order-none lg:col-start-2 lg:row-span-2 lg:row-start-1">
           {leavingSlide !== null ? <div className="hero-slide-exit pointer-events-none absolute inset-0" aria-hidden="true"><HeroVisual slide={slides[leavingSlide]} /></div> : null}
           <div key={`visual-${active}`} className="hero-slide-enter relative"><HeroVisual slide={slide} /></div>
         </div>

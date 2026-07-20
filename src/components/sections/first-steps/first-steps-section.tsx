@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { MobileFirstStepsStory } from "./mobile-first-steps-story";
 import { StepCard } from "./step-card";
 import type { FirstStepsSectionProps } from "./types";
 
@@ -21,7 +22,13 @@ export function FirstStepsSection({
           {description ? <p className="body-text mt-6 max-w-md text-ink-soft">{description}</p> : null}
         </div>
 
-        <div className="relative grid gap-8 lg:gap-[clamp(4.5rem,9vh,7rem)]">
+        <div className="md:hidden">
+          <MobileFirstStepsStory steps={steps.map(({ stepNumber, title, description }) => ({ stepNumber, title, description }))}>
+            {steps.map((step) => <StepCard key={`${step.stepNumber}-${step.title}`} step={step} compact />)}
+          </MobileFirstStepsStory>
+        </div>
+
+        <div data-testid="first-steps-desktop-list" className="relative hidden gap-8 md:grid lg:gap-[clamp(4.5rem,9vh,7rem)]">
           <div className="absolute -left-5 bottom-8 top-8 hidden border-l border-dashed border-line lg:block" aria-hidden="true" />
           {steps.map((step) => (
             <StepCard key={`${step.stepNumber}-${step.title}`} step={step} />

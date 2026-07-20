@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { BrandEmblem } from "@/components/ui/brand-emblem";
 import { SpinningText } from "@/components/ui/spinning-text";
 import { TypingAnimation } from "@/components/ui/typing-animation";
@@ -10,7 +10,9 @@ const SESSION_KEY = "buyuk-adim-welcome-shown";
 
 export function LaunchOverlay() {
   const reduceMotion = usePrefersReducedMotion();
-  const [isVisible, setIsVisible] = useState(false);
+  // Render the overlay on the server and during hydration so the page never
+  // flashes before the first-visit loading screen appears.
+  const [isVisible, setIsVisible] = useState(true);
 
   const dismiss = useCallback(() => {
     try {
@@ -21,14 +23,21 @@ export function LaunchOverlay() {
     setIsVisible(false);
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     try {
-      if (window.sessionStorage.getItem(SESSION_KEY)) return;
+      if (window.sessionStorage.getItem(SESSION_KEY)) {
+        let isMounted = true;
+        queueMicrotask(() => {
+          if (isMounted) setIsVisible(false);
+        });
+        return () => {
+          isMounted = false;
+        };
+      }
     } catch {
       // Storage can be unavailable in privacy modes; the overlay still remains dismissible.
     }
 
-    const showTimer = window.setTimeout(() => setIsVisible(true), 0);
     const timer = window.setTimeout(dismiss, reduceMotion ? 900 : 2200);
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") dismiss();
@@ -37,7 +46,6 @@ export function LaunchOverlay() {
 
     return () => {
       window.clearTimeout(timer);
-      window.clearTimeout(showTimer);
       window.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = "";
     };

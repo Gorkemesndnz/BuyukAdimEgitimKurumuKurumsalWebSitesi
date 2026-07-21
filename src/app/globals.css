@@ -68,6 +68,18 @@ html[data-theme="plum"] {
   --theme-shadow-soft: rgba(73, 48, 95, 0.09);
   --theme-brand-gradient: linear-gradient(145deg, #49305f 0%, #6d4c91 56%, #a57cc5 100%);
 }
+
+:root {
+  --elevation-action: 0 12px 24px color-mix(in srgb, var(--color-brand) 22%, transparent);
+  --elevation-card: 0 16px 36px var(--theme-shadow-soft);
+  --gallery-placeholder-start: color-mix(in srgb, var(--color-sky) 82%, white);
+  --gallery-placeholder-end: color-mix(in srgb, var(--theme-accent-soft) 55%, white);
+  --service-sky-surface: color-mix(in srgb, var(--color-sky) 72%, white);
+  --service-sky-ink: color-mix(in srgb, var(--color-brand) 78%, var(--color-ink));
+  --service-mint-ink: #28775e;
+  --service-navy-surface: color-mix(in srgb, var(--color-line) 55%, white);
+  --service-navy-ink: color-mix(in srgb, var(--color-brand-dark) 72%, #405a91);
+}
 * {
   box-sizing: border-box;
 }
@@ -97,6 +109,33 @@ h3 {
 button,
 a {
   -webkit-tap-highlight-color: transparent;
+}
+
+.elevation-action {
+  box-shadow: var(--elevation-action);
+}
+
+.elevation-card {
+  box-shadow: var(--elevation-card);
+}
+
+.gallery-placeholder {
+  background-image: linear-gradient(to bottom right, var(--gallery-placeholder-start), var(--gallery-placeholder-end));
+}
+
+.service-tone-sky {
+  background: var(--service-sky-surface);
+  color: var(--service-sky-ink);
+}
+
+.service-tone-mint {
+  background: var(--color-mint);
+  color: var(--service-mint-ink);
+}
+
+.service-tone-navy {
+  background: var(--service-navy-surface);
+  color: var(--service-navy-ink);
 }
 
 .page-shell {
@@ -498,6 +537,11 @@ a {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html,
+  html[data-scroll-behavior="smooth"] {
+    scroll-behavior: auto !important;
+  }
+
   .feedback-pulse,
   .feedback-enter,
   .brand-loader-ring::after,

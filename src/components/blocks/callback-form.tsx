@@ -7,6 +7,7 @@ import { HoverBorderGradient } from "@/components/ui/hover-border-gradient";
 import { BrandLoader } from "@/components/feedback/brand-loader";
 import { TurnstileWidget } from "@/components/security/turnstile-widget";
 import type { ContactPageContent } from "@/sanity/lib/page-content";
+import { buttonBaseClass, buttonVariantClasses } from "@/components/ui/button-styles";
 
 type SubmitStatus =
   | { state: "idle" }
@@ -184,7 +185,7 @@ export function CallbackForm({ kvkkNoticeUrl, enabled, content, workingHours, tu
           {enabled ? <div className="mb-4"><TurnstileWidget siteKey={turnstileSiteKey} resetKey={turnstileResetKey} onTokenChange={setTurnstileToken} /></div> : null}
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <button type="submit" className="focus-ring inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand px-6 text-sm font-extrabold text-white shadow-[0_12px_24px_rgba(0,122,146,0.22)] transition hover:bg-brand-dark disabled:cursor-wait disabled:opacity-70" disabled={isDisabled}>
+            <button type="submit" className={`${buttonBaseClass} ${buttonVariantClasses.primary} px-6 disabled:cursor-wait disabled:opacity-70`} disabled={isDisabled}>
               {isSubmitting ? <BrandLoader variant="inline" message="Gönderiliyor…" /> : <>Mesajı gönder<Icon name="arrow" className="h-4 w-4" /></>}
             </button>
             <p className="text-xs font-bold text-ink-soft">Çalışma saatleri: {workingHours}</p>

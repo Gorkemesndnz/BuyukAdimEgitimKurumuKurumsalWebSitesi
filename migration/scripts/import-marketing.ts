@@ -3,7 +3,15 @@ import {aboutContent} from '../../src/data/about'
 import {firstSteps} from '../../src/data/first-steps'
 import {homeFaqs, homeHighlights, homeReasons, supportSignals} from '../../src/data/home'
 import {services} from '../../src/data/services'
-import {teamMembers} from '../../src/data/team'
+
+const removedLegacyMockMemberIds = [
+  'mert-arslan',
+  'ayse-demir',
+  'emre-kaya',
+  'elif-su-yilmaz',
+  'zeynep-akkaya',
+  'can-ozkan',
+] as const
 
 const commit = process.argv.includes('--commit')
 const client = getCliClient({apiVersion: '2026-07-21'})
@@ -132,8 +140,7 @@ async function main() {
   await migrateTeamGroups()
   await migrateHomePage(serviceIds)
   await migratePageSingletons()
-  const skippedMockMembers = teamMembers.filter((member) => member.isMock).map((member) => member.id)
-  console.log(JSON.stringify({services: services.length, teamGroups: teamGroups.length, publishedTeamMembers: 0, skippedMockMembers, singletons: ['homePage', 'aboutPage', 'servicesPage', 'teamPage'], globalCtaPatched: true}, null, 2))
+  console.log(JSON.stringify({services: services.length, teamGroups: teamGroups.length, publishedTeamMembers: 0, removedLegacyMockMemberIds, singletons: ['homePage', 'aboutPage', 'servicesPage', 'teamPage'], globalCtaPatched: true}, null, 2))
   console.log(commit ? 'Kurumsal içerik aktarımı tamamlandı.' : 'Dry-run tamamlandı; hiçbir belge değiştirilmedi.')
 }
 

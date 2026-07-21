@@ -1,6 +1,7 @@
 import {sanityFetch} from './live'
 import {client} from './client'
 import {BLOG_PAGE_QUERY, CONTACT_PAGE_QUERY, GALLERY_PAGE_QUERY} from '../queries/pages'
+import {mergeContentWithFallback} from './content-fallback'
 
 type SeoContent = {title?: string; description?: string; image?: unknown}
 
@@ -82,19 +83,10 @@ export const fallbackContactPage: ContactPageContent = {
   seo: {title: 'İletişim', description: 'Özel Büyük Adım iletişim bilgileri, mesaj formu, WhatsApp, telefon, çalışma saatleri ve Amasya konum bilgisi.'},
 }
 
-function mergeDefined<T extends object>(fallback: T, value: Partial<T> | null | undefined): T {
-  if (!value) return fallback
-  return Object.fromEntries(Object.entries(fallback).map(([key, fallbackValue]) => {
-    const nextValue = value[key as keyof T]
-    if (Array.isArray(fallbackValue)) return [key, Array.isArray(nextValue) && nextValue.length ? nextValue : fallbackValue]
-    return [key, nextValue === undefined || nextValue === null || nextValue === '' ? fallbackValue : nextValue]
-  })) as T
-}
-
 export async function getBlogPageContent() {
   try {
     const {data} = await sanityFetch({query: BLOG_PAGE_QUERY})
-    return mergeDefined(fallbackBlogPage, data as Partial<BlogPageContent> | null)
+    return mergeContentWithFallback(fallbackBlogPage, data as Partial<BlogPageContent> | null)
   } catch {
     return fallbackBlogPage
   }
@@ -103,7 +95,7 @@ export async function getBlogPageContent() {
 export async function getGalleryPageContent() {
   try {
     const {data} = await sanityFetch({query: GALLERY_PAGE_QUERY})
-    return mergeDefined(fallbackGalleryPage, data as Partial<GalleryPageContent> | null)
+    return mergeContentWithFallback(fallbackGalleryPage, data as Partial<GalleryPageContent> | null)
   } catch {
     return fallbackGalleryPage
   }
@@ -112,7 +104,7 @@ export async function getGalleryPageContent() {
 export async function getContactPageContent() {
   try {
     const {data} = await sanityFetch({query: CONTACT_PAGE_QUERY})
-    return mergeDefined(fallbackContactPage, data as Partial<ContactPageContent> | null)
+    return mergeContentWithFallback(fallbackContactPage, data as Partial<ContactPageContent> | null)
   } catch {
     return fallbackContactPage
   }
@@ -121,7 +113,7 @@ export async function getContactPageContent() {
 export async function getFreshContactPageContent() {
   try {
     const data = await client.withConfig({useCdn: false}).fetch(CONTACT_PAGE_QUERY)
-    return mergeDefined(fallbackContactPage, data as Partial<ContactPageContent> | null)
+    return mergeContentWithFallback(fallbackContactPage, data as Partial<ContactPageContent> | null)
   } catch {
     return fallbackContactPage
   }

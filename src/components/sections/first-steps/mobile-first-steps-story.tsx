@@ -56,7 +56,7 @@ export function MobileFirstStepsStory({ steps, children }: MobileFirstStepsStory
           <div className="mb-5 h-1.5 overflow-hidden rounded-full bg-line">
             <motion.div className="h-full rounded-full bg-brand" animate={{ width: `${((activeIndex + 1) / steps.length) * 100}%` }} transition={{ duration: 0.35, ease: "easeOut" }} />
           </div>
-          <div className="relative min-h-[20rem] overflow-hidden rounded-[1.75rem]">
+          <div className="relative min-h-[21rem] overflow-hidden rounded-[1.75rem]">
             <AnimatePresence initial={false} mode="wait">
               <motion.div
                 key={activeStep?.stepNumber}
@@ -65,7 +65,7 @@ export function MobileFirstStepsStory({ steps, children }: MobileFirstStepsStory
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -16 }}
                 transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                className="absolute inset-0"
+                className="absolute inset-x-0 bottom-2 top-0"
               >
                 {cards[activeIndex]}
               </motion.div>

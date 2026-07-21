@@ -351,6 +351,7 @@ test("mobil hızlı iletişim çubuğu doğru aksiyonları ve breakpoint davran�
   await page.goto("/");
 
   const quickContact = page.getByTestId("mobile-contact-bar");
+  await expect(quickContact).toHaveAttribute("data-ready", "true");
   await expect(quickContact).toHaveAttribute("aria-hidden", "true");
   await expect(quickContact.locator("a").first()).toHaveAttribute("tabindex", "-1");
   await page.getByRole("region", { name: "Öne çıkan bilgiler" }).evaluate((hero) => {
@@ -389,6 +390,7 @@ test("ana sayfa hızlı iletişim çubuğu azaltılmış harekette animasyonsuz 
   await page.goto("/");
 
   const quickContact = page.getByTestId("mobile-contact-bar");
+  await expect(quickContact).toHaveAttribute("data-ready", "true");
   await page.getByRole("region", { name: "Öne çıkan bilgiler" }).evaluate((hero) => {
     window.scrollTo({ top: hero.getBoundingClientRect().bottom + window.scrollY + 1 });
   });

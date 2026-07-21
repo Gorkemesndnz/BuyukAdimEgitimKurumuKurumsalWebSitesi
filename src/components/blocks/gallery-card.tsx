@@ -12,7 +12,7 @@ type GalleryCardProps = {
 
 export function GalleryCard({ item, large = false, href, title = item.title, tag = "" }: GalleryCardProps) {
   const card = (
-    <div className={`group relative overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-[#dff8fa] to-[#8bdbe5] text-brand ${large ? "min-h-72" : "min-h-52"}`}>
+    <div className={`gallery-placeholder group relative overflow-hidden rounded-[1.5rem] text-brand ${large ? "min-h-72" : "min-h-52"}`}>
       <Image src={item.image} alt={item.imageAlt || title} fill sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition duration-500 group-hover:scale-105" />
       <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/5 to-brand/15" />
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/30 to-transparent p-5 text-white">

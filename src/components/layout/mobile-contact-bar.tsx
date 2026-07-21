@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { MobileQuickAction } from "@/sanity/lib/site-shell";
 import { Icon } from "@/components/ui/icon";
@@ -13,13 +13,17 @@ export function MobileContactBar({actions}: {actions: MobileQuickAction[]}) {
 
 function MobileContactBarContent({ isHomePage, actions }: { isHomePage: boolean; actions: MobileQuickAction[] }) {
   const [hasPassedHomeHero, setHasPassedHomeHero] = useState(false);
+  const barRef = useRef<HTMLElement>(null);
   const isVisible = !isHomePage || hasPassedHomeHero;
 
   useEffect(() => {
     if (!isHomePage) return;
 
     const hero = document.querySelector<HTMLElement>("[data-home-hero]");
-    if (!hero) return;
+    if (!hero) {
+      barRef.current?.setAttribute("data-ready", "true");
+      return;
+    }
 
     const updateVisibility = () => {
       setHasPassedHomeHero(hero.getBoundingClientRect().bottom <= 0);
@@ -28,6 +32,7 @@ function MobileContactBarContent({ isHomePage, actions }: { isHomePage: boolean;
     const observer = new IntersectionObserver(updateVisibility, { threshold: 0 });
     observer.observe(hero);
     window.addEventListener("scroll", updateVisibility, { passive: true });
+    barRef.current?.setAttribute("data-ready", "true");
 
     return () => {
       window.cancelAnimationFrame(animationFrame);
@@ -43,7 +48,9 @@ function MobileContactBarContent({ isHomePage, actions }: { isHomePage: boolean;
 
   return (
     <aside
+      ref={barRef}
       data-testid="mobile-contact-bar"
+      data-ready={isHomePage ? undefined : true}
       className={`navigation-surface mobile-contact-bar fixed inset-x-3 z-50 p-2 transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none md:hidden ${isVisible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0"}`}
       aria-label="Hızlı iletişim"
       aria-hidden={!isVisible}

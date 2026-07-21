@@ -93,8 +93,12 @@ export function sanityPostToArticleMeta(post: SanityPostRecord): ArticleMeta {
 }
 
 export async function getSanityPosts(): Promise<SanityPostRecord[]> {
-  const {data} = await sanityFetch({query: POSTS_QUERY})
-  return (data || []) as SanityPostRecord[]
+  try {
+    const {data} = await sanityFetch({query: POSTS_QUERY})
+    return (data || []) as SanityPostRecord[]
+  } catch {
+    return []
+  }
 }
 
 export async function getAllArticleMeta(): Promise<ArticleMeta[]> {
@@ -125,21 +129,41 @@ export async function getBlogCategories(articles?: ArticleMeta[]): Promise<BlogC
   }
 
   const source = articles || staticArticles.map(normalizeStaticArticle)
-  return [...new Map(source.map((article) => {
+  const categories = new Map<string, BlogCategorySummary>()
+
+  for (const article of source) {
     const slug = article.categorySlug || toCategorySlug(article.category)
-    return [slug, {id: article.categoryId || `legacy-${slug}`, title: article.category, slug, order: 0, postCount: source.filter((item) => item.category === article.category).length}]
-  })).values()]
+    const current = categories.get(slug)
+    categories.set(slug, {
+      id: article.categoryId || `legacy-${slug}`,
+      title: article.category,
+      slug,
+      order: current?.order ?? 0,
+      postCount: (current?.postCount ?? 0) + 1,
+    })
+  }
+
+  return [...categories.values()]
 }
 
 export async function getSanityPost(slug: string): Promise<SanityPost | null> {
-  const {data} = await sanityFetch({query: POST_QUERY, params: {slug}})
-  return (data as SanityPost | null) || null
+  try {
+    const {data} = await sanityFetch({query: POST_QUERY, params: {slug}})
+    return (data as SanityPost | null) || null
+  } catch {
+    return null
+  }
 }
 
 export async function getAllPostSlugs() {
-  const sanitySlugs = await client.withConfig({useCdn: false}).fetch(POST_SLUGS_QUERY)
+  let sanitySlugs: Array<{slug: string}> = []
+  try {
+    sanitySlugs = await client.withConfig({useCdn: false}).fetch(POST_SLUGS_QUERY)
+  } catch {
+    // MDX slugs keep static generation available while Sanity is unreachable.
+  }
   const slugs = new Set<string>([
-    ...(sanitySlugs || []).map((item: {slug: string}) => item.slug),
+    ...sanitySlugs.map((item) => item.slug),
     ...Object.keys(articleModuleLoaders),
   ])
 

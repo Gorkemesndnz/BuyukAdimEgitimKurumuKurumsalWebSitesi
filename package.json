@@ -30,6 +30,7 @@
     "lint": "eslint .",
     "test:e2e": "playwright test",
     "test:security": "vitest run tests/security",
+    "test:unit": "vitest run tests/unit",
     "security:env": "node scripts/check-public-env.mjs",
     "security:audit": "npm audit --omit=dev --audit-level=high"
   },

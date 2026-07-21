@@ -5,9 +5,9 @@ import { ShineBorder } from "@/components/ui/shine-border";
 
 const styles = {
   aqua: "bg-sky text-brand",
-  sky: "bg-[#eaf3fb] text-[#27729d]",
-  mint: "bg-mint text-[#28775e]",
-  navy: "bg-[#edf0f8] text-[#405a91]",
+  sky: "service-tone-sky",
+  mint: "service-tone-mint",
+  navy: "service-tone-navy",
 };
 
 const SHINE_COLORS = ["var(--color-brand-dark)", "var(--theme-accent-soft)", "var(--color-theme-on-dark)", "var(--color-brand)"];

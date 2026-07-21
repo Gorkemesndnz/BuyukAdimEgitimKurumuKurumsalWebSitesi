@@ -16,20 +16,43 @@ const tones = {
 };
 
 function BrandIllustration() {
-  return <div className="relative aspect-[4/3] overflow-hidden bg-white/12 shadow-none md:aspect-square md:rounded-[2.4rem] md:border md:border-white/20 md:shadow-[0_1.25rem_3.25rem_rgba(0,93,115,0.12)]"><div className="absolute inset-5 rounded-[2rem] border border-white/20" /><div className="absolute left-[16%] top-[17%] h-[27%] w-[27%] rounded-full bg-white/90" /><div className="absolute right-[15%] top-[17%] h-[27%] w-[27%] rounded-full bg-white/90" /><div className="absolute left-[14%] top-[40%] h-[41%] w-[38%] rounded-[45%_45%_50%_50%] bg-white/92" /><div className="absolute right-[14%] top-[40%] h-[41%] w-[38%] rounded-[45%_45%_50%_50%] bg-white/92" /><div className="absolute left-1/2 top-[38%] h-[36%] w-[36%] -translate-x-1/2 rotate-45 rounded-[28%] bg-brand" /><div className="absolute left-1/2 top-[43%] h-[26%] w-[26%] -translate-x-1/2 rotate-45 rounded-[30%] bg-white" /><div className="absolute left-[10%] top-[9%] h-3 w-3 rounded-full bg-white/80" /><div className="absolute left-[18%] top-[4%] h-5 w-5 rounded-full bg-white/80" /><div className="absolute right-[18%] top-[4%] h-5 w-5 rounded-full bg-white/80" /><div className="absolute right-[10%] top-[9%] h-3 w-3 rounded-full bg-white/80" /></div>;
+  return (
+    <div className="relative aspect-[4/3] overflow-hidden bg-white/12 shadow-none md:aspect-square md:rounded-[2.4rem] md:border md:border-white/20 md:shadow-[0_1.25rem_3.25rem_var(--theme-shadow)]">
+      <div className="absolute inset-5 rounded-[2rem] border border-white/20" />
+      <div className="absolute left-[16%] top-[17%] h-[27%] w-[27%] rounded-full bg-white/90" />
+      <div className="absolute right-[15%] top-[17%] h-[27%] w-[27%] rounded-full bg-white/90" />
+      <div className="absolute left-[14%] top-[40%] h-[41%] w-[38%] rounded-[45%_45%_50%_50%] bg-white/92" />
+      <div className="absolute right-[14%] top-[40%] h-[41%] w-[38%] rounded-[45%_45%_50%_50%] bg-white/92" />
+      <div className="absolute left-1/2 top-[38%] h-[36%] w-[36%] -translate-x-1/2 rotate-45 rounded-[28%] bg-brand" />
+      <div className="absolute left-1/2 top-[43%] h-[26%] w-[26%] -translate-x-1/2 rotate-45 rounded-[30%] bg-white" />
+      <div className="absolute left-[10%] top-[9%] h-3 w-3 rounded-full bg-white/80" />
+      <div className="absolute left-[18%] top-[4%] h-5 w-5 rounded-full bg-white/80" />
+      <div className="absolute right-[18%] top-[4%] h-5 w-5 rounded-full bg-white/80" />
+      <div className="absolute right-[10%] top-[9%] h-3 w-3 rounded-full bg-white/80" />
+    </div>
+  );
 }
 
 function HeroVisual({ slide }: { slide: HeroSlideContent }) {
-  return <div data-testid="hero-visual" className="hero-visual-mobile-fullbleed relative w-full max-w-none md:mx-auto md:max-w-md lg:max-w-[32rem] lg:justify-self-end lg:self-center">
-    {slide.image ? <div className="relative aspect-[4/3] overflow-hidden bg-white/12 shadow-none md:aspect-square md:rounded-[2.4rem] md:border md:border-white/20 md:shadow-[0_1.25rem_3.25rem_rgba(0,93,115,0.12)]"><Image src={slide.image} alt={slide.imageAlt ?? ""} fill priority sizes="(min-width: 1024px) 38vw, 100vw" className="object-cover" /><div className="absolute inset-0 bg-gradient-to-tr from-brand/45 via-transparent to-white/10" /></div> : <BrandIllustration />}
-  </div>;
+  return (
+    <div data-testid="hero-visual" className="hero-visual-mobile-fullbleed relative w-full max-w-none md:mx-auto md:max-w-md lg:max-w-[32rem] lg:justify-self-end lg:self-center">
+      {slide.image ? (
+        <div className="relative aspect-[4/3] overflow-hidden bg-white/12 shadow-none md:aspect-square md:rounded-[2.4rem] md:border md:border-white/20 md:shadow-[0_1.25rem_3.25rem_var(--theme-shadow)]">
+          <Image src={slide.image} alt={slide.imageAlt ?? ""} fill priority sizes="(min-width: 1024px) 38vw, 100vw" className="object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-tr from-brand/45 via-transparent to-white/10" />
+        </div>
+      ) : (
+        <BrandIllustration />
+      )}
+    </div>
+  );
 }
 
 function HeroContactButton({href, display, label}: {href?: string; display?: string; label: string}) {
   return (
     <Link
       href={href || "/iletisim"}
-      className="focus-ring group inline-flex min-h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-white px-5 text-sm font-extrabold text-brand-dark shadow-[0_12px_24px_rgba(0,122,146,0.22)] transition-colors hover:bg-sky md:w-auto"
+      className="elevation-action focus-ring group inline-flex min-h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-white px-5 text-sm font-extrabold text-brand-dark transition-colors hover:bg-sky md:w-auto"
     >
       <span className="relative h-5 w-[8.75rem] overflow-hidden text-center leading-5">
         <span className="absolute inset-0 transition duration-300 ease-out group-hover:-translate-y-full group-hover:opacity-0 group-focus-visible:-translate-y-full group-focus-visible:opacity-0 motion-reduce:transition-none">{label}</span>

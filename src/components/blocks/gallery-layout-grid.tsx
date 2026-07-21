@@ -24,7 +24,7 @@ function toLayoutGridCard(item: GalleryItemSummary, index: number, compact: bool
     imageAlt: item.imageAlt,
     content: item.description,
     className: compact ? undefined : cardShapes[index % cardShapes.length],
-    fallbackClassName: "bg-gradient-to-br from-[#dff8fa] to-[#8bdbe5] text-brand",
+    fallbackClassName: "gallery-placeholder text-brand",
     fallback: (
       <>
         <div className="dot-grid absolute inset-0 opacity-25" />

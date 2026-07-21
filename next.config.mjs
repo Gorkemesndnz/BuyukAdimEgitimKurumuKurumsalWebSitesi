@@ -8,16 +8,21 @@ const allowedDevOrigins = ["applied-capricorn-playset.ngrok-free.dev"];
 
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com${isDevelopment ? " 'unsafe-eval'" : ""}`,
+  "script-src-attr 'none'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://cdn.sanity.io",
   "font-src 'self' data:",
-  `connect-src 'self' https://api.web3forms.com https://*.api.sanity.io https://*.apicdn.sanity.io${isDevelopment ? " ws: wss:" : ""}`,
-  "frame-src https://www.google.com https://www.youtube-nocookie.com",
+  `connect-src 'self' https://challenges.cloudflare.com https://*.api.sanity.io https://*.apicdn.sanity.io${isDevelopment ? " ws: wss:" : ""}`,
+  "frame-src https://www.google.com https://www.youtube-nocookie.com https://challenges.cloudflare.com",
+  "worker-src 'self' blob:",
+  "manifest-src 'self'",
+  "media-src 'none'",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
+  ...(!isDevelopment ? ["upgrade-insecure-requests"] : []),
 ].join("; ");
 
 const withMDX = createMDX({
@@ -43,6 +48,7 @@ export default withMDX({
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       { key: "X-Content-Type-Options", value: "nosniff" },
       { key: "X-Frame-Options", value: "DENY" },
+      { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
       { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
     ];
 

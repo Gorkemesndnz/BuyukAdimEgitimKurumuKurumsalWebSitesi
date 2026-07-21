@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import {PortableText, type PortableTextComponents, type PortableTextBlock} from 'next-sanity'
 import {ArticleVideo} from './article-video'
+import {resolveSafeUrl} from '@/lib/safe-url'
 
 type Asset = {
   url?: string
@@ -28,8 +29,9 @@ const components: PortableTextComponents = {
   },
   marks: {
     link: ({children, value}) => {
-      const href = typeof value?.href === 'string' ? value.href : '#'
-      const external = href.startsWith('http')
+      const href = resolveSafeUrl(value?.href, {allow: ['internal', 'https']})
+      if (!href) return <span>{children}</span>
+      const external = href.startsWith('https://')
       return (
         <a href={href} target={value?.openInNewTab ? '_blank' : undefined} rel={external ? 'noreferrer noopener' : undefined}>
           {children}
@@ -76,12 +78,17 @@ const components: PortableTextComponents = {
     },
     articleQuote: ({value}) => <blockquote className="not-prose my-10 border-l-4 border-brand pl-6 text-xl font-bold leading-relaxed text-ink">“{value.quote}”{value.attribution ? <footer className="mt-3 text-sm font-bold text-ink-soft">— {value.attribution}</footer> : null}</blockquote>,
     articleVideo: ({value}) => <div className="not-prose my-10"><ArticleVideo video={{youtubeId: value.youtubeId, title: value.title, caption: value.caption}} /></div>,
-    articleButton: ({value}) => (
-      <aside className="not-prose my-10 rounded-[1.5rem] bg-brand p-6 text-white">
-        {value.description ? <p className="mb-4 max-w-xl font-bold text-white/80">{value.description}</p> : null}
-        <Link href={value.href || '/iletisim'} className="focus-ring inline-flex rounded-full bg-white px-5 py-3 text-sm font-extrabold text-brand">{value.label}</Link>
-      </aside>
-    ),
+    articleButton: ({value}) => {
+      const href = resolveSafeUrl(value.href, {allow: ['internal', 'https']})
+      if (!href) return null
+      const external = href.startsWith('https://')
+      return (
+        <aside className="not-prose my-10 rounded-[1.5rem] bg-brand p-6 text-white">
+          {value.description ? <p className="mb-4 max-w-xl font-bold text-white/80">{value.description}</p> : null}
+          <Link href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined} className="focus-ring inline-flex rounded-full bg-white px-5 py-3 text-sm font-extrabold text-brand">{value.label}</Link>
+        </aside>
+      )
+    },
     articleGallery: ({value}) => (
       <section className="not-prose my-10">
         {value.title ? <h2 className="heading-card mb-5 text-ink">{value.title}</h2> : null}

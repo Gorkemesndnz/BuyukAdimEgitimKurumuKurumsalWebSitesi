@@ -1,5 +1,6 @@
 import {stegaClean} from '@sanity/client/stega'
 import {navigation as fallbackNavigation} from '@/data/site'
+import {resolveSafeUrl} from '@/lib/safe-url'
 import {sanityFetch} from './live'
 import {resolveSiteSettings, type ContactChannel, type RawSettings, type ResolvedSiteSettings} from './settings'
 import {SITE_SHELL_QUERY} from '../queries/site-shell'
@@ -121,14 +122,7 @@ function clean(value?: string) {
 }
 
 function safeHttpsUrl(value?: string) {
-  const cleaned = clean(value)
-  if (!cleaned) return ''
-  try {
-    const url = new URL(cleaned)
-    return url.protocol === 'https:' ? url.toString() : ''
-  } catch {
-    return ''
-  }
+  return resolveSafeUrl(clean(value), {allow: ['https']}) || ''
 }
 
 function fallbackItems(): NavigationItem[] {

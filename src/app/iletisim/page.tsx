@@ -5,6 +5,7 @@ import {ConsentEmbed} from '@/components/privacy/consent-embed'
 import {ButtonLink} from '@/components/ui/button-link'
 import {Icon} from '@/components/ui/icon'
 import {createPageMetadata} from '@/lib/metadata'
+import {isContactFormConfigured} from '@/lib/security/contact-security'
 import {getContactPageContent} from '@/sanity/lib/page-content'
 import {getSiteSettings, type ContactChannelType} from '@/sanity/lib/settings'
 
@@ -28,7 +29,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function ContactPage() {
   const [page, settings] = await Promise.all([getContactPageContent(), getSiteSettings()])
-  const isFormEnabled = Boolean(process.env.WEB3FORMS_ACCESS_KEY)
+  const isFormEnabled = isContactFormConfigured()
+  const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ''
   const contactItems = [
     ...settings.channels.map((channel) => ({
       key: channel.key,
@@ -79,7 +81,7 @@ export default async function ContactPage() {
           </div>
         </aside>
 
-        <CallbackForm kvkkNoticeUrl="/kvkk-aydinlatma-metni" enabled={isFormEnabled} content={page} workingHours={settings.workingHours} />
+        <CallbackForm kvkkNoticeUrl="/kvkk-aydinlatma-metni" enabled={isFormEnabled} content={page} workingHours={settings.workingHours} turnstileSiteKey={turnstileSiteKey} />
 
         <div className="min-w-0 overflow-hidden rounded-2xl border border-line bg-white p-2 lg:col-span-2">
           <div className="relative overflow-hidden rounded-xl">

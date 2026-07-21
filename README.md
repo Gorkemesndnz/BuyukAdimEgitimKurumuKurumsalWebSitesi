@@ -9,12 +9,36 @@ npm run dev
 npm run lint
 npm run typecheck
 npm run build
+npm run test:security
 npm run test:e2e
+npm run security:env
+npm run security:audit
 ```
 
 ## Ortam Değişkenleri
 
-Form erişim anahtarı `WEB3FORMS_ACCESS_KEY` adıyla yalnızca sunucu tarafında tutulur. Canlı Vercel ortamında kurumsal alıcıya bağlı anahtarı kullanın. Yerel e-posta teslimat testleri için `.env.local` içinde yalnızca test alıcısına bağlı ayrı bir Web3Forms anahtarı tanımlayın; bu dosyayı repoya veya Vercel ortamına eklemeyin.
+İletişim formu üretimde yalnız aşağıdaki değişkenlerin tamamı tanımlıysa açılır:
+
+- `WEB3FORMS_ACCESS_KEY`
+- `NEXT_PUBLIC_TURNSTILE_SITE_KEY`
+- `TURNSTILE_SECRET_KEY`
+- `UPSTASH_REDIS_REST_URL`
+- `UPSTASH_REDIS_REST_TOKEN`
+- En az 32 rastgele karakterden oluşan `CONTACT_RATE_LIMIT_HASH_SECRET`
+
+Yalnız Turnstile site anahtarı tarayıcıda kullanılabilir; diğer anahtarlar Vercel sunucu ortamında tutulmalıdır. Yerel değerler `.env.local` içinde kalmalı ve repoya eklenmemelidir.
+
+## Secret taraması
+
+CI bütün commit geçmişini Gitleaks ile tarar. Aynı kontrolü commit öncesinde çalıştırmak için:
+
+```bash
+python -m pip install pre-commit
+pre-commit install
+pre-commit run --all-files
+```
+
+GitHub deposunda Dependabot security updates ve mümkünse secret scanning/push protection ayrıca etkinleştirilmelidir. Sanity Free planında içerik yazacak kullanıcı Administrator rolündedir; hesap paylaşılmamalı ve giriş hesabında iki aşamalı doğrulama açılmalıdır.
 
 Yayın öncesi kontroller için `docs/launch-checklist.md`, teknik kararlar ve kalan riskler için `docs/technical-audit.md` kullanılmalıdır.
 

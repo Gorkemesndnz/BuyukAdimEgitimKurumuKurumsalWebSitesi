@@ -4,6 +4,7 @@ import {aboutContent} from '@/data/about'
 import {homeFaqs, homeHighlights, homeReasons, supportSignals} from '@/data/home'
 import {homeTeamProfiles} from '@/data/home-team'
 import {firstSteps} from '@/data/first-steps'
+import {resolveSafeUrl} from '@/lib/safe-url'
 import {services as fallbackServices} from '@/data/services'
 import {teamMembers as fallbackTeamMembers, type TeamCategory} from '@/data/team'
 import {urlFor} from './image'
@@ -147,7 +148,8 @@ function section(value: unknown, fallback: SectionContent): SectionContent {
 function action(value: unknown, fallback: ActionContent): ActionContent {
   const raw = (value || {}) as RawRecord
   const style = text(raw.style)
-  return {label: text(raw.label) || fallback.label, href: text(raw.href) || fallback.href, style: style === 'secondary' ? 'secondary' : fallback.style}
+  const href = resolveSafeUrl(raw.href, {allow: ['internal', 'https']}) || fallback.href
+  return {label: text(raw.label) || fallback.label, href, style: style === 'secondary' ? 'secondary' : fallback.style}
 }
 
 function seo(value: unknown): SeoContent | undefined {

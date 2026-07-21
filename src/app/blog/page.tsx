@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { BlogArticleList } from "@/components/blocks/blog-article-list";
 import { PageIntro } from "@/components/blocks/page-intro";
 import { createPageMetadata } from "@/lib/metadata";
@@ -19,7 +20,9 @@ export default async function BlogPage() {
     <>
       <PageIntro eyebrow={page.introEyebrow} title={page.introTitle} description={page.introDescription} />
       <section className="container-page section-space">
-        <BlogArticleList articles={articles} categories={articleCategories} allPostsLabel={page.allPostsLabel} emptyMessage={page.emptyMessage} />
+        <Suspense fallback={<p className="text-sm text-slate-600">Yazılar yükleniyor…</p>}>
+          <BlogArticleList articles={articles} categories={articleCategories} allPostsLabel={page.allPostsLabel} emptyMessage={page.emptyMessage} />
+        </Suspense>
       </section>
     </>
   );

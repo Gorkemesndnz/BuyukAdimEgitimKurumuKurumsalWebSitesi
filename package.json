@@ -2,6 +2,9 @@
   "name": "buyuk-adim-egitim-rehabilitasyon",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -22,10 +25,13 @@
     "site-shell:migrate": "sanity exec migration/scripts/import-site-shell.ts --with-user-token -- --commit",
     "site-shell:validate": "sanity exec migration/scripts/validate-site-shell.ts",
     "brand-logo:upload": "sanity exec migration/scripts/upload-brand-logo.ts --with-user-token -- --commit",
-    "typegen": "sanity schema extract --enforce-required-fields && sanity typegen generate",
+    "typegen": "sanity schema extract --force --enforce-required-fields && sanity typegen generate",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:security": "vitest run tests/security",
+    "security:env": "node scripts/check-public-env.mjs",
+    "security:audit": "npm audit --omit=dev --audit-level=high"
   },
   "dependencies": {
     "@mdx-js/loader": "3.1.1",
@@ -33,17 +39,19 @@
     "@next/mdx": "16.2.10",
     "@sanity/icons": "^5.1.0",
     "@sanity/image-url": "^2.1.1",
-    "@sanity/vision": "^5.31.1",
+    "@upstash/ratelimit": "^2.0.8",
+    "@upstash/redis": "^1.38.0",
     "clsx": "2.1.1",
     "lucide-react": "1.24.0",
     "motion": "12.42.2",
     "next": "16.2.10",
-    "next-sanity": "^13.1.4",
+    "next-sanity": "^13.1.5",
     "react": "19.2.7",
     "react-dom": "19.2.7",
-    "sanity": "^5.31.1",
+    "sanity": "^6.5.0",
     "styled-components": "^6.4.4",
-    "tailwind-merge": "3.6.0"
+    "tailwind-merge": "3.6.0",
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@playwright/test": "1.61.1",
@@ -55,9 +63,14 @@
     "eslint": "9.39.5",
     "eslint-config-next": "16.2.10",
     "tailwindcss": "4.3.2",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "vitest": "^4.1.10"
   },
   "overrides": {
-    "postcss": "8.5.19"
+    "adm-zip": "0.6.0",
+    "js-yaml": "3.15.0",
+    "postcss": "8.5.19",
+    "smol-toml": "1.6.1",
+    "uuid": "11.1.1"
   }
 }

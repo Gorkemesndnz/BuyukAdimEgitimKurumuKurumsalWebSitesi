@@ -27,10 +27,12 @@ function MobileContactBarContent({ isHomePage, actions }: { isHomePage: boolean;
     const animationFrame = window.requestAnimationFrame(updateVisibility);
     const observer = new IntersectionObserver(updateVisibility, { threshold: 0 });
     observer.observe(hero);
+    window.addEventListener("scroll", updateVisibility, { passive: true });
 
     return () => {
       window.cancelAnimationFrame(animationFrame);
       observer.disconnect();
+      window.removeEventListener("scroll", updateVisibility);
     };
   }, [isHomePage]);
 

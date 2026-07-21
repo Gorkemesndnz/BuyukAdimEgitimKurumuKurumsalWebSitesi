@@ -1,4 +1,5 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
+import {isSafeContentLink} from '../../../lib/safe-url'
 
 export const blockContentType = defineType({
   name: 'blockContent',
@@ -26,7 +27,7 @@ export const blockContentType = defineType({
             title: 'Bağlantı',
             type: 'object',
             fields: [
-              defineField({name: 'href', title: 'Adres', type: 'string', description: 'Site içi bağlantılar için /iletisim gibi bir adres yazabilirsiniz.', validation: (Rule) => Rule.required()}),
+              defineField({name: 'href', title: 'Adres', type: 'string', description: 'Site içi bağlantılar için /iletisim gibi bir adres yazabilirsiniz.', validation: (Rule) => Rule.required().custom((value) => isSafeContentLink(value) || 'Yalnızca / ile başlayan site içi adresler veya güvenli https:// adresleri kullanılabilir.')}),
               defineField({name: 'openInNewTab', title: 'Yeni Sekmede Aç', type: 'boolean', initialValue: false}),
             ],
           },

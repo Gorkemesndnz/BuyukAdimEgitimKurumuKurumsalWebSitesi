@@ -8,7 +8,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return createPageMetadata({title: "KVKK Aydınlatma Metni", description: "İletişim ve geri dönüş taleplerinde işlenen kişisel verilere ilişkin aydınlatma metni.", path: "/kvkk-aydinlatma-metni", site});
 }
 
-const updatedAt = "20 Temmuz 2026";
+const updatedAt = "22 Temmuz 2026";
 
 export default async function KvkkNoticePage() {
   const site = await getSiteSettings();
@@ -31,7 +31,7 @@ export default async function KvkkNoticePage() {
                 <tbody>
                   <tr className="border-b border-line"><td className="px-3 py-3 font-bold text-ink">Kimlik ve iletişim</td><td className="px-3 py-3">Ad soyad, telefon, isteğe bağlı e-posta</td><td className="px-3 py-3">Talebinizi almak ve sizinle geri dönüş için iletişim kurmak</td></tr>
                   <tr className="border-b border-line"><td className="px-3 py-3 font-bold text-ink">Talep bilgisi</td><td className="px-3 py-3">Aranma saati, konu, isteğe bağlı mesaj</td><td className="px-3 py-3">Talebinizi uygun birim tarafından değerlendirmek ve yanıtlamak</td></tr>
-                  <tr><td className="px-3 py-3 font-bold text-ink">İşlem güvenliği</td><td className="px-3 py-3">Form doğrulama ve kötüye kullanım önleme kayıtları</td><td className="px-3 py-3">Hizmetin güvenliğini ve bütünlüğünü korumak</td></tr>
+                  <tr><td className="px-3 py-3 font-bold text-ink">İşlem güvenliği</td><td className="px-3 py-3">Güvenlik doğrulama sonucu, istek zamanı, anonimleştirilmiş IP özeti ve teknik hata kaydı</td><td className="px-3 py-3">Otomatik gönderimleri sınırlamak, tekrarları önlemek ve hizmetin güvenliğini korumak</td></tr>
                 </tbody>
               </table>
             </div>
@@ -44,7 +44,7 @@ export default async function KvkkNoticePage() {
 
           <section>
             <h2 className="heading-subsection text-ink">4. Alıcı grupları ve aktarım</h2>
-            <p className="body-text mt-3 text-ink-soft">Verileriniz; talebinize yanıt vermekle yetkili kurum personeline, bilgi teknolojileri/hosting sağlayıcılarına ve form iletim hizmeti sağlayıcısı Web3Forms&apos;a yalnızca hizmetin sağlanması, güvenliği ve talebinizin iletilmesi amaçlarıyla aktarılabilir. Yetkili kamu kurum ve kuruluşlarına yapılacak aktarımlar, ilgili mevzuatın zorunlu kıldığı hâllerle sınırlıdır.</p>
+            <p className="body-text mt-3 text-ink-soft">Verileriniz; talebinize yanıt vermekle yetkili kurum personeline, bilgi teknolojileri/hosting sağlayıcısı Vercel&apos;e, bot doğrulama sağlayıcısı Cloudflare&apos;a, hız sınırlama sağlayıcısı Upstash&apos;a ve form iletim hizmeti sağlayıcısı Web3Forms&apos;a yalnızca hizmetin sağlanması, güvenliği ve talebinizin iletilmesi amaçlarıyla aktarılabilir. Upstash&apos;a form alanları ve ham IP adresi gönderilmez. Yetkili kamu kurum ve kuruluşlarına yapılacak aktarımlar, ilgili mevzuatın zorunlu kıldığı hâllerle sınırlıdır.</p>
             <p className="body-text mt-3 text-ink-soft">Web3Forms altyapısının yurt dışındaki sunucular veya alt işleyenler üzerinden çalışması ihtimali nedeniyle, yurt dışı aktarımı söz konusu olduğunda 6698 sayılı Kanun&apos;un 9. maddesindeki şartların sağlanması veri sorumlusunun sorumluluğundadır. Bu metin tek başına yurt dışı aktarımı için açık rıza veya uygun güvence yerine geçmez.</p>
           </section>
 

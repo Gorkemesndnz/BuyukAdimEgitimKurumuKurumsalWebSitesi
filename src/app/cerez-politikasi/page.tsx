@@ -8,7 +8,7 @@ export const metadata: Metadata = createPageMetadata({
   path: "/cerez-politikasi",
 });
 
-const updatedAt = "20 Temmuz 2026";
+const updatedAt = "22 Temmuz 2026";
 
 export default function CookiePolicyPage() {
   return (
@@ -35,6 +35,7 @@ export default function CookiePolicyPage() {
           <section>
             <h2 className="heading-subsection text-ink">3. Harici içerikler ve üçüncü taraflar</h2>
             <p className="mt-3">Google Haritalar ve YouTube varsayılan olarak yüklenmez. “Harici içerikleri etkinleştir” seçeneğini kullandığınızda cihazınız ilgili sağlayıcının sunucularına bağlanır. Bu aşamada IP adresiniz, tarayıcı/cihaz bilgileriniz ve sağlayıcının kendi çerezleri ilgili sağlayıcı tarafından kendi politikalarına göre işlenebilir. Bu işlemden önce bir harita veya video iframe&apos;i oluşturmayız.</p>
+            <p className="mt-3">İletişim formunu otomatik ve kötüye kullanım amaçlı gönderimlerden korumak için Cloudflare Turnstile kullanılır. Bu güvenlik kontrolü yalnız iletişim sayfasında çalışır ve formun güvenli biçimde sunulması için gerekli kabul edilir. Turnstile çalışırken IP adresi, tarayıcı ve cihaz güvenliği sinyalleri Cloudflare tarafından kendi politikaları kapsamında işlenebilir. Form isteklerini sınırlamak için kullanılan Upstash Redis&apos;te ham IP adresi veya form içeriği saklanmaz; IP adresinden sunucu sırrıyla üretilmiş geri döndürülemez özet ve kısa süreli sayaçlar tutulur.</p>
           </section>
 
           <section>

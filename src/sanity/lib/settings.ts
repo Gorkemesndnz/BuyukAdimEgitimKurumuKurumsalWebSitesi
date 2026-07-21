@@ -1,6 +1,7 @@
 import {stegaClean} from '@sanity/client/stega'
 import type {SanityImageSource} from '@sanity/image-url'
 import {siteConfig} from '@/data/site'
+import {resolveSafeUrl} from '@/lib/safe-url'
 import {getThemePreset, THEME_PRESETS, type ThemePreset} from '@/lib/theme-presets'
 import {client} from './client'
 import {sanityFetch} from './live'
@@ -125,9 +126,14 @@ function internationalDigits(value: string) {
 
 function instagramHref(value: string) {
   const trimmed = value.trim()
-  if (/^https?:\/\//i.test(trimmed)) return trimmed
+  if (/^https?:\/\//i.test(trimmed)) {
+    const safeUrl = resolveSafeUrl(trimmed, {allow: ['https']})
+    if (!safeUrl) return ''
+    const hostname = new URL(safeUrl).hostname.toLowerCase()
+    return hostname === 'instagram.com' || hostname === 'www.instagram.com' ? safeUrl : ''
+  }
   const username = trimmed.replace(/^@/, '').replace(/^instagram\.com\//i, '').replace(/\/$/, '')
-  return username ? `https://www.instagram.com/${encodeURIComponent(username)}/` : ''
+  return /^[A-Za-z0-9._]{1,30}$/.test(username) ? `https://www.instagram.com/${encodeURIComponent(username)}/` : ''
 }
 
 function resolveChannel(channel: RawChannel, index: number): ContactChannel | null {
@@ -136,14 +142,15 @@ function resolveChannel(channel: RawChannel, index: number): ContactChannel | nu
   if (!type || !value || channel.status === 'hidden') return null
 
   let href = ''
-  if (type === 'phone') href = `tel:+${internationalDigits(value)}`
+  if (type === 'phone') href = resolveSafeUrl(`tel:+${internationalDigits(value)}`, {allow: ['tel']}) || ''
   if (type === 'whatsapp') {
     const message = clean(channel.whatsappMessage)
-    href = `https://wa.me/${internationalDigits(value)}${message ? `?text=${encodeURIComponent(message)}` : ''}`
+    const digits = internationalDigits(value)
+    href = /^\d{8,15}$/.test(digits) ? `https://wa.me/${digits}${message ? `?text=${encodeURIComponent(message)}` : ''}` : ''
   }
-  if (type === 'email') href = `mailto:${value}`
+  if (type === 'email') href = resolveSafeUrl(`mailto:${value}`, {allow: ['mailto']}) || ''
   if (type === 'instagram') href = instagramHref(value)
-  if (type === 'custom') href = clean(channel.customUrl)
+  if (type === 'custom') href = resolveSafeUrl(clean(channel.customUrl), {allow: ['https']}) || ''
   if (!href) return null
 
   return {
@@ -196,12 +203,13 @@ export function resolveSiteSettings(raw?: RawSettings | null): ResolvedSiteSetti
   const founderPhoto = raw?.founderPhoto?.asset
     ? urlFor(raw.founderPhoto).width(1000).height(1250).fit('crop').auto('format').url()
     : undefined
+  const siteUrl = (resolveSafeUrl(clean(raw?.siteUrl), {allow: ['https']}) || siteConfig.siteUrl).replace(/\/+$/, '')
 
   return {
     name,
     legalName,
     description: clean(raw?.description) || siteConfig.description,
-    siteUrl: clean(raw?.siteUrl) || siteConfig.siteUrl,
+    siteUrl,
     brand: {
       theme,
       themeColor: themeValues.themeColor,

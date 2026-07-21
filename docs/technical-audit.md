@@ -24,7 +24,10 @@ flowchart LR
 
 - Hizmet, kadro, galeri ve makale verileri bağımsız alan modüllerinde tutulur.
 - Kadro sayfası ve ana sayfa aynı `TeamMember` kaynağından beslenir.
-- Form yalnızca sunucu route'u üzerinden dış sağlayıcıya gider; anahtar istemci paketine girmez.
+- Form yalnızca sunucu route'u üzerinden sabit dış sağlayıcı adreslerine gider; özel anahtarlar istemci paketine girmez.
+- Zod doğrulaması, Cloudflare Turnstile, Upstash hız sınırı ve Redis idempotency kaydı form kötüye kullanımını katmanlı biçimde sınırlar.
+- Sanity ve CTA bağlantıları ortak HTTPS/site içi URL allowlist'inden geçirilir; ham HTML render edilmez.
+- CSP, clickjacking ve MIME başlıkları Next.js yapılandırmasında merkezi olarak uygulanır.
 - Metadata, canonical ve sosyal kartlar ortak metadata üreticisinden oluşturulur.
 - Makale ve hizmet sayfaları kendi JSON-LD şemalarını sunar.
 
@@ -34,11 +37,13 @@ flowchart LR
 - Temel web metrikleri: LCP 3,2 sn, CLS 0, TBT 180 ms, FCP 1,2 sn.
 - 19 herkese açık rota; başlık, açıklama, canonical, sosyal görsel ve yatay taşma açısından doğrulandı.
 - Mobil menü, galeri odak yönetimi, iletişim formu doğrulaması, harici içerik tercihleri ve 404 davranışı dahil 24 E2E senaryosu geçti.
-- ESLint, TypeScript, üretim derlemesi, `git diff --check` ve bağımlılık güvenlik denetimi hatasız tamamlandı.
+- ESLint, TypeScript, üretim derlemesi, güvenlik birim testleri, Gitleaks ve bağımlılık güvenlik denetimi yayın öncesi zorunlu kontrollerdir.
 
 ## Kalan Dış Bağımlılıklar
 
 - Gerçek Instagram URL'si ve kurum tarafından onaylanmış kadro bilgileri sağlanmalıdır.
 - Yerel KVKK aydınlatma metni ve çerez politikası yayın öncesinde kurumun hukuk danışmanı tarafından doğrulanmalıdır.
 - Vercel ortamına `NEXT_PUBLIC_SITE_URL` ve `WEB3FORMS_ACCESS_KEY` eklenmelidir.
+- Vercel ortamına Turnstile, Upstash ve rate-limit hash sırrı eklenmeden iletişim formu güvenli biçimde kapalı kalır.
+- Sanity Free plandaki yazma yetkisi Administrator rolü gerektirir; gerçek sınırlı Editor rolü için Growth planı gerekir.
 - Gerçek trafik sonrasında Core Web Vitals ve form hata oranı Vercel Analytics veya eşdeğer araçla izlenmelidir.

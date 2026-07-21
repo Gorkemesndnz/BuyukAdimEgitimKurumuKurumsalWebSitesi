@@ -63,7 +63,7 @@ export const siteSettingsType = defineType({
     defineField({name: 'name', title: 'Kısa Kurum Adı', type: 'string', group: 'general', validation: (Rule) => Rule.required().max(80)}),
     defineField({name: 'legalName', title: 'Resmî Kurum Adı', type: 'string', group: 'general', validation: (Rule) => Rule.required().max(160)}),
     defineField({name: 'description', title: 'Kurum Açıklaması', type: 'text', rows: 4, group: 'general', validation: (Rule) => Rule.required().max(500)}),
-    defineField({name: 'siteUrl', title: 'Site Adresi', type: 'url', group: 'general', validation: (Rule) => Rule.uri({scheme: ['http', 'https']})}),
+    defineField({name: 'siteUrl', title: 'Site Adresi', type: 'url', group: 'general', description: 'Canlı sitenin https:// ile başlayan güvenli adresi.', validation: (Rule) => Rule.uri({scheme: ['https']})}),
     defineField({
       name: 'globalCta',
       title: 'Site Geneli İletişim Çağrısı',
@@ -95,7 +95,7 @@ export const siteSettingsType = defineType({
             defineField({name: 'value', title: 'Numara / Adres / Kullanıcı Adı', type: 'string', description: 'Telefon ve WhatsApp için yalnızca numarayı; Instagram için kullanıcı adını veya tam adresi yazabilirsiniz.', validation: (Rule) => Rule.required().max(240)}),
             defineField({name: 'displayText', title: 'Sitede Görünecek Metin', type: 'string', description: 'Boş bırakırsanız değer otomatik biçimlendirilir.', validation: (Rule) => Rule.max(160)}),
             defineField({name: 'whatsappMessage', title: 'Hazır WhatsApp Mesajı', type: 'text', rows: 2, description: 'WhatsApp açıldığında mesaj kutusuna otomatik yazılır.', hidden: ({parent}) => parent?.type !== 'whatsapp', validation: (Rule) => Rule.max(300)}),
-            defineField({name: 'customUrl', title: 'Bağlantı Adresi', type: 'url', description: 'Yalnızca özel bağlantı türünde gereklidir.', hidden: ({parent}) => parent?.type !== 'custom', validation: (Rule) => Rule.uri({scheme: ['http', 'https']})}),
+            defineField({name: 'customUrl', title: 'Bağlantı Adresi', type: 'url', description: 'Yalnızca özel bağlantı türünde gereklidir ve https:// ile başlamalıdır.', hidden: ({parent}) => parent?.type !== 'custom', validation: (Rule) => Rule.uri({scheme: ['https']}).custom((value, context) => context.parent && (context.parent as {type?: string}).type === 'custom' && !value ? 'Özel bağlantı adresini yazın.' : true)}),
             defineField({name: 'isPrimary', title: 'Ana Kanal', type: 'boolean', description: 'Bu türde birden fazla kayıt varsa site genelinde öncelikle bunu kullan.', initialValue: false}),
             defineField({name: 'status', title: 'Durum', type: 'string', initialValue: 'active', options: {layout: 'radio', list: [{title: 'Aktif', value: 'active'}, {title: 'Gizli', value: 'hidden'}]}, validation: (Rule) => Rule.required()}),
           ],

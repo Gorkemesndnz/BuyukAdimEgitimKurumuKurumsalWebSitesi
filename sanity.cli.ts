@@ -9,6 +9,7 @@ const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production'
 
 export default defineCliConfig({
   api: {projectId, dataset},
+  studioHost: 'buyukadim',
   typegen: {
     enabled: true,
     path: './src/**/*.{ts,tsx}',

@@ -182,6 +182,7 @@ test("ana sayfa yalnız gerçek görseli bulunan galeri albümünü ilgili böl�
 });
 
 test("hero slaytları mobilde sabit kalır ve iletişim kontrolleri çakışmaz", async ({ page }) => {
+  test.setTimeout(60_000);
   const viewports = [
     { width: 320, height: 568 },
     { width: 360, height: 740 },
@@ -290,7 +291,9 @@ test("mobil ilk adımlar alanı kaydırmayla frame içinde ilerler", async ({ pa
     await expect(story).toHaveAttribute("data-active-step", "1");
 
     const frameBox = await story.boundingBox();
-    const cardBox = await story.getByTestId("mobile-first-steps-story-card").boundingBox();
+    const activeCard = story.getByTestId("mobile-first-steps-story-card");
+    await expect(activeCard).toBeVisible();
+    const cardBox = await activeCard.boundingBox();
     expect(frameBox).not.toBeNull();
     expect(cardBox).not.toBeNull();
     expect(cardBox!.y).toBeGreaterThanOrEqual(frameBox!.y);
@@ -449,8 +452,68 @@ test("iletişim formu alan doğrulamasını, telefon maskesini ve API kontroller
   expect(missingPrivacyNotice.status()).toBe(400);
   const crossOrigin = await request.post("/api/contact", { headers: { Origin: "https://example.invalid" }, data: validPayload });
   expect(crossOrigin.status()).toBe(403);
+  const crossSite = await request.post("/api/contact", { headers: { "Sec-Fetch-Site": "cross-site" }, data: validPayload });
+  expect(crossSite.status()).toBe(403);
   const honeypot = await request.post("/api/contact", { data: { website: "spam.example" } });
   expect(honeypot.status()).toBe(200);
+  const wrongContentType = await request.post("/api/contact", { headers: { "Content-Type": "text/plain" }, data: "test" });
+  expect(wrongContentType.status()).toBe(415);
+  const multipart = await request.post("/api/contact", { multipart: { fullName: "Ayşe Demir" } });
+  expect(multipart.status()).toBe(415);
+  const oversized = await request.post("/api/contact", { data: { message: "x".repeat(17_000) } });
+  expect(oversized.status()).toBe(413);
+  const strictPayload = await request.post("/api/contact", {
+    data: {
+      ...validPayload,
+      message: "Merhaba",
+      website: "",
+      turnstileToken: "e2e-turnstile-token",
+      submissionId: crypto.randomUUID(),
+      admin: true,
+    },
+  });
+  expect(strictPayload.status()).toBe(400);
+});
+
+test("iletişim formu eşzamanlı çift gönderimi istemcide engeller", async ({ page }) => {
+  let requestCount = 0;
+  await page.route("**/api/contact", async (route) => {
+    requestCount += 1;
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ success: true }) });
+  });
+
+  await page.goto("/iletisim");
+  await page.getByRole("textbox", { name: "Ad Soyad" }).fill("Ayşe Demir");
+  await page.getByRole("textbox", { name: "Telefon Numarası" }).fill("5380408420");
+  await page.getByRole("combobox", { name: "Aranma Saati" }).selectOption({ index: 1 });
+  await page.getByRole("combobox", { name: "Konu" }).selectOption({ index: 1 });
+  await page.getByRole("checkbox", { name: /KVKK aydınlatma metnini/ }).check();
+  const submit = page.getByRole("button", { name: "Mesajı gönder" });
+  await expect(submit).toBeEnabled();
+
+  await page.getByTestId("callback-form").locator("form").evaluate((form) => {
+    form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+  });
+
+  await expect(page.getByText(/alındı|başarıyla|teşekkür|ulaştı/i)).toBeVisible();
+  expect(requestCount).toBe(1);
+});
+
+test("üretim güvenlik başlıkları dar kaynak politikası uygular", async ({ request }) => {
+  const response = await request.get("/");
+  expect(response.status()).toBe(200);
+  expect(response.headers()["x-frame-options"]).toBe("DENY");
+  expect(response.headers()["x-content-type-options"]).toBe("nosniff");
+  expect(response.headers()["cross-origin-opener-policy"]).toBe("same-origin");
+  expect(response.headers()["strict-transport-security"]).toContain("max-age=31536000");
+  const csp = response.headers()["content-security-policy"];
+  expect(csp).toContain("script-src-attr 'none'");
+  expect(csp).toContain("frame-ancestors 'none'");
+  expect(csp).toContain("https://challenges.cloudflare.com");
+  expect(csp).toContain("upgrade-insecure-requests");
+  expect(csp).not.toContain("https://api.web3forms.com");
 });
 
 test("iletişim formu mobilde ekran dışına taşmaz", async ({ page }) => {

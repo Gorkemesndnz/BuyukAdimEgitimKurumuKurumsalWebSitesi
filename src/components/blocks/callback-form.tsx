@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { formatTurkishMobile, type ContactFormErrors, type ContactFormField, type ContactFormValues, validateContactForm } from "@/lib/contact-validation";
 import { Icon } from "@/components/ui/icon";
 import { HoverBorderGradient } from "@/components/ui/hover-border-gradient";
 import { BrandLoader } from "@/components/feedback/brand-loader";
+import { TurnstileWidget } from "@/components/security/turnstile-widget";
 import type { ContactPageContent } from "@/sanity/lib/page-content";
 
 type SubmitStatus =
@@ -35,12 +36,16 @@ function valuesFromForm(form: HTMLFormElement): ContactFormValues {
   };
 }
 
-export function CallbackForm({ kvkkNoticeUrl, enabled, content, workingHours }: { kvkkNoticeUrl: string; enabled: boolean; content: ContactPageContent; workingHours: string }) {
+export function CallbackForm({ kvkkNoticeUrl, enabled, content, workingHours, turnstileSiteKey }: { kvkkNoticeUrl: string; enabled: boolean; content: ContactPageContent; workingHours: string; turnstileSiteKey: string }) {
   const [status, setStatus] = useState<SubmitStatus>({ state: "idle" });
   const [fieldErrors, setFieldErrors] = useState<ContactFormErrors>({});
   const [phone, setPhone] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+  const submitLockRef = useRef(false);
+  const submissionIdRef = useRef("");
   const isSubmitting = status.state === "submitting";
-  const isDisabled = isSubmitting || !enabled;
+  const isDisabled = isSubmitting || !enabled || !turnstileToken;
 
   function validateField(field: ContactFormField, form: HTMLFormElement) {
     const error = validateContactForm(valuesFromForm(form), {callTimes: content.callTimeOptions, topics: content.topicOptions})[field];
@@ -53,6 +58,7 @@ export function CallbackForm({ kvkkNoticeUrl, enabled, content, workingHours }: 
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitLockRef.current) return;
     const form = event.currentTarget;
     const formData = new FormData(form);
 
@@ -78,23 +84,41 @@ export function CallbackForm({ kvkkNoticeUrl, enabled, content, workingHours }: 
       return;
     }
 
+    if (!turnstileToken) {
+      setStatus({ state: "error", message: "Güvenlik doğrulamasının tamamlanmasını bekleyin ve tekrar deneyin." });
+      return;
+    }
+
+    submitLockRef.current = true;
     setFieldErrors({});
     setStatus({ state: "submitting" });
+    submissionIdRef.current ||= crypto.randomUUID();
 
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ ...values, message: formData.get("message"), website: formData.get("website") }),
+        body: JSON.stringify({
+          ...values,
+          message: formData.get("message"),
+          website: formData.get("website"),
+          turnstileToken,
+          submissionId: submissionIdRef.current,
+        }),
       });
       const result = (await response.json()) as { success?: boolean; message?: string };
       if (!response.ok || !result.success) throw new Error(result.message || "Form gönderilemedi.");
 
       form.reset();
       setPhone("");
+      submissionIdRef.current = "";
       setStatus({ state: "success", message: content.successMessage });
     } catch {
       setStatus({ state: "error", message: content.errorMessage });
+    } finally {
+      submitLockRef.current = false;
+      setTurnstileToken("");
+      setTurnstileResetKey((current) => current + 1);
     }
   }
 
@@ -156,6 +180,8 @@ export function CallbackForm({ kvkkNoticeUrl, enabled, content, workingHours }: 
             <span><a href={kvkkNoticeUrl} className="font-extrabold text-brand underline underline-offset-2">KVKK aydınlatma metnini</a>{" "}okudum ve kişisel verilerimin iletişim talebimin yanıtlanması amacıyla işleneceği konusunda bilgi edindim.</span>
           </label>
           <FieldError id="privacy-notice-error" message={fieldErrors.privacyNoticeAcknowledged} />
+
+          {enabled ? <div className="mb-4"><TurnstileWidget siteKey={turnstileSiteKey} resetKey={turnstileResetKey} onTokenChange={setTurnstileToken} /></div> : null}
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <button type="submit" className="focus-ring inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand px-6 text-sm font-extrabold text-white shadow-[0_12px_24px_rgba(0,122,146,0.22)] transition hover:bg-brand-dark disabled:cursor-wait disabled:opacity-70" disabled={isDisabled}>

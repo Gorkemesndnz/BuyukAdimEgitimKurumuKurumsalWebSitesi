@@ -26,7 +26,14 @@ const namePartPattern = /^[\p{L}]{2,}(?:['’\-][\p{L}]{2,})*$/u;
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function normalizeText(value: unknown, maxLength: number) {
-  return typeof value === "string" ? value.trim().replace(/\s+/g, " ").slice(0, maxLength) : "";
+  return typeof value === "string"
+    ? value
+      .normalize("NFKC")
+      .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, "")
+      .trim()
+      .replace(/\s+/g, " ")
+      .slice(0, maxLength)
+    : "";
 }
 
 export function normalizeTurkishMobile(value: string) {

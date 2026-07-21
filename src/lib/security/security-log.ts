@@ -1,9 +1,7 @@
 import 'server-only'
 
 export type SecurityEvent =
-  | 'contact_rate_limited'
   | 'turnstile_rejected'
-  | 'duplicate_submission'
   | 'provider_timeout'
   | 'provider_rejected'
   | 'contact_sent'
@@ -15,7 +13,6 @@ type SecurityLogEntry = {
   requestId: string
   status: number
   durationMs: number
-  identity?: string
   reason?: string
 }
 

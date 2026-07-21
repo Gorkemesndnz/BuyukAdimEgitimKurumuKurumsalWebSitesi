@@ -13,7 +13,8 @@
 
 ```mermaid
 flowchart LR
-  Z[Ziyaretçi] --> R[Next.js route]
+  Z[Ziyaretçi] --> F[Vercel Firewall]
+  F --> R[Next.js route]
   R --> D[Alan verileri]
   D --> S[Sunucu bileşenleri]
   S --> C[İstemci etkileşimleri]
@@ -25,7 +26,7 @@ flowchart LR
 - Hizmet, kadro, galeri ve makale verileri bağımsız alan modüllerinde tutulur.
 - Kadro sayfası ve ana sayfa aynı `TeamMember` kaynağından beslenir.
 - Form yalnızca sunucu route'u üzerinden sabit dış sağlayıcı adreslerine gider; özel anahtarlar istemci paketine girmez.
-- Zod doğrulaması, Cloudflare Turnstile, Upstash hız sınırı ve Redis idempotency kaydı form kötüye kullanımını katmanlı biçimde sınırlar.
+- Zod doğrulaması, Cloudflare Turnstile, istemci tek-gönderim kilidi ve Vercel Firewall hız sınırı form kötüye kullanımını katmanlı biçimde sınırlar.
 - Sanity ve CTA bağlantıları ortak HTTPS/site içi URL allowlist'inden geçirilir; ham HTML render edilmez.
 - CSP, clickjacking ve MIME başlıkları Next.js yapılandırmasında merkezi olarak uygulanır.
 - Metadata, canonical ve sosyal kartlar ortak metadata üreticisinden oluşturulur.
@@ -44,6 +45,6 @@ flowchart LR
 - Gerçek Instagram URL'si ve kurum tarafından onaylanmış kadro bilgileri sağlanmalıdır.
 - Yerel KVKK aydınlatma metni ve çerez politikası yayın öncesinde kurumun hukuk danışmanı tarafından doğrulanmalıdır.
 - Vercel ortamına `NEXT_PUBLIC_SITE_URL` ve `WEB3FORMS_ACCESS_KEY` eklenmelidir.
-- Vercel ortamına Turnstile, Upstash ve rate-limit hash sırrı eklenmeden iletişim formu güvenli biçimde kapalı kalır.
+- Vercel ortamına Turnstile anahtarları eklenmeden iletişim formu güvenli biçimde kapalı kalır; `/api/contact` hız sınırı Vercel Firewall üzerinden yayınlanmalıdır.
 - Sanity Free plandaki yazma yetkisi Administrator rolü gerektirir; gerçek sınırlı Editor rolü için Growth planı gerekir.
 - Gerçek trafik sonrasında Core Web Vitals ve form hata oranı Vercel Analytics veya eşdeğer araçla izlenmelidir.

@@ -6,20 +6,17 @@ useDefault = true
 [[rules]]
 id = "private-environment-assignment"
 description = "Private service credentials must not be committed"
-regex = '''(?i)(WEB3FORMS_ACCESS_KEY|TURNSTILE_SECRET_KEY|UPSTASH_REDIS_REST_TOKEN|SANITY_(?:API_)?(?:WRITE_)?TOKEN)\s*[=:]\s*["']?([^\s"']{12,})'''
+regex = '''(?i)(WEB3FORMS_ACCESS_KEY|TURNSTILE_SECRET_KEY|SANITY_(?:API_)?(?:WRITE_)?TOKEN)\s*[=:]\s*["']?([^\s"']{12,})'''
 secretGroup = 2
-keywords = ["WEB3FORMS_ACCESS_KEY", "TURNSTILE_SECRET_KEY", "UPSTASH_REDIS_REST_TOKEN", "SANITY_API_WRITE_TOKEN"]
+keywords = ["WEB3FORMS_ACCESS_KEY", "TURNSTILE_SECRET_KEY", "SANITY_API_WRITE_TOKEN"]
 
 [allowlist]
 description = "Documented placeholders are not credentials"
 paths = ['''^\.env\.example$''']
 regexes = [
   '''(?i)your-[a-z0-9-]+''',
-  '''generate-at-least-32-random-characters''',
   '''test-access-key''',
   '''test-only-provider-key''',
-  '''test-upstash-token-not-a-real-credential''',
-  '''e2e-only-hash-secret-with-at-least-32-characters''',
   '''1x00000000000000000000AA''',
   '''1x0000000000000000000000000000000AA''',
 ]

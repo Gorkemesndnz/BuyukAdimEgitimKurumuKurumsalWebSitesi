@@ -5,7 +5,7 @@
 - [ ] `NEXT_PUBLIC_SITE_URL` üretim alan adına ayarlandı.
 - [ ] `WEB3FORMS_ACCESS_KEY` yalnızca Vercel sunucu ortamına eklendi.
 - [ ] Cloudflare Turnstile production widget'ı oluşturuldu; üretim alan adı sınırlandı ve site/secret anahtarları Vercel'e eklendi.
-- [ ] Upstash Redis production veritabanı bağlandı; REST URL/token ve en az 32 karakterlik `CONTACT_RATE_LIMIT_HASH_SECRET` Vercel'e eklendi.
+- [ ] Vercel Firewall'da `/api/contact` için IP başına 5 istek / 10 dakika sınırı ve `429` aksiyonu yayınlandı.
 - [ ] `NEXT_PUBLIC_` öneki yalnız Turnstile site anahtarı ve diğer açık yapılandırma değerlerinde kullanılıyor.
 - [ ] Kuruma uyarlanmış `/kvkk-aydinlatma-metni` hukuk danışmanı tarafından onaylandı.
 - [ ] Telefon, WhatsApp, e-posta, adres ve harita konumu kurum tarafından onaylandı.
@@ -22,4 +22,4 @@
 - [ ] Open Graph önizlemesi WhatsApp ve sosyal platformlarda kontrol edildi.
 - [ ] 404, yönlendirmeler ve kırık bağlantılar tarandı.
 - [ ] Core Web Vitals ve form sağlayıcı hata oranı izlemeye alındı.
-- [ ] İlk hafta `contact_rate_limited`, `turnstile_rejected`, `provider_timeout` ve `provider_rejected` olayları Vercel loglarında kontrol edildi.
+- [ ] İlk hafta Vercel Firewall rate-limit olayları ile `turnstile_rejected`, `provider_timeout` ve `provider_rejected` uygulama olayları kontrol edildi.

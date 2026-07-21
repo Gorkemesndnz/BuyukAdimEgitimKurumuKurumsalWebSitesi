@@ -2,10 +2,6 @@ import {NextResponse, type NextRequest} from 'next/server'
 import {formatTurkishMobile, type ContactFormValues, validateContactForm} from '@/lib/contact-validation'
 import {contactPayloadSchema} from '@/lib/security/contact-payload'
 import {
-  acquireSubmission,
-  checkContactRateLimits,
-  markSubmissionSent,
-  releaseSubmission,
   verifyTurnstileToken,
   WEB3FORMS_SUBMIT_URL,
 } from '@/lib/security/contact-security'
@@ -69,7 +65,6 @@ async function readLimitedBody(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const requestId = crypto.randomUUID()
   const startedAt = Date.now()
-  let identity: string | undefined
 
   try {
     if (request.headers.get('content-type')?.split(';', 1)[0]?.trim().toLowerCase() !== 'application/json') {
@@ -115,22 +110,6 @@ export async function POST(request: NextRequest) {
     }
     const payload = parsed.data
 
-    const rateLimit = await checkContactRateLimits(request)
-    identity = rateLimit.identity?.slice(0, 24)
-    if (!rateLimit.ok) {
-      if (rateLimit.reason === 'limited') {
-        writeSecurityLog({event: 'contact_rate_limited', requestId, status: 429, durationMs: elapsed(startedAt), identity})
-        return jsonResponse(
-          {message: 'Çok fazla istek gönderildi. Lütfen daha sonra tekrar deneyin.'},
-          429,
-          requestId,
-          {'Retry-After': String(rateLimit.retryAfter || 60)},
-        )
-      }
-      writeSecurityLog({event: 'contact_security_unavailable', requestId, status: 503, durationMs: elapsed(startedAt), identity, reason: 'rate-limit'})
-      return jsonResponse({message: 'Form şu anda kullanılamıyor. Lütfen telefon veya WhatsApp üzerinden bize ulaşın.'}, 503, requestId)
-    }
-
     const turnstile = await verifyTurnstileToken({request, token: payload.turnstileToken, submissionId: payload.submissionId})
     if (!turnstile.ok) {
       const unavailable = turnstile.reason === 'unavailable'
@@ -139,7 +118,6 @@ export async function POST(request: NextRequest) {
         requestId,
         status: unavailable ? 503 : 400,
         durationMs: elapsed(startedAt),
-        identity,
         reason: unavailable ? 'turnstile' : 'verification',
       })
       return jsonResponse(
@@ -165,23 +143,8 @@ export async function POST(request: NextRequest) {
 
     const accessKey = process.env.WEB3FORMS_ACCESS_KEY
     if (!accessKey) {
-      writeSecurityLog({event: 'contact_security_unavailable', requestId, status: 503, durationMs: elapsed(startedAt), identity, reason: 'provider-config'})
+      writeSecurityLog({event: 'contact_security_unavailable', requestId, status: 503, durationMs: elapsed(startedAt), reason: 'provider-config'})
       return jsonResponse({message: 'Form şu anda kullanılamıyor.'}, 503, requestId)
-    }
-
-    let submission: Awaited<ReturnType<typeof acquireSubmission>>
-    try {
-      submission = await acquireSubmission(rateLimit.resources, payload.submissionId)
-    } catch {
-      writeSecurityLog({event: 'contact_security_unavailable', requestId, status: 503, durationMs: elapsed(startedAt), identity, reason: 'idempotency'})
-      return jsonResponse({message: 'Form şu anda kullanılamıyor.'}, 503, requestId)
-    }
-
-    if (!submission.ok) {
-      writeSecurityLog({event: 'duplicate_submission', requestId, status: submission.alreadySent ? 200 : 409, durationMs: elapsed(startedAt), identity})
-      return submission.alreadySent
-        ? jsonResponse({success: true}, 200, requestId)
-        : jsonResponse({message: 'Talebiniz işleniyor. Lütfen tekrar göndermeyin.'}, 409, requestId)
     }
 
     try {
@@ -204,34 +167,19 @@ export async function POST(request: NextRequest) {
       })
       const result = await response.json().catch(() => null) as {success?: boolean} | null
       if (!response.ok || !result?.success) {
-        await releaseSubmission(rateLimit.resources, submission.key).catch(() => undefined)
-        writeSecurityLog({event: 'provider_rejected', requestId, status: 502, durationMs: elapsed(startedAt), identity, reason: `http-${response.status}`})
+        writeSecurityLog({event: 'provider_rejected', requestId, status: 502, durationMs: elapsed(startedAt), reason: `http-${response.status}`})
         return jsonResponse({message: 'Talebiniz gönderilemedi. Lütfen tekrar deneyin.'}, 502, requestId)
       }
 
-      // Sağlayıcı isteği kabul ettikten sonra kullanıcıya başarısız yanıt dönmek,
-      // tekrar denemede aynı e-postanın ikinci kez gönderilmesine yol açabilir.
-      // Son durum kaydı yazılamasa bile sağlayıcı sonucunu başarı kabul ediyoruz.
-      await markSubmissionSent(rateLimit.resources, submission.key).catch(() => {
-        writeSecurityLog({
-          event: 'contact_security_unavailable',
-          requestId,
-          status: 200,
-          durationMs: elapsed(startedAt),
-          identity,
-          reason: 'idempotency-finalize',
-        })
-      })
-      writeSecurityLog({event: 'contact_sent', requestId, status: 200, durationMs: elapsed(startedAt), identity})
+      writeSecurityLog({event: 'contact_sent', requestId, status: 200, durationMs: elapsed(startedAt)})
       return jsonResponse({success: true}, 200, requestId)
     } catch (error) {
-      await releaseSubmission(rateLimit.resources, submission.key).catch(() => undefined)
       const timedOut = error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError')
-      writeSecurityLog({event: timedOut ? 'provider_timeout' : 'provider_rejected', requestId, status: 502, durationMs: elapsed(startedAt), identity, reason: timedOut ? 'timeout' : 'network'})
+      writeSecurityLog({event: timedOut ? 'provider_timeout' : 'provider_rejected', requestId, status: 502, durationMs: elapsed(startedAt), reason: timedOut ? 'timeout' : 'network'})
       return jsonResponse({message: 'Talebiniz gönderilemedi. Lütfen tekrar deneyin.'}, 502, requestId)
     }
   } catch {
-    writeSecurityLog({event: 'contact_unhandled_error', requestId, status: 500, durationMs: elapsed(startedAt), identity})
+    writeSecurityLog({event: 'contact_unhandled_error', requestId, status: 500, durationMs: elapsed(startedAt)})
     return jsonResponse({message: 'Beklenmeyen bir sorun oluştu. Lütfen daha sonra tekrar deneyin.'}, 500, requestId)
   }
 }

@@ -44,7 +44,7 @@ export default async function KvkkNoticePage() {
 
           <section>
             <h2 className="heading-subsection text-ink">4. Alıcı grupları ve aktarım</h2>
-            <p className="body-text mt-3 text-ink-soft">Verileriniz; talebinize yanıt vermekle yetkili kurum personeline, bilgi teknolojileri/hosting sağlayıcısı Vercel&apos;e, bot doğrulama sağlayıcısı Cloudflare&apos;a, hız sınırlama sağlayıcısı Upstash&apos;a ve form iletim hizmeti sağlayıcısı Web3Forms&apos;a yalnızca hizmetin sağlanması, güvenliği ve talebinizin iletilmesi amaçlarıyla aktarılabilir. Upstash&apos;a form alanları ve ham IP adresi gönderilmez. Yetkili kamu kurum ve kuruluşlarına yapılacak aktarımlar, ilgili mevzuatın zorunlu kıldığı hâllerle sınırlıdır.</p>
+            <p className="body-text mt-3 text-ink-soft">Verileriniz; talebinize yanıt vermekle yetkili kurum personeline, barındırma ve güvenlik altyapısı sağlayıcısı Vercel&apos;e, bot doğrulama sağlayıcısı Cloudflare&apos;a ve form iletim hizmeti sağlayıcısı Web3Forms&apos;a yalnızca hizmetin sağlanması, güvenliği ve talebinizin iletilmesi amaçlarıyla aktarılabilir. Yetkili kamu kurum ve kuruluşlarına yapılacak aktarımlar, ilgili mevzuatın zorunlu kıldığı hâllerle sınırlıdır.</p>
             <p className="body-text mt-3 text-ink-soft">Web3Forms altyapısının yurt dışındaki sunucular veya alt işleyenler üzerinden çalışması ihtimali nedeniyle, yurt dışı aktarımı söz konusu olduğunda 6698 sayılı Kanun&apos;un 9. maddesindeki şartların sağlanması veri sorumlusunun sorumluluğundadır. Bu metin tek başına yurt dışı aktarımı için açık rıza veya uygun güvence yerine geçmez.</p>
           </section>
 

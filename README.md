@@ -22,11 +22,21 @@ npm run security:audit
 - `WEB3FORMS_ACCESS_KEY`
 - `NEXT_PUBLIC_TURNSTILE_SITE_KEY`
 - `TURNSTILE_SECRET_KEY`
-- `UPSTASH_REDIS_REST_URL`
-- `UPSTASH_REDIS_REST_TOKEN`
-- En az 32 rastgele karakterden oluşan `CONTACT_RATE_LIMIT_HASH_SECRET`
 
 Yalnız Turnstile site anahtarı tarayıcıda kullanılabilir; diğer anahtarlar Vercel sunucu ortamında tutulmalıdır. Yerel değerler `.env.local` içinde kalmalı ve repoya eklenmemelidir.
+
+## Form hız sınırı
+
+İletişim API'sinin hız sınırı Vercel Firewall üzerinden uygulanır. Vercel proje panelinde **Firewall → Configure → New Rule** adımlarıyla şu kural yayınlanmalıdır:
+
+- Koşul: istek yolu `/api/contact`
+- Aksiyon: `Rate Limit`
+- Anahtar: IP
+- Algoritma: Fixed Window
+- Limit: 10 dakikada 5 istek
+- Limit aşımı: `429`
+
+Turnstile bot doğrulamasını, Vercel Firewall ise aşırı istekleri engeller. Uygulama içinde sunucular arasında tutarsız çalışabilecek bellek tabanlı bir sayaç kullanılmaz.
 
 ## Secret taraması
 

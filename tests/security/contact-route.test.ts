@@ -2,10 +2,6 @@ import {NextRequest} from 'next/server'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 
 const security = vi.hoisted(() => ({
-  acquireSubmission: vi.fn(),
-  checkContactRateLimits: vi.fn(),
-  markSubmissionSent: vi.fn(),
-  releaseSubmission: vi.fn(),
   verifyTurnstileToken: vi.fn(),
   writeSecurityLog: vi.fn(),
 }))
@@ -56,11 +52,7 @@ function request(body: unknown = payload, headers: Record<string, string> = {}) 
 describe('POST /api/contact', () => {
   beforeEach(() => {
     vi.stubEnv('WEB3FORMS_ACCESS_KEY', 'test-only-provider-key')
-    security.checkContactRateLimits.mockResolvedValue({ok: true, resources: {redis: {}}, identity: 'hashed-identity'})
     security.verifyTurnstileToken.mockResolvedValue({ok: true})
-    security.acquireSubmission.mockResolvedValue({ok: true, key: 'contact:submission:test'})
-    security.markSubmissionSent.mockResolvedValue(undefined)
-    security.releaseSubmission.mockResolvedValue(undefined)
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({success: true}), {
       status: 200,
       headers: {'Content-Type': 'application/json'},
@@ -81,17 +73,6 @@ describe('POST /api/contact', () => {
     expect(fetch).not.toHaveBeenCalled()
   })
 
-  it('hız sınırında Retry-After, güvenlik kesintisinde 503 döndürür', async () => {
-    security.checkContactRateLimits.mockResolvedValueOnce({ok: false, reason: 'limited', identity: 'hash', retryAfter: 90})
-    const limited = await POST(request())
-    expect(limited.status).toBe(429)
-    expect(limited.headers.get('Retry-After')).toBe('90')
-
-    security.checkContactRateLimits.mockResolvedValueOnce({ok: false, reason: 'unavailable'})
-    expect((await POST(request())).status).toBe(503)
-    expect(fetch).not.toHaveBeenCalled()
-  })
-
   it('Turnstile reddini sağlayıcıya iletmez', async () => {
     security.verifyTurnstileToken.mockResolvedValueOnce({ok: false, reason: 'rejected'})
     const response = await POST(request())
@@ -99,15 +80,9 @@ describe('POST /api/contact', () => {
     expect(fetch).not.toHaveBeenCalled()
   })
 
-  it('aynı submissionId için ikinci sağlayıcı çağrısını engeller', async () => {
-    security.acquireSubmission
-      .mockResolvedValueOnce({ok: true, key: 'contact:submission:test'})
-      .mockResolvedValueOnce({ok: false, alreadySent: true, key: 'contact:submission:test'})
-
-    const first = await POST(request())
-    const duplicate = await POST(request())
-    expect(first.status).toBe(200)
-    expect(duplicate.status).toBe(200)
+  it('kullanıcı girdisinden etkilenmeyen sabit sağlayıcı adresini kullanır', async () => {
+    const response = await POST(request({...payload, message: 'https://evil.example/internal'}))
+    expect(response.status).toBe(200)
     expect(fetch).toHaveBeenCalledTimes(1)
     expect(fetch).toHaveBeenCalledWith('https://api.web3forms.com/submit', expect.any(Object))
   })
@@ -117,15 +92,6 @@ describe('POST /api/contact', () => {
     const response = await POST(request())
     expect(response.status).toBe(502)
     expect(await response.json()).toEqual({message: 'Talebiniz gönderilemedi. Lütfen tekrar deneyin.'})
-    expect(security.releaseSubmission).toHaveBeenCalledOnce()
     expect(security.writeSecurityLog).toHaveBeenCalledWith(expect.objectContaining({event: 'provider_timeout'}))
-  })
-
-  it('sağlayıcı kabulünden sonra son Redis işareti yazılamasa da tekrar göndermeyi teşvik etmez', async () => {
-    security.markSubmissionSent.mockRejectedValueOnce(new Error('redis unavailable'))
-    const response = await POST(request())
-    expect(response.status).toBe(200)
-    expect(security.releaseSubmission).not.toHaveBeenCalled()
-    expect(security.writeSecurityLog).toHaveBeenCalledWith(expect.objectContaining({reason: 'idempotency-finalize'}))
   })
 })

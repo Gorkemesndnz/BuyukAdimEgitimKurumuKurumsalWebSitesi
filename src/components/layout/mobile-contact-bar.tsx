@@ -2,16 +2,16 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import type { ResolvedSiteSettings } from "@/sanity/lib/settings";
+import type { MobileQuickAction } from "@/sanity/lib/site-shell";
 import { Icon } from "@/components/ui/icon";
 
-export function MobileContactBar({settings}: {settings: ResolvedSiteSettings}) {
+export function MobileContactBar({actions}: {actions: MobileQuickAction[]}) {
   const pathname = usePathname();
 
-  return <MobileContactBarContent key={pathname} isHomePage={pathname === "/"} settings={settings} />;
+  return <MobileContactBarContent key={pathname} isHomePage={pathname === "/"} actions={actions} />;
 }
 
-function MobileContactBarContent({ isHomePage, settings }: { isHomePage: boolean; settings: ResolvedSiteSettings }) {
+function MobileContactBarContent({ isHomePage, actions }: { isHomePage: boolean; actions: MobileQuickAction[] }) {
   const [hasPassedHomeHero, setHasPassedHomeHero] = useState(false);
   const isVisible = !isHomePage || hasPassedHomeHero;
 
@@ -34,6 +34,11 @@ function MobileContactBarContent({ isHomePage, settings }: { isHomePage: boolean
     };
   }, [isHomePage]);
 
+  if (!actions.length) return null;
+
+  const columns = actions.length === 1 ? "grid-cols-1" : actions.length === 2 ? "grid-cols-2" : "grid-cols-3";
+  const iconNames = {phone: "phone", whatsapp: "whatsapp", directions: "map"} as const;
+
   return (
     <aside
       data-testid="mobile-contact-bar"
@@ -42,19 +47,11 @@ function MobileContactBarContent({ isHomePage, settings }: { isHomePage: boolean
       aria-hidden={!isVisible}
       inert={!isVisible}
     >
-      <div className="grid grid-cols-3 gap-1">
-        <a href={settings.phoneHref || "/iletisim"} tabIndex={isVisible ? 0 : -1} className="focus-ring group flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl text-[0.65rem] font-extrabold text-brand-dark transition-colors hover:bg-white/60">
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/80 bg-white/60 shadow-[0_4px_12px_rgba(0,76,94,0.08)] transition-transform group-hover:-translate-y-0.5"><Icon name="phone" className="h-3.5 w-3.5" /></span>
-          Ara
-        </a>
-        <a href={settings.whatsappHref || "/iletisim"} target={settings.whatsappHref ? "_blank" : undefined} rel={settings.whatsappHref ? "noreferrer" : undefined} tabIndex={isVisible ? 0 : -1} className="focus-ring group flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl text-[0.65rem] font-extrabold text-brand-dark transition-colors hover:bg-white/60">
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_5px_14px_rgba(37,211,102,0.28)] transition-transform group-hover:-translate-y-0.5"><Icon name="whatsapp" className="h-3.5 w-3.5" /></span>
-          WhatsApp
-        </a>
-        <a href={settings.mapsHref} target="_blank" rel="noreferrer" tabIndex={isVisible ? 0 : -1} className="focus-ring group flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl text-[0.65rem] font-extrabold text-brand-dark transition-colors hover:bg-white/60">
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/80 bg-white/60 shadow-[0_4px_12px_rgba(0,76,94,0.08)] transition-transform group-hover:-translate-y-0.5"><Icon name="map" className="h-3.5 w-3.5" /></span>
-          Yol Tarifi
-        </a>
+      <div className={`grid ${columns} gap-1`}>
+        {actions.map((action) => <a key={action.key} href={action.href} target={action.external ? "_blank" : undefined} rel={action.external ? "noopener noreferrer" : undefined} tabIndex={isVisible ? 0 : -1} className="focus-ring group flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl text-[0.65rem] font-extrabold text-brand-dark transition-colors hover:bg-white/60">
+          <span className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-transform group-hover:-translate-y-0.5 ${action.type === "whatsapp" ? "bg-[#25D366] text-white shadow-[0_5px_14px_rgba(37,211,102,0.28)]" : "border border-white/80 bg-white/60 shadow-[0_4px_12px_var(--theme-shadow-soft)]"}`}><Icon name={iconNames[action.type]} className="h-3.5 w-3.5" /></span>
+          {action.label}
+        </a>)}
       </div>
     </aside>
   );

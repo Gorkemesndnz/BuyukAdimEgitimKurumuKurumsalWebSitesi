@@ -1,24 +1,26 @@
 import Link from "next/link";
 import { CookiePreferencesButton } from "@/components/privacy/cookie-preferences-button";
-import { navigation } from "@/data/site";
 import type { ResolvedSiteSettings } from "@/sanity/lib/settings";
+import type { ResolvedFooterSettings, ResolvedNavigationSettings } from "@/sanity/lib/site-shell";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { Icon } from "@/components/ui/icon";
 import { FooterBackToTop } from "./footer-back-to-top";
 
-export function Footer({settings}: {settings: ResolvedSiteSettings}) {
+export function Footer({settings, navigation, footer}: {settings: ResolvedSiteSettings; navigation: ResolvedNavigationSettings; footer: ResolvedFooterSettings}) {
+  const instagram = settings.channels.find((channel) => channel.type === "instagram" && channel.isPrimary) || settings.channels.find((channel) => channel.type === "instagram");
+  const iconNames = {phone: "phone", whatsapp: "whatsapp", email: "mail", instagram: "instagram", address: "map"} as const;
   return (
     <footer className="bg-ink pb-24 pt-14 text-white md:pb-14">
       <div className="container-page grid gap-10 lg:grid-cols-[1.15fr_.8fr_1fr] lg:gap-14">
         <div>
-          <BrandMark inverted />
+          <BrandMark brand={settings.brand} name={settings.name} inverted />
           <p className="mt-5 max-w-sm text-sm leading-6 text-white/70">
-            Her bireyin gelişim yolculuğunda ailelerle birlikte; sevgi, sabır ve uzmanlıkla ilerliyoruz.
+            {footer.description}
           </p>
-          <div className="mt-8">
-            <h2 className="text-xs font-extrabold uppercase tracking-[0.12em] text-aqua">Sosyal medya hesaplarımız</h2>
-            {settings.instagram ? <a
-              href={settings.instagram}
+          {instagram ? <div className="mt-8">
+            <h2 className="text-xs font-extrabold uppercase tracking-[0.12em] text-theme-on-dark">{footer.socialHeading}</h2>
+            <a
+              href={instagram.href}
               target="_blank"
               rel="noopener noreferrer"
               className="focus-ring mt-4 inline-flex items-center gap-2.5 text-sm font-semibold text-white/72 transition hover:text-white"
@@ -27,60 +29,47 @@ export function Footer({settings}: {settings: ResolvedSiteSettings}) {
               <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/10 text-white">
                 <Icon name="instagram" className="h-4 w-4" />
               </span>
-              <span>Instagram</span>
-            </a> : null}
-          </div>
+              <span>{instagram.label}</span>
+            </a>
+          </div> : null}
         </div>
 
         <div>
-          <h2 className="text-xs font-extrabold uppercase tracking-[0.12em] text-aqua">Hızlı erişim</h2>
+          <h2 className="text-xs font-extrabold uppercase tracking-[0.12em] text-theme-on-dark">{footer.quickLinksHeading}</h2>
           <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 lg:grid-cols-1">
-            {navigation.map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} className="focus-ring text-sm font-semibold text-white/72 transition hover:text-white">
-                  {item.label}
-                </Link>
+            {navigation.footerPrimaryItems.map((item) => (
+              <li key={item.key}>
+                {item.external ? <a href={item.href} target={item.openInNewTab ? "_blank" : undefined} rel={item.openInNewTab ? "noopener noreferrer" : undefined} className="focus-ring text-sm font-semibold text-white/72 transition hover:text-white">{item.label}</a> : <Link href={item.href} className="focus-ring text-sm font-semibold text-white/72 transition hover:text-white">{item.label}</Link>}
               </li>
             ))}
           </ul>
         </div>
 
         <div>
-          <h2 className="text-xs font-extrabold uppercase tracking-[0.12em] text-aqua">İletişim</h2>
+          <h2 className="text-xs font-extrabold uppercase tracking-[0.12em] text-theme-on-dark">{footer.contactHeading}</h2>
           <ul className="mt-5 grid gap-4 text-sm text-white/72">
-            {settings.phoneHref ? <li className="flex gap-3">
-              <Icon name="phone" className="mt-0.5 h-4 w-4 shrink-0 text-aqua" />
-              <a className="focus-ring font-semibold transition hover:text-white" href={settings.phoneHref}>{settings.phoneDisplay}</a>
-            </li> : null}
-            {settings.email ? <li className="flex gap-3">
-              <Icon name="mail" className="mt-0.5 h-4 w-4 shrink-0 text-aqua" />
-              <a className="focus-ring break-all font-semibold transition hover:text-white" href={`mailto:${settings.email}`}>{settings.email}</a>
-            </li> : null}
-            {settings.instagram ? <li className="flex gap-3">
-              <Icon name="instagram" className="mt-0.5 h-4 w-4 shrink-0 text-aqua" />
-              <a className="focus-ring font-semibold transition hover:text-white" href={settings.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
-            </li> : null}
-            <li className="flex gap-3">
-              <Icon name="map" className="mt-0.5 h-4 w-4 shrink-0 text-aqua" />
-              <a className="focus-ring leading-6 transition hover:text-white" href={settings.mapsHref} target="_blank" rel="noreferrer">{settings.address}</a>
-            </li>
+            {footer.contactItems.map((item) => <li key={item.key} className="flex gap-3">
+              <Icon name={iconNames[item.type]} className="mt-0.5 h-4 w-4 shrink-0 text-theme-on-dark" />
+              <a className={`focus-ring transition hover:text-white ${item.type === "address" ? "leading-6" : "font-semibold"} ${item.type === "email" ? "break-all" : ""}`} href={item.href} target={item.external ? "_blank" : undefined} rel={item.external ? "noopener noreferrer" : undefined}>{item.displayText}</a>
+            </li>)}
           </ul>
         </div>
       </div>
 
       <div className="container-page relative mt-12 border-t border-white/15 py-7 sm:py-8">
         <div className="absolute left-0 top-1/2 hidden -translate-y-1/2 sm:block">
-          <FooterBackToTop />
+          <FooterBackToTop label={footer.backToTopLabel} />
         </div>
         <div className="mx-auto flex max-w-3xl flex-col items-center gap-4 text-center text-xs text-white/60">
-          <p>© {new Date().getFullYear()} {settings.legalName}. Tüm hakları saklıdır.</p>
+          <p>© {new Date().getFullYear()} {settings.legalName}. {footer.copyrightSuffix}</p>
           <nav className="flex flex-wrap justify-center gap-x-5 gap-y-2 font-semibold" aria-label="Gizlilik bağlantıları">
-            <Link href="/kvkk-aydinlatma-metni" className="focus-ring transition hover:text-white">KVKK Aydınlatma Metni</Link>
-            <Link href="/cerez-politikasi" className="focus-ring transition hover:text-white">Çerez Politikası</Link>
-            <CookiePreferencesButton />
+            {navigation.footerLegalItems.map((item) => item.external
+              ? <a key={item.key} href={item.href} target={item.openInNewTab ? "_blank" : undefined} rel={item.openInNewTab ? "noopener noreferrer" : undefined} className="focus-ring transition hover:text-white">{item.label}</a>
+              : <Link key={item.key} href={item.href} className="focus-ring transition hover:text-white">{item.label}</Link>)}
+            <CookiePreferencesButton label={footer.cookiePreferencesLabel} />
           </nav>
           <div className="sm:hidden">
-            <FooterBackToTop />
+            <FooterBackToTop label={footer.backToTopLabel} />
           </div>
         </div>
       </div>

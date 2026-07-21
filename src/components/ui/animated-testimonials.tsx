@@ -116,7 +116,7 @@ export function AnimatedTestimonials({
                   className="object-cover"
                 />
               ) : (
-                <div className="relative flex h-full items-center justify-center overflow-hidden bg-[linear-gradient(145deg,#005e73_0%,#007a92_55%,#0db3c9_100%)] text-white">
+                <div className="relative flex h-full items-center justify-center overflow-hidden bg-[var(--theme-brand-gradient)] text-white">
                   <div className="dot-grid absolute inset-0 opacity-25" />
                   <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full border-[2.5rem] border-white/10" />
                   <Footprints className="absolute bottom-8 right-8 h-24 w-24 text-white/12" />

@@ -36,7 +36,7 @@ export function HoverBorderGradient({
     >
       <motion.span
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-[110%] z-0 bg-[conic-gradient(from_90deg,transparent_0deg,#0db3c9_70deg,#007a92_125deg,#8fe3e8_170deg,transparent_230deg)]"
+        className="pointer-events-none absolute -inset-[110%] z-0 bg-[conic-gradient(from_90deg,transparent_0deg,var(--theme-accent-soft)_70deg,var(--color-brand)_125deg,var(--color-theme-on-dark)_170deg,transparent_230deg)]"
         animate={{
           opacity: active ? 1 : 0,
           rotate: active && !reduceMotion ? 360 : 0,

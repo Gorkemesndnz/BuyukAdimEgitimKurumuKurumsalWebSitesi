@@ -4,7 +4,7 @@ import { Icon } from "@/components/ui/icon";
 import { ShineBorder } from "@/components/ui/shine-border";
 import type { ActionContent, FeatureContent, SectionContent } from "@/sanity/lib/marketing";
 
-const shineColors = ["#0d7a87", "#0db3c9", "#8fe3e8", "#007a92"];
+const shineColors = ["var(--color-brand-dark)", "var(--theme-accent-soft)", "var(--color-theme-on-dark)", "var(--color-brand)"];
 
 export function HomeSupportSignalsSection({copy, primaryAction, secondaryAction, items}: {copy: SectionContent; primaryAction: ActionContent; secondaryAction: ActionContent; items: FeatureContent[]}) {
   return (
@@ -14,7 +14,7 @@ export function HomeSupportSignalsSection({copy, primaryAction, secondaryAction,
           className="grid gap-5 lg:grid-cols-[0.82fr_1.18fr] lg:items-stretch"
         >
           <div
-            className="relative overflow-hidden rounded-[2rem] bg-[linear-gradient(145deg,#005e73_0%,#007a92_58%,#0b9aae_100%)] p-7 text-white sm:p-9"
+            className="relative overflow-hidden rounded-[2rem] bg-[var(--theme-brand-gradient)] p-7 text-white sm:p-9"
           >
             <div className="dot-grid absolute -bottom-5 -right-5 h-40 w-40 opacity-25" aria-hidden="true" />
             <span className="relative text-xs font-extrabold uppercase tracking-[0.13em] text-white/75">

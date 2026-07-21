@@ -3,12 +3,20 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { navigation } from "@/data/site";
 import type { ResolvedSiteSettings } from "@/sanity/lib/settings";
+import type { NavigationItem, ResolvedNavigationSettings } from "@/sanity/lib/site-shell";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { Icon } from "@/components/ui/icon";
 
-export function Header({settings}: {settings: ResolvedSiteSettings}) {
+function MenuLink({item, isActive, mobile = false, onClick}: {item: NavigationItem; isActive: boolean; mobile?: boolean; onClick?: () => void}) {
+  const className = mobile
+    ? `focus-ring rounded-full px-4 py-3 text-base font-bold transition-colors ${isActive ? "bg-white text-brand-dark shadow-[0_2px_10px_var(--theme-shadow)]" : "text-ink hover:bg-white/60 hover:text-brand-dark"}`
+    : `focus-ring rounded-full px-1.5 py-2 text-xs font-bold transition-colors lg:px-3.5 lg:text-sm ${isActive ? "bg-white text-brand-dark shadow-[0_2px_10px_var(--theme-shadow)]" : "text-ink-soft hover:bg-white/80 hover:text-brand-dark"}`;
+  if (item.external) return <a data-mobile-menu-link={mobile || undefined} href={item.href} target={item.openInNewTab ? "_blank" : undefined} rel={item.openInNewTab ? "noopener noreferrer" : undefined} onClick={onClick} className={className}>{item.label}</a>;
+  return <Link data-mobile-menu-link={mobile || undefined} href={item.href} onClick={onClick} className={className}>{item.label}</Link>;
+}
+
+export function Header({settings, navigation}: {settings: ResolvedSiteSettings; navigation: ResolvedNavigationSettings}) {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -77,31 +85,31 @@ export function Header({settings}: {settings: ResolvedSiteSettings}) {
       {isOpen ? <button type="button" tabIndex={-1} aria-label="Mobil menüyü kapat" className="fixed inset-0 bg-ink/35 backdrop-blur-[2px] md:hidden" onClick={closeMenu} /> : null}
       <div ref={dialogRef} role={isOpen ? "dialog" : undefined} aria-modal={isOpen ? "true" : undefined} aria-label={isOpen ? "Mobil menü" : undefined} className="relative">
       <div className="navigation-surface relative mx-auto grid min-h-[4.65rem] w-full max-w-[86rem] grid-cols-[1fr_auto] items-center gap-3 px-3 sm:px-5 md:grid-cols-[minmax(9rem,1fr)_auto_minmax(5rem,1fr)] md:gap-2 md:px-3 lg:grid-cols-[minmax(10rem,1fr)_auto_minmax(5rem,1fr)] lg:gap-3 lg:px-5">
-        <div className="justify-self-start"><BrandMark responsive /></div>
+        <div className="justify-self-start"><BrandMark brand={settings.brand} name={settings.name} responsive /></div>
 
         <nav className="hidden justify-self-center whitespace-nowrap rounded-full border border-white/65 bg-white/46 p-1 shadow-[0_5px_16px_rgba(0,76,94,0.05)] md:flex" aria-label="Ana menü">
-          {navigation.map((item) => {
-            const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
+          {navigation.headerItems.map((item) => {
+            const isActive = !item.external && (pathname === item.href || (item.href !== "/" && pathname.startsWith(`${item.href}/`)));
             return (
-              <Link key={item.href} href={item.href} className={`focus-ring rounded-full px-1.5 py-2 text-xs font-bold transition-colors lg:px-3.5 lg:text-sm ${isActive ? "bg-white text-brand-dark shadow-[0_2px_10px_rgba(0,76,94,0.1)]" : "text-ink-soft hover:bg-white/80 hover:text-brand-dark"}`}>
-                {item.label}
-              </Link>
+              <MenuLink key={item.key} item={item} isActive={isActive} />
             );
           })}
         </nav>
 
         <div className="hidden items-center justify-self-end gap-1 md:flex lg:gap-2">
-          {settings.whatsappHref ? <a href={settings.whatsappHref} target="_blank" rel="noreferrer" className="focus-ring inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_8px_18px_rgba(37,211,102,0.28)] transition hover:-translate-y-0.5 hover:bg-[#1ebe5d] lg:h-11 lg:w-11" aria-label="WhatsApp üzerinden iletişim" title="WhatsApp">
-            <Icon name="whatsapp" className="h-[1.1rem] w-[1.1rem]" />
-          </a> : null}
-          {settings.instagram ? (
-            <a href={settings.instagram} target="_blank" rel="noopener noreferrer" className="focus-ring inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/80 bg-white/60 text-[#b73580] shadow-[0_5px_14px_rgba(0,76,94,0.07)] transition hover:-translate-y-0.5 hover:bg-white lg:h-11 lg:w-11" aria-label="Instagram" title="Instagram">
-              <Icon name="instagram" className="h-[1.05rem] w-[1.05rem]" />
-            </a>
-          ) : null}
-          <Link href="/iletisim" className="focus-ring inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/80 bg-white/60 text-brand-dark shadow-[0_5px_14px_rgba(0,76,94,0.07)] transition hover:-translate-y-0.5 hover:bg-white lg:h-11 lg:w-11" aria-label="İletişim sayfası" title="İletişim">
-            <Icon name="phone" className="h-[1.05rem] w-[1.05rem]" />
-          </Link>
+          {navigation.headerShortcuts.map((shortcut) => {
+            const icon = shortcut.type === "contact" ? "phone" : shortcut.type;
+            const className = shortcut.type === "whatsapp"
+              ? "bg-[#25D366] text-white shadow-[0_8px_18px_rgba(37,211,102,0.28)] hover:bg-[#1ebe5d]"
+              : shortcut.type === "instagram"
+                ? "border border-white/80 bg-white/60 text-[#b73580] shadow-[0_5px_14px_var(--theme-shadow-soft)] hover:bg-white"
+                : "border border-white/80 bg-white/60 text-brand-dark shadow-[0_5px_14px_var(--theme-shadow-soft)] hover:bg-white";
+            const content = <Icon name={icon} className="h-[1.05rem] w-[1.05rem]" />;
+            const common = `focus-ring inline-flex h-10 w-10 items-center justify-center rounded-full transition hover:-translate-y-0.5 lg:h-11 lg:w-11 ${className}`;
+            return shortcut.external
+              ? <a key={shortcut.key} href={shortcut.href} target="_blank" rel="noopener noreferrer" className={common} aria-label={shortcut.label} title={shortcut.label}>{content}</a>
+              : <Link key={shortcut.key} href={shortcut.href} className={common} aria-label={shortcut.label} title={shortcut.label}>{content}</Link>;
+          })}
         </div>
 
         <button ref={menuButtonRef} type="button" className="focus-ring inline-flex h-11 w-11 items-center justify-center justify-self-end rounded-full border border-white/80 bg-white/55 text-brand-dark shadow-[0_5px_14px_rgba(0,76,94,0.07)] md:hidden" onClick={toggleMenu} aria-expanded={isOpen} aria-controls="mobile-menu" aria-label={isOpen ? "Menüyü kapat" : "Menüyü aç"}>
@@ -112,12 +120,10 @@ export function Header({settings}: {settings: ResolvedSiteSettings}) {
       {isOpen ? (
         <div id="mobile-menu" className="navigation-surface relative mx-auto mt-2 w-full max-w-[86rem] p-3 md:hidden">
           <nav className="grid gap-1" aria-label="Mobil menü">
-            {navigation.map((item) => {
-              const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
+            {navigation.headerItems.map((item) => {
+              const isActive = !item.external && (pathname === item.href || (item.href !== "/" && pathname.startsWith(`${item.href}/`)));
               return (
-                <Link data-mobile-menu-link key={item.href} href={item.href} onClick={closeMenu} className={`focus-ring rounded-full px-4 py-3 text-base font-bold transition-colors ${isActive ? "bg-white text-brand-dark shadow-[0_2px_10px_rgba(0,76,94,0.1)]" : "text-ink hover:bg-white/60 hover:text-brand-dark"}`}>
-                  {item.label}
-                </Link>
+                <MenuLink key={item.key} item={item} isActive={isActive} mobile onClick={closeMenu} />
               );
             })}
           </nav>

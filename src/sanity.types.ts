@@ -522,12 +522,94 @@ export type BlogPage = {
   seo?: Seo;
 };
 
+export type FooterSettings = {
+  _id: string;
+  _type: "footerSettings";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  description: string;
+  quickLinksHeading: string;
+  socialHeading: string;
+  contactHeading: string;
+  contactItems: Array<string>;
+  copyrightSuffix: string;
+  cookiePreferencesLabel: string;
+  backToTopLabel: string;
+};
+
+export type NavigationSettings = {
+  _id: string;
+  _type: "navigationSettings";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  items: Array<{
+    label: string;
+    linkType: "internal" | "external";
+    internalPage?:
+      | "home"
+      | "about"
+      | "services"
+      | "team"
+      | "blog"
+      | "gallery"
+      | "contact"
+      | "privacy"
+      | "cookies";
+    externalUrl?: string;
+    openInNewTab?: boolean;
+    placements: Array<string>;
+    status: "active" | "hidden";
+    _type: "navigationItem";
+    _key: string;
+  }>;
+  headerShortcuts?: Array<{
+    type: "whatsapp" | "instagram" | "contact";
+    label: string;
+    status: "active" | "hidden";
+    _type: "headerShortcut";
+    _key: string;
+  }>;
+  mobileQuickActions?: Array<{
+    type: "phone" | "whatsapp" | "directions";
+    label: string;
+    status: "active" | "hidden";
+    _type: "mobileQuickAction";
+    _key: string;
+  }>;
+};
+
 export type SiteSettings = {
   _id: string;
   _type: "siteSettings";
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
+  primaryLogo?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt: string;
+    _type: "image";
+  };
+  inverseLogo?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt: string;
+    _type: "image";
+  };
+  brandIcon?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
+  themePreset: "ocean" | "navy" | "plum";
   name: string;
   legalName: string;
   description: string;
@@ -819,6 +901,8 @@ export type AllSanitySchemaTypes =
   | ContactPage
   | GalleryPage
   | BlogPage
+  | FooterSettings
+  | NavigationSettings
   | SiteSettings
   | FaqItem
   | FeatureItem
@@ -2498,13 +2582,44 @@ export type POST_CATEGORIES_QUERY_RESULT = Array<{
 
 // Source: src/sanity/queries/settings.ts
 // Variable: SITE_SETTINGS_QUERY
-// Query: *[_id == "siteSettings"][0]{    name,    legalName,    description,    siteUrl,    globalCta{title, phoneLabel, callbackLabel, whatsappLabel},    contactChannels[]{      _key,      type,      label,      value,      displayText,      whatsappMessage,      customUrl,      isPrimary,      status    },    location{name, address, mapQuery, latitude, longitude},    workingHours,    founderName,    founderTitle,    founderQuote,    founderPhoto{..., asset->{_id, url, metadata{lqip, dimensions}}},    seo{title, description, image{..., asset->{_id, url, metadata{lqip, dimensions}}}},    phone,    whatsapp,    email,    address,    mapsUrl,    mapsEmbedUrl,    instagramUrl,    instagramUsername  }
+// Query: *[_id == "siteSettings"][0]{    name,    legalName,    description,    siteUrl,    themePreset,    primaryLogo{..., asset->{_id, url, metadata{lqip, dimensions}}},    inverseLogo{..., asset->{_id, url, metadata{lqip, dimensions}}},    brandIcon{..., asset->{_id, url, metadata{lqip, dimensions}}},    globalCta{title, phoneLabel, callbackLabel, whatsappLabel},    contactChannels[]{      _key,      type,      label,      value,      displayText,      whatsappMessage,      customUrl,      isPrimary,      status    },    location{name, address, mapQuery, latitude, longitude},    workingHours,    founderName,    founderTitle,    founderQuote,    founderPhoto{..., asset->{_id, url, metadata{lqip, dimensions}}},    seo{title, description, image{..., asset->{_id, url, metadata{lqip, dimensions}}}},    phone,    whatsapp,    email,    address,    mapsUrl,    mapsEmbedUrl,    instagramUrl,    instagramUsername  }
 export type SITE_SETTINGS_QUERY_RESULT =
   | {
       name: null;
       legalName: null;
       description: null;
       siteUrl: null;
+      themePreset: null;
+      primaryLogo: null;
+      inverseLogo: null;
+      brandIcon: null;
+      globalCta: null;
+      contactChannels: null;
+      location: null;
+      workingHours: null;
+      founderName: null;
+      founderTitle: null;
+      founderQuote: null;
+      founderPhoto: null;
+      seo: null;
+      phone: null;
+      whatsapp: null;
+      email: null;
+      address: null;
+      mapsUrl: null;
+      mapsEmbedUrl: null;
+      instagramUrl: null;
+      instagramUsername: null;
+    }
+  | {
+      name: null;
+      legalName: null;
+      description: null;
+      siteUrl: null;
+      themePreset: null;
+      primaryLogo: null;
+      inverseLogo: null;
+      brandIcon: null;
       globalCta: null;
       contactChannels: null;
       location: null;
@@ -2546,6 +2661,10 @@ export type SITE_SETTINGS_QUERY_RESULT =
       legalName: null;
       description: null;
       siteUrl: null;
+      themePreset: null;
+      primaryLogo: null;
+      inverseLogo: null;
+      brandIcon: null;
       globalCta: null;
       contactChannels: null;
       location: null;
@@ -2569,6 +2688,10 @@ export type SITE_SETTINGS_QUERY_RESULT =
       legalName: null;
       description: string;
       siteUrl: null;
+      themePreset: null;
+      primaryLogo: null;
+      inverseLogo: null;
+      brandIcon: null;
       globalCta: null;
       contactChannels: null;
       location: null;
@@ -2592,6 +2715,10 @@ export type SITE_SETTINGS_QUERY_RESULT =
       legalName: null;
       description: string;
       siteUrl: null;
+      themePreset: null;
+      primaryLogo: null;
+      inverseLogo: null;
+      brandIcon: null;
       globalCta: null;
       contactChannels: null;
       location: null;
@@ -2633,6 +2760,10 @@ export type SITE_SETTINGS_QUERY_RESULT =
       legalName: null;
       description: string | null;
       siteUrl: null;
+      themePreset: null;
+      primaryLogo: null;
+      inverseLogo: null;
+      brandIcon: null;
       globalCta: null;
       contactChannels: null;
       location: null;
@@ -2656,6 +2787,51 @@ export type SITE_SETTINGS_QUERY_RESULT =
       legalName: string;
       description: string;
       siteUrl: string | null;
+      themePreset: "navy" | "ocean" | "plum";
+      primaryLogo: {
+        asset: {
+          _id: string;
+          url: string;
+          metadata: {
+            lqip: string | null;
+            dimensions: SanityImageDimensions | null;
+          } | null;
+        } | null;
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        alt: string;
+        _type: "image";
+      } | null;
+      inverseLogo: {
+        asset: {
+          _id: string;
+          url: string;
+          metadata: {
+            lqip: string | null;
+            dimensions: SanityImageDimensions | null;
+          } | null;
+        } | null;
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        alt: string;
+        _type: "image";
+      } | null;
+      brandIcon: {
+        asset: {
+          _id: string;
+          url: string;
+          metadata: {
+            lqip: string | null;
+            dimensions: SanityImageDimensions | null;
+          } | null;
+        } | null;
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        _type: "image";
+      } | null;
       globalCta: {
         title: string;
         phoneLabel: string;
@@ -2729,6 +2905,416 @@ export type SITE_SETTINGS_QUERY_RESULT =
     }
   | null;
 
+// Source: src/sanity/queries/site-shell.ts
+// Variable: SITE_SHELL_QUERY
+// Query: {    "site": *[_id == "siteSettings"][0]{      name,      legalName,      description,      siteUrl,      themePreset,      primaryLogo{..., asset->{_id, url, metadata{lqip, dimensions}}},      inverseLogo{..., asset->{_id, url, metadata{lqip, dimensions}}},      brandIcon{..., asset->{_id, url, metadata{lqip, dimensions}}},      globalCta{title, phoneLabel, callbackLabel, whatsappLabel},      contactChannels[]{_key, type, label, value, displayText, whatsappMessage, customUrl, isPrimary, status},      location{name, address, mapQuery, latitude, longitude},      workingHours,      founderName,      founderTitle,      founderQuote,      founderPhoto{..., asset->{_id, url, metadata{lqip, dimensions}}},      seo{title, description, image{..., asset->{_id, url, metadata{lqip, dimensions}}}},      phone,      whatsapp,      email,      address,      mapsUrl,      mapsEmbedUrl,      instagramUrl,      instagramUsername    },    "navigation": *[_id == "navigationSettings"][0]{      items[]{_key, label, linkType, internalPage, externalUrl, openInNewTab, placements, status},      headerShortcuts[]{_key, type, label, status},      mobileQuickActions[]{_key, type, label, status}    },    "footer": *[_id == "footerSettings"][0]{      description,      quickLinksHeading,      socialHeading,      contactHeading,      contactItems,      copyrightSuffix,      cookiePreferencesLabel,      backToTopLabel    }  }
+export type SITE_SHELL_QUERY_RESULT = {
+  site:
+    | {
+        name: null;
+        legalName: null;
+        description: null;
+        siteUrl: null;
+        themePreset: null;
+        primaryLogo: null;
+        inverseLogo: null;
+        brandIcon: null;
+        globalCta: null;
+        contactChannels: null;
+        location: null;
+        workingHours: null;
+        founderName: null;
+        founderTitle: null;
+        founderQuote: null;
+        founderPhoto: null;
+        seo: null;
+        phone: null;
+        whatsapp: null;
+        email: null;
+        address: null;
+        mapsUrl: null;
+        mapsEmbedUrl: null;
+        instagramUrl: null;
+        instagramUsername: null;
+      }
+    | {
+        name: null;
+        legalName: null;
+        description: null;
+        siteUrl: null;
+        themePreset: null;
+        primaryLogo: null;
+        inverseLogo: null;
+        brandIcon: null;
+        globalCta: null;
+        contactChannels: null;
+        location: null;
+        workingHours: null;
+        founderName: null;
+        founderTitle: null;
+        founderQuote: null;
+        founderPhoto: null;
+        seo: {
+          title: string | null;
+          description: string | null;
+          image: {
+            asset: {
+              _id: string;
+              url: string;
+              metadata: {
+                lqip: string | null;
+                dimensions: SanityImageDimensions | null;
+              } | null;
+            } | null;
+            media?: unknown;
+            hotspot?: SanityImageHotspot;
+            crop?: SanityImageCrop;
+            alt?: string;
+            _type: "image";
+          } | null;
+        } | null;
+        phone: null;
+        whatsapp: null;
+        email: null;
+        address: null;
+        mapsUrl: null;
+        mapsEmbedUrl: null;
+        instagramUrl: null;
+        instagramUsername: null;
+      }
+    | {
+        name: string;
+        legalName: null;
+        description: null;
+        siteUrl: null;
+        themePreset: null;
+        primaryLogo: null;
+        inverseLogo: null;
+        brandIcon: null;
+        globalCta: null;
+        contactChannels: null;
+        location: null;
+        workingHours: null;
+        founderName: null;
+        founderTitle: null;
+        founderQuote: null;
+        founderPhoto: null;
+        seo: null;
+        phone: null;
+        whatsapp: null;
+        email: null;
+        address: null;
+        mapsUrl: null;
+        mapsEmbedUrl: null;
+        instagramUrl: null;
+        instagramUsername: null;
+      }
+    | {
+        name: null;
+        legalName: null;
+        description: string;
+        siteUrl: null;
+        themePreset: null;
+        primaryLogo: null;
+        inverseLogo: null;
+        brandIcon: null;
+        globalCta: null;
+        contactChannels: null;
+        location: null;
+        workingHours: null;
+        founderName: null;
+        founderTitle: null;
+        founderQuote: null;
+        founderPhoto: null;
+        seo: null;
+        phone: null;
+        whatsapp: null;
+        email: null;
+        address: null;
+        mapsUrl: null;
+        mapsEmbedUrl: null;
+        instagramUrl: null;
+        instagramUsername: null;
+      }
+    | {
+        name: null;
+        legalName: null;
+        description: string;
+        siteUrl: null;
+        themePreset: null;
+        primaryLogo: null;
+        inverseLogo: null;
+        brandIcon: null;
+        globalCta: null;
+        contactChannels: null;
+        location: null;
+        workingHours: null;
+        founderName: null;
+        founderTitle: null;
+        founderQuote: null;
+        founderPhoto: null;
+        seo: {
+          title: string | null;
+          description: string | null;
+          image: {
+            asset: {
+              _id: string;
+              url: string;
+              metadata: {
+                lqip: string | null;
+                dimensions: SanityImageDimensions | null;
+              } | null;
+            } | null;
+            media?: unknown;
+            hotspot?: SanityImageHotspot;
+            crop?: SanityImageCrop;
+            alt?: string;
+            _type: "image";
+          } | null;
+        } | null;
+        phone: null;
+        whatsapp: null;
+        email: null;
+        address: null;
+        mapsUrl: null;
+        mapsEmbedUrl: null;
+        instagramUrl: null;
+        instagramUsername: null;
+      }
+    | {
+        name: null;
+        legalName: null;
+        description: string | null;
+        siteUrl: null;
+        themePreset: null;
+        primaryLogo: null;
+        inverseLogo: null;
+        brandIcon: null;
+        globalCta: null;
+        contactChannels: null;
+        location: null;
+        workingHours: null;
+        founderName: null;
+        founderTitle: null;
+        founderQuote: null;
+        founderPhoto: null;
+        seo: null;
+        phone: null;
+        whatsapp: null;
+        email: null;
+        address: null;
+        mapsUrl: null;
+        mapsEmbedUrl: null;
+        instagramUrl: null;
+        instagramUsername: null;
+      }
+    | {
+        name: string;
+        legalName: string;
+        description: string;
+        siteUrl: string | null;
+        themePreset: "navy" | "ocean" | "plum";
+        primaryLogo: {
+          asset: {
+            _id: string;
+            url: string;
+            metadata: {
+              lqip: string | null;
+              dimensions: SanityImageDimensions | null;
+            } | null;
+          } | null;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          alt: string;
+          _type: "image";
+        } | null;
+        inverseLogo: {
+          asset: {
+            _id: string;
+            url: string;
+            metadata: {
+              lqip: string | null;
+              dimensions: SanityImageDimensions | null;
+            } | null;
+          } | null;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          alt: string;
+          _type: "image";
+        } | null;
+        brandIcon: {
+          asset: {
+            _id: string;
+            url: string;
+            metadata: {
+              lqip: string | null;
+              dimensions: SanityImageDimensions | null;
+            } | null;
+          } | null;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          _type: "image";
+        } | null;
+        globalCta: {
+          title: string;
+          phoneLabel: string;
+          callbackLabel: string;
+          whatsappLabel: string;
+        } | null;
+        contactChannels: Array<{
+          _key: string;
+          type: "custom" | "email" | "instagram" | "phone" | "whatsapp";
+          label: string;
+          value: string;
+          displayText: string | null;
+          whatsappMessage: string | null;
+          customUrl: string | null;
+          isPrimary: boolean | null;
+          status: "active" | "hidden";
+        }>;
+        location: {
+          name: string;
+          address: string;
+          mapQuery: string | null;
+          latitude: number | null;
+          longitude: number | null;
+        };
+        workingHours: string;
+        founderName: string | null;
+        founderTitle: string | null;
+        founderQuote: string | null;
+        founderPhoto: {
+          asset: {
+            _id: string;
+            url: string;
+            metadata: {
+              lqip: string | null;
+              dimensions: SanityImageDimensions | null;
+            } | null;
+          } | null;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          alt?: string;
+          _type: "image";
+        } | null;
+        seo: {
+          title: string | null;
+          description: string | null;
+          image: {
+            asset: {
+              _id: string;
+              url: string;
+              metadata: {
+                lqip: string | null;
+                dimensions: SanityImageDimensions | null;
+              } | null;
+            } | null;
+            media?: unknown;
+            hotspot?: SanityImageHotspot;
+            crop?: SanityImageCrop;
+            alt?: string;
+            _type: "image";
+          } | null;
+        } | null;
+        phone: string | null;
+        whatsapp: string | null;
+        email: string | null;
+        address: string | null;
+        mapsUrl: string | null;
+        mapsEmbedUrl: string | null;
+        instagramUrl: string | null;
+        instagramUsername: string | null;
+      }
+    | null;
+  navigation:
+    | {
+        items: null;
+        headerShortcuts: null;
+        mobileQuickActions: null;
+      }
+    | {
+        items: Array<{
+          _key: string;
+          label: string;
+          linkType: "external" | "internal";
+          internalPage:
+            | "about"
+            | "blog"
+            | "contact"
+            | "cookies"
+            | "gallery"
+            | "home"
+            | "privacy"
+            | "services"
+            | "team"
+            | null;
+          externalUrl: string | null;
+          openInNewTab: boolean | null;
+          placements: Array<string>;
+          status: "active" | "hidden";
+        }>;
+        headerShortcuts: Array<{
+          _key: string;
+          type: "contact" | "instagram" | "whatsapp";
+          label: string;
+          status: "active" | "hidden";
+        }> | null;
+        mobileQuickActions: Array<{
+          _key: string;
+          type: "directions" | "phone" | "whatsapp";
+          label: string;
+          status: "active" | "hidden";
+        }> | null;
+      }
+    | null;
+  footer:
+    | {
+        description: null;
+        quickLinksHeading: null;
+        socialHeading: null;
+        contactHeading: null;
+        contactItems: null;
+        copyrightSuffix: null;
+        cookiePreferencesLabel: null;
+        backToTopLabel: null;
+      }
+    | {
+        description: string;
+        quickLinksHeading: null;
+        socialHeading: null;
+        contactHeading: null;
+        contactItems: null;
+        copyrightSuffix: null;
+        cookiePreferencesLabel: null;
+        backToTopLabel: null;
+      }
+    | {
+        description: string | null;
+        quickLinksHeading: null;
+        socialHeading: null;
+        contactHeading: null;
+        contactItems: null;
+        copyrightSuffix: null;
+        cookiePreferencesLabel: null;
+        backToTopLabel: null;
+      }
+    | {
+        description: string;
+        quickLinksHeading: string;
+        socialHeading: string;
+        contactHeading: string;
+        contactItems: Array<string>;
+        copyrightSuffix: string;
+        cookiePreferencesLabel: string;
+        backToTopLabel: string;
+      }
+    | null;
+};
+
 // Query TypeMap
 import "@sanity/client";
 declare module "@sanity/client" {
@@ -2752,6 +3338,7 @@ declare module "@sanity/client" {
     '\n  *[_type == "post" && slug.current == $slug][0] {\n    \n  _id,\n  _updatedAt,\n  title,\n  "slug": slug.current,\n  excerpt,\n  "category": {\n    "id": categoryRef->_id,\n    "title": coalesce(categoryRef->title, category, "Genel"),\n    "slug": categoryRef->slug.current\n  },\n  publishedAt,\n  reviewedAt,\n  featured,\n  coverTone,\n  "cover": {\n    "src": coverImage.asset->url,\n    "alt": coalesce(coverImage.alt, title),\n    "tone": coalesce(coverTone, "aqua")\n  },\n  "plainText": pt::text(body),\n  "video": body[_type == "articleVideo"][0]{youtubeId, title, caption}\n,\n    body[]{\n      ...,\n      _type == "articleImage" => {\n        ...,\n        image{\n          ...,\n          asset->{_id, url, metadata{lqip, dimensions{width, height, aspectRatio}}}\n        }\n      },\n      _type == "articleGallery" => {\n        ...,\n        images[]{\n          ...,\n          asset->{_id, url, metadata{lqip, dimensions{width, height, aspectRatio}}}\n        }\n      }\n    },\n    seo{\n      title,\n      description,\n      image{asset->, alt}\n    }\n  }\n': POST_QUERY_RESULT;
     '\n  *[_type == "post" && defined(slug.current) && defined(publishedAt)]{\n    "slug": slug.current\n  }\n': POST_SLUGS_QUERY_RESULT;
     '\n  *[_type == "postCategory" && status != "archived" && defined(slug.current)]\n  | order(order asc, title asc){\n    _id,\n    title,\n    description,\n    "slug": slug.current,\n    "order": coalesce(order, 0),\n    "postCount": count(*[_type == "post" && categoryRef._ref == ^._id && defined(publishedAt)])\n  }\n': POST_CATEGORIES_QUERY_RESULT;
-    '\n  *[_id == "siteSettings"][0]{\n    name,\n    legalName,\n    description,\n    siteUrl,\n    globalCta{title, phoneLabel, callbackLabel, whatsappLabel},\n    contactChannels[]{\n      _key,\n      type,\n      label,\n      value,\n      displayText,\n      whatsappMessage,\n      customUrl,\n      isPrimary,\n      status\n    },\n    location{name, address, mapQuery, latitude, longitude},\n    workingHours,\n    founderName,\n    founderTitle,\n    founderQuote,\n    founderPhoto{..., asset->{_id, url, metadata{lqip, dimensions}}},\n    seo{title, description, image{..., asset->{_id, url, metadata{lqip, dimensions}}}},\n    phone,\n    whatsapp,\n    email,\n    address,\n    mapsUrl,\n    mapsEmbedUrl,\n    instagramUrl,\n    instagramUsername\n  }\n': SITE_SETTINGS_QUERY_RESULT;
+    '\n  *[_id == "siteSettings"][0]{\n    name,\n    legalName,\n    description,\n    siteUrl,\n    themePreset,\n    primaryLogo{..., asset->{_id, url, metadata{lqip, dimensions}}},\n    inverseLogo{..., asset->{_id, url, metadata{lqip, dimensions}}},\n    brandIcon{..., asset->{_id, url, metadata{lqip, dimensions}}},\n    globalCta{title, phoneLabel, callbackLabel, whatsappLabel},\n    contactChannels[]{\n      _key,\n      type,\n      label,\n      value,\n      displayText,\n      whatsappMessage,\n      customUrl,\n      isPrimary,\n      status\n    },\n    location{name, address, mapQuery, latitude, longitude},\n    workingHours,\n    founderName,\n    founderTitle,\n    founderQuote,\n    founderPhoto{..., asset->{_id, url, metadata{lqip, dimensions}}},\n    seo{title, description, image{..., asset->{_id, url, metadata{lqip, dimensions}}}},\n    phone,\n    whatsapp,\n    email,\n    address,\n    mapsUrl,\n    mapsEmbedUrl,\n    instagramUrl,\n    instagramUsername\n  }\n': SITE_SETTINGS_QUERY_RESULT;
+    '\n  {\n    "site": *[_id == "siteSettings"][0]{\n      name,\n      legalName,\n      description,\n      siteUrl,\n      themePreset,\n      primaryLogo{..., asset->{_id, url, metadata{lqip, dimensions}}},\n      inverseLogo{..., asset->{_id, url, metadata{lqip, dimensions}}},\n      brandIcon{..., asset->{_id, url, metadata{lqip, dimensions}}},\n      globalCta{title, phoneLabel, callbackLabel, whatsappLabel},\n      contactChannels[]{_key, type, label, value, displayText, whatsappMessage, customUrl, isPrimary, status},\n      location{name, address, mapQuery, latitude, longitude},\n      workingHours,\n      founderName,\n      founderTitle,\n      founderQuote,\n      founderPhoto{..., asset->{_id, url, metadata{lqip, dimensions}}},\n      seo{title, description, image{..., asset->{_id, url, metadata{lqip, dimensions}}}},\n      phone,\n      whatsapp,\n      email,\n      address,\n      mapsUrl,\n      mapsEmbedUrl,\n      instagramUrl,\n      instagramUsername\n    },\n    "navigation": *[_id == "navigationSettings"][0]{\n      items[]{_key, label, linkType, internalPage, externalUrl, openInNewTab, placements, status},\n      headerShortcuts[]{_key, type, label, status},\n      mobileQuickActions[]{_key, type, label, status}\n    },\n    "footer": *[_id == "footerSettings"][0]{\n      description,\n      quickLinksHeading,\n      socialHeading,\n      contactHeading,\n      contactItems,\n      copyrightSuffix,\n      cookiePreferencesLabel,\n      backToTopLabel\n    }\n  }\n': SITE_SHELL_QUERY_RESULT;
   }
 }

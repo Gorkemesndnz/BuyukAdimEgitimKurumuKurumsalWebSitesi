@@ -13,7 +13,7 @@ import {apiVersion, dataset, projectId} from './src/sanity/env'
 import {schema} from './src/sanity/schemaTypes'
 import {structure} from './src/sanity/structure'
 
-const singletonTypes = new Set(['homePage', 'aboutPage', 'servicesPage', 'teamPage', 'siteSettings', 'blogPage', 'galleryPage', 'contactPage'])
+const singletonTypes = new Set(['homePage', 'aboutPage', 'servicesPage', 'teamPage', 'siteSettings', 'navigationSettings', 'footerSettings', 'blogPage', 'galleryPage', 'contactPage'])
 
 export default defineConfig({
   name: 'buyukAdim',

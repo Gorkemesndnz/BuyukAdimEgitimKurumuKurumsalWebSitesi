@@ -6,6 +6,10 @@ export const SITE_SETTINGS_QUERY = defineQuery(/* groq */ `
     legalName,
     description,
     siteUrl,
+    themePreset,
+    primaryLogo{..., asset->{_id, url, metadata{lqip, dimensions}}},
+    inverseLogo{..., asset->{_id, url, metadata{lqip, dimensions}}},
+    brandIcon{..., asset->{_id, url, metadata{lqip, dimensions}}},
     globalCta{title, phoneLabel, callbackLabel, whatsappLabel},
     contactChannels[]{
       _key,

@@ -10,9 +10,9 @@ const SLIDE_DURATION_MS = 7000;
 const TRANSITION_DURATION_MS = 850;
 
 const tones = {
-  aqua: "from-brand via-brand to-[#00aabd]",
-  mint: "from-[#0b7f86] via-[#159a9e] to-[#63bfad]",
-  sky: "from-[#075d75] via-[#037b96] to-[#24b5c2]",
+  aqua: "from-brand-dark via-brand to-aqua",
+  mint: "from-brand-dark via-brand to-mint",
+  sky: "from-ink via-brand to-aqua",
 };
 
 function BrandIllustration() {

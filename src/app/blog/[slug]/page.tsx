@@ -66,7 +66,7 @@ export default async function ArticlePage({ params }: Props) {
         mainEntityOfPage: articleUrl,
         image: article.cover.src ? new URL(article.cover.src, resolvedSite.siteUrl).toString() : `${resolvedSite.siteUrl}/opengraph-image`,
         author: { "@type": "Organization", name: resolvedSite.legalName },
-        publisher: { "@type": "Organization", name: resolvedSite.legalName, logo: { "@type": "ImageObject", url: `${resolvedSite.siteUrl}/icon` } },
+        publisher: { "@type": "Organization", name: resolvedSite.legalName, logo: { "@type": "ImageObject", url: resolvedSite.brand.brandIcon || resolvedSite.brand.primaryLogo || `${resolvedSite.siteUrl}/icon` } },
       },
       {
         "@type": "BreadcrumbList",

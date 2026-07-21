@@ -10,7 +10,7 @@ const styles = {
   navy: "bg-[#edf0f8] text-[#405a91]",
 };
 
-const SHINE_COLORS = ["#0d7a87", "#0db3c9", "#8fe3e8", "#007a92"];
+const SHINE_COLORS = ["var(--color-brand-dark)", "var(--theme-accent-soft)", "var(--color-theme-on-dark)", "var(--color-brand)"];
 
 type ServiceCardProps = {
   service: ServiceSummary;

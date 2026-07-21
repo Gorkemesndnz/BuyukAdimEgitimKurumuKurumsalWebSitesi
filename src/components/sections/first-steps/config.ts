@@ -1,5 +1,5 @@
 export const firstStepsVisualConfig = {
-  shineColors: ["#0d7a87", "#0db3c9", "#8fe3e8", "#007a92"],
+  shineColors: ["var(--color-brand-dark)", "var(--theme-accent-soft)", "var(--color-theme-on-dark)", "var(--color-brand)"],
   intersection: {
     enterRatio: 0.4,
     exitRatio: 0.22,

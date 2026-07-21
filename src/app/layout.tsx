@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { JsonLd } from "@/components/seo/json-ld";
 import { SanityLive } from "@/sanity/lib/live";
 import { getSiteSettings } from "@/sanity/lib/settings";
+import { getSiteShell } from "@/sanity/lib/site-shell";
 
 const plusJakartaSans = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
 const playfairDisplay = Playfair_Display({ subsets: ["latin"], variable: "--font-playfair", display: "swap" });
@@ -13,21 +14,29 @@ const playfairDisplay = Playfair_Display({ subsets: ["latin"], variable: "--font
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
   const title = `${settings.name} | Eğitim ve Rehabilitasyon Merkezi`;
+  const socialImage = settings.brand.seoImage || "/opengraph-image";
   return {
     metadataBase: new URL(settings.siteUrl),
     title: {default: title, template: `%s | ${settings.name}`},
     description: settings.description,
     alternates: {canonical: settings.siteUrl},
     keywords: ["özel eğitim", "rehabilitasyon", "fizyoterapi", "otizm", "Amasya"],
-    openGraph: {type: "website", locale: "tr_TR", siteName: settings.name, title, description: settings.description, url: settings.siteUrl, images: [{url: "/opengraph-image", width: 1200, height: 630, alt: settings.legalName}]},
-    twitter: {card: "summary_large_image", title, description: settings.description, images: ["/opengraph-image"]},
+    openGraph: {type: "website", locale: "tr_TR", siteName: settings.name, title, description: settings.description, url: settings.siteUrl, images: [{url: socialImage, width: 1200, height: 630, alt: settings.legalName}]},
+    twitter: {card: "summary_large_image", title, description: settings.description, images: [socialImage]},
+    ...(settings.brand.brandIcon ? {icons: {icon: settings.brand.brandIcon, apple: settings.brand.brandIcon}} : {}),
   };
 }
 
-export const viewport: Viewport = { themeColor: "#007a92", colorScheme: "light" };
+export async function generateViewport(): Promise<Viewport> {
+  const settings = await getSiteSettings();
+  return {themeColor: settings.brand.themeColor, colorScheme: "light"};
+}
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const settings = await getSiteSettings();
+  const shell = await getSiteShell();
+  const settings = shell.site;
+  const schemaLogo = settings.brand.brandIcon || settings.brand.primaryLogo || `${settings.siteUrl}/icon`;
+  const schemaImage = settings.brand.seoImage || `${settings.siteUrl}/opengraph-image`;
   const organizationSchema = {
     "@context": "https://schema.org",
     "@type": ["EducationalOrganization", "LocalBusiness"],
@@ -37,16 +46,16 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     ...(settings.email ? {email: settings.email} : {}),
     address: {"@type": "PostalAddress", streetAddress: settings.address, addressCountry: "TR"},
     url: settings.siteUrl,
-    logo: `${settings.siteUrl}/icon`,
-    image: `${settings.siteUrl}/opengraph-image`,
+    logo: schemaLogo,
+    image: schemaImage,
     ...(typeof settings.latitude === "number" && typeof settings.longitude === "number" ? {geo: {"@type": "GeoCoordinates", latitude: settings.latitude, longitude: settings.longitude}} : {}),
     areaServed: {"@type": "AdministrativeArea", name: "Amasya"},
   };
   return (
-    <html lang="tr" data-scroll-behavior="smooth" className={cn("font-sans", plusJakartaSans.variable, playfairDisplay.variable)}>
+    <html lang="tr" data-theme={settings.brand.theme} data-scroll-behavior="smooth" className={cn("font-sans", plusJakartaSans.variable, playfairDisplay.variable)}>
       <body>
         <JsonLd data={organizationSchema} />
-        <SiteShell settings={settings}>{children}</SiteShell>
+        <SiteShell shell={shell}>{children}</SiteShell>
         <SanityLive />
       </body>
     </html>

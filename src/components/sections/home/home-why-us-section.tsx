@@ -4,13 +4,13 @@ import { ShineBorder } from "@/components/ui/shine-border";
 import type { ResolvedSiteSettings } from "@/sanity/lib/settings";
 import type { FeatureContent, SectionContent } from "@/sanity/lib/marketing";
 
-const shineColors = ["#0d7a87", "#0db3c9", "#8fe3e8", "#007a92"];
+const shineColors = ["var(--color-brand-dark)", "var(--theme-accent-soft)", "var(--color-theme-on-dark)", "var(--color-brand)"];
 
 export function HomeWhyUsSection({settings, copy, founderEyebrow, reasons}: {settings: ResolvedSiteSettings; copy: SectionContent; founderEyebrow: string; reasons: FeatureContent[]}) {
   return (
     <section className="container-page section-space">
       <div className="grid gap-10 lg:grid-cols-[1fr_.95fr] lg:items-start">
-        <aside className="relative flex min-h-80 flex-col overflow-hidden rounded-[2rem] bg-[linear-gradient(135deg,#00677c_0%,#007a92_52%,#0b9aae_100%)] p-8 text-center text-white sm:p-10 lg:sticky lg:top-28 lg:self-start">
+        <aside className="relative flex min-h-80 flex-col overflow-hidden rounded-[2rem] bg-[var(--theme-brand-gradient)] p-8 text-center text-white sm:p-10 lg:sticky lg:top-28 lg:self-start">
           <div className="dot-grid absolute bottom-0 left-0 h-36 w-36 opacity-30" />
           <span className="relative self-center text-xs font-extrabold uppercase tracking-[0.13em] text-white/80">
             {founderEyebrow}

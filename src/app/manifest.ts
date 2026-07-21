@@ -1,15 +1,19 @@
 import type { MetadataRoute } from "next";
+import { getSiteSettings } from "@/sanity/lib/settings";
 
-export default function manifest(): MetadataRoute.Manifest {
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  const settings = await getSiteSettings();
   return {
-    name: "Özel Büyük Adım Eğitim ve Rehabilitasyon Merkezi",
-    short_name: "Büyük Adım",
-    description: "Özel eğitim, fizyoterapi ve rehabilitasyon alanlarında aile odaklı destek.",
+    name: settings.legalName,
+    short_name: settings.name,
+    description: settings.description,
     start_url: "/",
     display: "standalone",
-    background_color: "#fbfdfd",
-    theme_color: "#007a92",
+    background_color: settings.brand.backgroundColor,
+    theme_color: settings.brand.themeColor,
     lang: "tr",
-    icons: [{ src: "/icon", sizes: "64x64", type: "image/png" }],
+    icons: settings.brand.brandIcon
+      ? [{ src: settings.brand.brandIcon, sizes: "512x512" }]
+      : [{ src: "/icon", sizes: "64x64", type: "image/png" }],
   };
 }

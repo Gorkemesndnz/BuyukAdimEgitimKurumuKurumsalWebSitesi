@@ -12,6 +12,8 @@ import {postCategoryType} from './documents/post-category'
 import {serviceType} from './documents/service'
 import {servicesPageType} from './documents/services-page'
 import {siteSettingsType} from './documents/site-settings'
+import {navigationSettingsType} from './documents/navigation-settings'
+import {footerSettingsType} from './documents/footer-settings'
 import {teamMemberType} from './documents/team-member'
 import {teamGroupType} from './documents/team-group'
 import {teamPageType} from './documents/team-page'
@@ -47,6 +49,8 @@ export const schema: { types: SchemaTypeDefinition[] } = {
     faqItemType,
     sectionCopyType,
     siteSettingsType,
+    navigationSettingsType,
+    footerSettingsType,
     blogPageType,
     galleryPageType,
     contactPageType,

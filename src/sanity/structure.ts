@@ -5,6 +5,7 @@ import {HomeIcon} from '@sanity/icons/Home'
 import {ImageIcon} from '@sanity/icons/Image'
 import {ImagesIcon} from '@sanity/icons/Images'
 import {InfoOutlineIcon} from '@sanity/icons/InfoOutline'
+import {MenuIcon} from '@sanity/icons/Menu'
 import {ProjectsIcon} from '@sanity/icons/Projects'
 import {TagIcon} from '@sanity/icons/Tag'
 import {UsersIcon} from '@sanity/icons/Users'
@@ -14,6 +15,15 @@ export const structure: StructureResolver = (S) =>
   S.list()
     .title('Büyük Adım Yönetim Paneli')
     .items([
+      S.listItem()
+        .title('Site Yönetimi')
+        .icon(CogIcon)
+        .child(S.list().title('Site Yönetimi').items([
+          S.listItem().title('Genel, Marka ve İletişim').icon(CogIcon).child(S.document().schemaType('siteSettings').documentId('siteSettings').title('Genel, Marka ve İletişim')),
+          S.listItem().title('Menü ve Hızlı Erişim').icon(MenuIcon).child(S.document().schemaType('navigationSettings').documentId('navigationSettings').title('Menü ve Hızlı Erişim')),
+          S.listItem().title('Footer').icon(DocumentTextIcon).child(S.document().schemaType('footerSettings').documentId('footerSettings').title('Footer Ayarları')),
+        ])),
+      S.divider(),
       S.listItem().title('Ana Sayfa').icon(HomeIcon).child(S.document().schemaType('homePage').documentId('homePage').title('Ana Sayfa İçeriği')),
       S.listItem().title('Hakkımızda').icon(InfoOutlineIcon).child(S.document().schemaType('aboutPage').documentId('aboutPage').title('Hakkımızda Sayfası')),
       S.listItem()
@@ -53,6 +63,5 @@ export const structure: StructureResolver = (S) =>
         .icon(EnvelopeIcon)
         .child(S.list().title('İletişim Yönetimi').items([
           S.listItem().title('Sayfa Ayarları').icon(CogIcon).child(S.document().schemaType('contactPage').documentId('contactPage').title('İletişim Sayfa Ayarları')),
-          S.listItem().title('Kanallar, Kurucu ve Konum').icon(EnvelopeIcon).child(S.document().schemaType('siteSettings').documentId('siteSettings').title('Site, Kurucu ve İletişim Ayarları')),
         ])),
     ])

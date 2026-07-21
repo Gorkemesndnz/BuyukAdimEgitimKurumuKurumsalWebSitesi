@@ -1,5 +1,7 @@
 import {stegaClean} from '@sanity/client/stega'
+import type {SanityImageSource} from '@sanity/image-url'
 import {siteConfig} from '@/data/site'
+import {getThemePreset, THEME_PRESETS, type ThemePreset} from '@/lib/theme-presets'
 import {client} from './client'
 import {sanityFetch} from './live'
 import {SITE_SETTINGS_QUERY} from '../queries/settings'
@@ -17,11 +19,24 @@ export type ContactChannel = {
   isPrimary: boolean
 }
 
+export type ResolvedBrandSettings = {
+  theme: ThemePreset
+  themeColor: string
+  backgroundColor: string
+  primaryLogo?: string
+  primaryLogoAlt: string
+  inverseLogo?: string
+  inverseLogoAlt: string
+  brandIcon?: string
+  seoImage?: string
+}
+
 export type ResolvedSiteSettings = {
   name: string
   legalName: string
   description: string
   siteUrl: string
+  brand: ResolvedBrandSettings
   channels: ContactChannel[]
   phoneDisplay?: string
   phoneHref?: string
@@ -58,11 +73,18 @@ type RawChannel = {
   status?: string
 }
 
-type RawSettings = {
+type RawImage = {alt?: string; asset?: unknown; [key: string]: unknown}
+
+export type RawSettings = {
   name?: string
   legalName?: string
   description?: string
   siteUrl?: string
+  themePreset?: string
+  primaryLogo?: RawImage
+  inverseLogo?: RawImage
+  brandIcon?: RawImage
+  seo?: {image?: RawImage}
   globalCta?: {title?: string; phoneLabel?: string; callbackLabel?: string; whatsappLabel?: string}
   contactChannels?: RawChannel[]
   location?: {name?: string; address?: string; mapQuery?: string; latitude?: number; longitude?: number}
@@ -70,7 +92,7 @@ type RawSettings = {
   founderName?: string
   founderTitle?: string
   founderQuote?: string
-  founderPhoto?: {alt?: string; asset?: unknown; [key: string]: unknown}
+  founderPhoto?: RawImage
   phone?: string
   whatsapp?: string
   email?: string
@@ -83,6 +105,14 @@ type RawSettings = {
 
 function clean(value?: string) {
   return value ? stegaClean(value).trim() : ''
+}
+
+function imageUrl(image: RawImage | undefined, size: 'logo' | 'icon' | 'social') {
+  if (!image?.asset) return undefined
+  const builder = urlFor(image as SanityImageSource).auto('format').fit('max')
+  if (size === 'logo') return builder.height(160).url()
+  if (size === 'icon') return builder.width(512).height(512).url()
+  return builder.width(1200).height(630).url()
 }
 
 function internationalDigits(value: string) {
@@ -157,15 +187,32 @@ export function resolveSiteSettings(raw?: RawSettings | null): ResolvedSiteSetti
     : clean(raw?.location?.mapQuery) || `${locationName} ${address}`
   const encodedDestination = encodeURIComponent(destination)
   const founder = clean(raw?.founderName) || siteConfig.founder
+  const name = clean(raw?.name) || siteConfig.name
+  const legalName = clean(raw?.legalName) || siteConfig.legalName
+  const theme = getThemePreset(clean(raw?.themePreset))
+  const themeValues = THEME_PRESETS[theme]
+  const primaryLogo = imageUrl(raw?.primaryLogo, 'logo')
+  const inverseLogo = imageUrl(raw?.inverseLogo, 'logo') || primaryLogo
   const founderPhoto = raw?.founderPhoto?.asset
     ? urlFor(raw.founderPhoto).width(1000).height(1250).fit('crop').auto('format').url()
     : undefined
 
   return {
-    name: clean(raw?.name) || siteConfig.name,
-    legalName: clean(raw?.legalName) || siteConfig.legalName,
+    name,
+    legalName,
     description: clean(raw?.description) || siteConfig.description,
     siteUrl: clean(raw?.siteUrl) || siteConfig.siteUrl,
+    brand: {
+      theme,
+      themeColor: themeValues.themeColor,
+      backgroundColor: themeValues.backgroundColor,
+      primaryLogo,
+      primaryLogoAlt: clean(raw?.primaryLogo?.alt) || `${name} logosu`,
+      inverseLogo,
+      inverseLogoAlt: clean(raw?.inverseLogo?.alt) || clean(raw?.primaryLogo?.alt) || `${name} logosu`,
+      brandIcon: imageUrl(raw?.brandIcon, 'icon'),
+      seoImage: imageUrl(raw?.seo?.image, 'social'),
+    },
     globalCta: {
       title: clean(raw?.globalCta?.title) || 'Sorularınız için yanınızdayız.',
       phoneLabel: clean(raw?.globalCta?.phoneLabel) || 'Hemen Arayın',

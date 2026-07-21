@@ -10,10 +10,10 @@ type ArticleCoverProps = {
 };
 
 const coverTones = {
-  aqua: "from-[#006c82] via-brand to-[#0db3c9]",
-  sky: "from-[#0a6381] via-[#007a92] to-[#55c7d1]",
+  aqua: "from-brand-dark via-brand to-aqua",
+  sky: "from-brand-dark via-brand to-sky",
   mint: "from-[#136e75] via-[#159a9e] to-[#8ed3bd]",
-  navy: "from-[#123d4a] via-[#005e73] to-[#0d7a87]",
+  navy: "from-ink via-brand-dark to-brand",
 } as const;
 
 export function ArticleCover({ article, className = "", priority = false, showBadge = true }: ArticleCoverProps) {

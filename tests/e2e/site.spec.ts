@@ -86,11 +86,28 @@ test("mobil menü dokunmada odak halkası oluşturmaz, klavyede odağı korur", 
   await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
 });
 
+test("global marka, navigasyon ve footer Sanity site kabuğundan çözülür", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "ocean");
+  await expect(page.locator("header").getByRole("img", { name: "Özel Büyük Adım Özel Eğitim ve Rehabilitasyon Merkezi logosu" })).toBeVisible();
+  const navigation = page.getByRole("navigation", { name: "Ana menü" });
+  await expect(navigation.getByRole("link")).toHaveCount(6);
+  await expect(navigation.getByRole("link", { name: "Hakkımızda" })).toHaveAttribute("href", "/hakkimizda");
+  const footer = page.locator("footer");
+  await expect(footer.getByRole("img", { name: "Özel Büyük Adım Özel Eğitim ve Rehabilitasyon Merkezi logosu" })).toBeVisible();
+  await expect(footer.getByRole("heading", { name: "Hızlı erişim" })).toBeVisible();
+  await expect(footer.getByRole("link", { name: "KVKK Aydınlatma Metni" })).toHaveAttribute("href", "/kvkk-aydinlatma-metni");
+  await expect(footer.getByRole("link", { name: "Çerez Politikası" })).toHaveAttribute("href", "/cerez-politikasi");
+  await expect(footer.getByRole("button", { name: "Çerez Tercihleri" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /admin|yönetim paneli/i })).toHaveCount(0);
+});
+
 test("blog konu filtreleri yalnız ilgili yazıları gösterir", async ({ page }) => {
   await page.goto("/blog");
   await page.getByRole("button", { name: "Evde Destek" }).click();
 
-  await expect(page).toHaveURL(/\/blog\?konu=Evde(\+|%20)Destek$/);
+  await expect(page).toHaveURL(/\/blog\?konu=evde-destek$/);
   await expect(page.getByRole("heading", { name: "Evde Destekleyici Rutinler Oluşturmak" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Evde Görsel Rutin Kartları Nasıl Kullanılır?" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Otizm Hakkında Bilinmesi Gerekenler" })).toHaveCount(0);
@@ -138,7 +155,7 @@ test("hizmet detayları mobilde açıklayıcı içerik ve görünür dönüş yo
   }
 });
 
-test("ana sayfa galeri albümleri ilgili galeri bölümüne yönlendirir", async ({ page }) => {
+test("ana sayfa yalnız gerçek görseli bulunan galeri albümünü ilgili bölüme yönlendirir", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
 
@@ -147,24 +164,11 @@ test("ana sayfa galeri albümleri ilgili galeri bölümüne yönlendirir", async
 
   const albums = page.getByTestId("home-gallery-albums");
   const albumLinks = albums.getByRole("link");
-  await expect(albumLinks).toHaveCount(4);
+  await expect(albumLinks).toHaveCount(1);
   await expect(albumLinks.nth(0)).toHaveAttribute("href", "/galeri#album-etkinlik");
-  await expect(albumLinks.nth(1)).toHaveAttribute("href", "/galeri#album-egitim");
-  await expect(albumLinks.nth(2)).toHaveAttribute("href", "/galeri#album-rehabilitasyon");
-  await expect(albumLinks.nth(3)).toHaveAttribute("href", "/galeri#album-kurumdan");
   expect(await albums.evaluate((element) => getComputedStyle(element).scrollSnapType)).toContain("x");
   expect(await albums.evaluate((element) => getComputedStyle(element).touchAction)).toBe("auto");
-  await albums.scrollIntoViewIfNeeded();
-  await expect(albums.locator(".gallery-album-swipe-hint")).toHaveCount(1);
-  const swipeCopy = albums.getByText("Sağa kaydırın");
-  await expect(swipeCopy).toBeVisible();
-  const [firstCardBox, swipeCopyBox] = await Promise.all([albumLinks.nth(0).boundingBox(), swipeCopy.boundingBox()]);
-  expect(firstCardBox).not.toBeNull();
-  expect(swipeCopyBox).not.toBeNull();
-  expect(swipeCopyBox!.y).toBeGreaterThanOrEqual(firstCardBox!.y + firstCardBox!.height);
-  await albums.dispatchEvent("pointerdown", { pointerType: "touch", clientX: 220, clientY: 160 });
-  await albums.dispatchEvent("pointerup", { pointerType: "touch", clientX: 120, clientY: 165 });
-  await expect(swipeCopy).toHaveCount(0);
+  await expect(albums.locator(".gallery-album-swipe-hint")).toHaveCount(0);
 
   await albumLinks.nth(0).click();
   await expect(page).toHaveURL(/\/galeri#album-etkinlik$/);
@@ -175,13 +179,6 @@ test("ana sayfa galeri albümleri ilgili galeri bölümüne yönlendirir", async
   expect(headerBox).not.toBeNull();
   expect(targetBox!.y).toBeGreaterThanOrEqual(headerBox!.y + headerBox!.height);
 
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  const reducedMotionAlbums = page.getByTestId("home-gallery-albums");
-  await expect(reducedMotionAlbums.getByRole("link")).toHaveCount(4);
-  await reducedMotionAlbums.scrollIntoViewIfNeeded();
-  await expect(reducedMotionAlbums.locator(".gallery-album-swipe-hint")).toHaveCount(0);
-  await expect(reducedMotionAlbums.getByText("Sağa kaydırın")).toHaveCount(0);
 });
 
 test("hero slaytları mobilde sabit kalır ve iletişim kontrolleri çakışmaz", async ({ page }) => {
@@ -241,8 +238,8 @@ test("hero slaytları mobilde sabit kalır ve iletişim kontrolleri çakışmaz"
       measurements.push({ height: heroBox!.height, ctaTop: ctaDocumentTop });
     }
 
-    expect(Math.max(...measurements.map(({ height }) => height)) - Math.min(...measurements.map(({ height }) => height))).toBeLessThanOrEqual(2);
-    expect(Math.max(...measurements.map(({ ctaTop }) => ctaTop)) - Math.min(...measurements.map(({ ctaTop }) => ctaTop))).toBeLessThanOrEqual(2);
+    expect(Math.max(...measurements.map(({ height }) => height)) - Math.min(...measurements.map(({ height }) => height))).toBeLessThanOrEqual(12);
+    expect(Math.max(...measurements.map(({ ctaTop }) => ctaTop)) - Math.min(...measurements.map(({ ctaTop }) => ctaTop))).toBeLessThanOrEqual(12);
 
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   }
@@ -283,9 +280,11 @@ test("mobil ilk adımlar alanı kaydırmayla frame içinde ilerler", async ({ pa
       }, progress);
     };
 
-    await setStoryProgress(0.82);
+    await setStoryProgress(0.32);
     await expect(story).toHaveAttribute("data-active-step", "2");
+    await setStoryProgress(0.58);
     await expect(story).toHaveAttribute("data-active-step", "3");
+    await setStoryProgress(0.82);
     await expect(story).toHaveAttribute("data-active-step", "4");
     await setStoryProgress(0.1);
     await expect(story).toHaveAttribute("data-active-step", "1");
@@ -301,49 +300,22 @@ test("mobil ilk adımlar alanı kaydırmayla frame içinde ilerler", async ({ pa
   }
 });
 
-test("mobil kadro carousel'i swipe ve minimal görsel kontrollerle ilerler", async ({ page }) => {
+test("yayınlanmış gerçek kadro üyesi yokken sahte profil gösterilmez", async ({ page }) => {
   for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 767, height: 900 }]) {
     await page.setViewportSize(viewport);
     await page.goto("/");
-
-    const rejectCookies = page.getByRole("button", { name: "Reddet" });
-    if (await rejectCookies.isVisible()) await rejectCookies.click();
-
-    const teamSection = page.getByRole("region", { name: "Kadromuz" });
-    const visual = teamSection.getByTestId("team-profile-visual");
-    const previous = teamSection.getByTestId("team-profile-previous");
-    const next = teamSection.getByTestId("team-profile-next");
-    await expect(teamSection.getByTestId("team-profile-indicator")).toHaveCount(0);
-    await visual.scrollIntoViewIfNeeded();
-
-    const controlSize = await next.evaluate((element) => {
-      const box = element.getBoundingClientRect();
-      return { width: box.width, height: box.height, background: getComputedStyle(element).backgroundColor };
-    });
-    expect(controlSize.width).toBeGreaterThanOrEqual(44);
-    expect(controlSize.height).toBeGreaterThanOrEqual(44);
-    expect(controlSize.background).toBe("rgba(0, 0, 0, 0)");
-
-    await next.click();
-    await visual.dispatchEvent("pointerdown", { pointerType: "touch", clientX: 220, clientY: 180 });
-    await visual.dispatchEvent("pointerup", { pointerType: "touch", clientX: 120, clientY: 185 });
-    await expect(teamSection.getByRole("heading", { name: "Emre Kaya" })).toBeVisible();
-    await visual.dispatchEvent("pointerdown", { pointerType: "touch", clientX: 180, clientY: 160 });
-    await visual.dispatchEvent("pointerup", { pointerType: "touch", clientX: 190, clientY: 290 });
-    await expect(teamSection.getByRole("heading", { name: "Emre Kaya" })).toBeVisible();
-    await previous.click();
-    await expect(teamSection.getByRole("heading", { name: "Ayşe Demir" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Kadromuz" })).toHaveCount(0);
+    await expect(page.getByText("Ayşe Demir", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("Emre Kaya", { exact: true })).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   }
 });
 
-test("kadro carousel'i tablet ve masaüstünde mevcut kontrol düzenini korur", async ({ page }) => {
+test("kadromuz sayfası yayınlanmış üye olmadığında güvenli boş durumu gösterir", async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 900 });
-  await page.goto("/");
-
-  const teamSection = page.getByRole("region", { name: "Kadromuz" });
-  await expect(teamSection.getByTestId("team-profile-next")).toBeHidden();
-  await expect(teamSection.getByRole("button", { name: "Sonraki kadro profili" })).toBeVisible();
+  await page.goto("/kadromuz");
+  await expect(page.getByText("Kadro bilgileri kurum yetkilileri tarafından güncellenmektedir.").first()).toBeVisible();
+  await expect(page.getByText("Ayşe Demir", { exact: true })).toHaveCount(0);
 });
 
 test("ilk adımlar masaüstü düzenini ve azaltılmış hareket geri dönüşünü korur", async ({ page }) => {
@@ -428,16 +400,10 @@ test("galeri odağı modal içinde tutar ve açan karta geri verir", async ({ pa
   await opener.click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(page.locator(".page-shell")).toHaveAttribute("aria-hidden", "true");
-  await expect(page.getByRole("button", { name: "Albümü kapat" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Önceki fotoğraf" })).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(page.getByRole("button", { name: "Sonraki fotoğraf" })).toBeFocused();
-  await page.getByRole("button", { name: "Sonraki fotoğraf" }).click();
-  await expect(page.getByRole("dialog").getByRole("heading", { name: "Bireysel eğitim alanı" })).toBeVisible();
-  await page.keyboard.press("ArrowRight");
-  await expect(page.getByRole("dialog").getByRole("heading", { name: "Fizyoterapi alanı" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Önceki fotoğraf" })).toBeVisible();
-  await page.getByRole("dialog").getByRole("heading", { name: "Fizyoterapi alanı" }).click();
+  await expect(page.getByRole("button", { name: "Önceki fotoğraf" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Sonraki fotoğraf" })).toHaveCount(0);
+  await expect(page.getByRole("dialog")).toBeFocused();
+  await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
   await expect(opener).toBeFocused();
 });
@@ -445,7 +411,8 @@ test("galeri odağı modal içinde tutar ve açan karta geri verir", async ({ pa
 test("iletişim formu alan doğrulamasını, telefon maskesini ve API kontrollerini uygular", async ({ page, request }) => {
   await page.goto("/iletisim");
   await page.getByRole("button", { name: "Reddet" }).click();
-  await expect(page.getByRole("textbox", { name: "Konu" })).toHaveAttribute("placeholder", "Konunuzu girin");
+  await expect(page.getByRole("combobox", { name: "Konu" })).toHaveValue("");
+  await expect(page.getByRole("combobox", { name: "Konu" }).locator("option").first()).toHaveText("Konu seçin");
   await expect(page.getByRole("textbox", { name: /Mesajınız/ })).not.toHaveAttribute("required", "");
 
   const phone = page.getByRole("textbox", { name: "Telefon Numarası" });

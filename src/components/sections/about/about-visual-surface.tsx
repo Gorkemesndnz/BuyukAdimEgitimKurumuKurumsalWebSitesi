@@ -16,7 +16,7 @@ export function AboutVisualSurface({ visual, className = "", monogram, children,
 
   return (
     <div
-      className={`relative isolate overflow-hidden bg-[radial-gradient(circle_at_82%_12%,rgba(120,225,233,0.42),transparent_30%),linear-gradient(135deg,#005e73_0%,#007a92_55%,#0db3c9_100%)] ${className}`}
+      className={`relative isolate overflow-hidden bg-[var(--theme-brand-gradient)] ${className}`}
     >
       {hasImage ? (
         <Image src={visual.src!} alt={visual.alt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />

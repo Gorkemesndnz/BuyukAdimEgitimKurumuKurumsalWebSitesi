@@ -1,8 +1,8 @@
-import type { Service } from "@/data/services";
+import type { ServiceSummary } from "@/sanity/lib/marketing";
 import { ServiceCard } from "@/components/blocks/service-card";
 
 type ServiceMarqueeProps = {
-  services: Service[];
+  services: ServiceSummary[];
 };
 
 export function ServiceMarquee({ services }: ServiceMarqueeProps) {

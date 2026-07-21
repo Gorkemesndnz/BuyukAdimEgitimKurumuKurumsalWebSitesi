@@ -3,39 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
-import { siteConfig } from "@/data/site";
 import { Icon } from "@/components/ui/icon";
+import type { HeroSlideContent } from "@/sanity/lib/marketing";
 
 const SLIDE_DURATION_MS = 7000;
 const TRANSITION_DURATION_MS = 850;
-
-type HeroSlide = {
-  title: string;
-  description: string;
-  tone: "aqua" | "mint" | "sky";
-  image?: string;
-  imageAlt?: string;
-};
-
-const slides: HeroSlide[] = [
-  {
-    title: "Her adımda birlikte güçleniyoruz.",
-    description: "Bireyin ihtiyaçlarını, ailenin yolculuğunu ve güvenli bir öğrenme ortamını merkeze alan destek yaklaşımı.",
-    tone: "aqua",
-  },
-  {
-    title: "Yolculuğu birlikte planlayalım.",
-    description: "Sorularınızı dinlemek, süreci anlaşılır kılmak ve doğru yönlendirmeyi birlikte değerlendirmek için buradayız.",
-    tone: "mint",
-    image: "/images/coloring-activity.webp",
-    imageAlt: "Boyama etkinliği yapan çocuklar",
-  },
-  {
-    title: "Bireye özel hedefler, sıcak bir ortam.",
-    description: "Eğitim ve rehabilitasyon sürecini, bireyin güçlü yönlerini dikkate alarak şekillendiriyoruz.",
-    tone: "sky",
-  },
-] as const;
 
 const tones = {
   aqua: "from-brand via-brand to-[#00aabd]",
@@ -47,28 +19,28 @@ function BrandIllustration() {
   return <div className="relative aspect-[4/3] overflow-hidden bg-white/12 shadow-none md:aspect-square md:rounded-[2.4rem] md:border md:border-white/20 md:shadow-[0_1.25rem_3.25rem_rgba(0,93,115,0.12)]"><div className="absolute inset-5 rounded-[2rem] border border-white/20" /><div className="absolute left-[16%] top-[17%] h-[27%] w-[27%] rounded-full bg-white/90" /><div className="absolute right-[15%] top-[17%] h-[27%] w-[27%] rounded-full bg-white/90" /><div className="absolute left-[14%] top-[40%] h-[41%] w-[38%] rounded-[45%_45%_50%_50%] bg-white/92" /><div className="absolute right-[14%] top-[40%] h-[41%] w-[38%] rounded-[45%_45%_50%_50%] bg-white/92" /><div className="absolute left-1/2 top-[38%] h-[36%] w-[36%] -translate-x-1/2 rotate-45 rounded-[28%] bg-brand" /><div className="absolute left-1/2 top-[43%] h-[26%] w-[26%] -translate-x-1/2 rotate-45 rounded-[30%] bg-white" /><div className="absolute left-[10%] top-[9%] h-3 w-3 rounded-full bg-white/80" /><div className="absolute left-[18%] top-[4%] h-5 w-5 rounded-full bg-white/80" /><div className="absolute right-[18%] top-[4%] h-5 w-5 rounded-full bg-white/80" /><div className="absolute right-[10%] top-[9%] h-3 w-3 rounded-full bg-white/80" /></div>;
 }
 
-function HeroVisual({ slide }: { slide: HeroSlide }) {
-  return <div data-testid="hero-visual" className="hero-visual-mobile-fullbleed relative w-full max-w-none md:mx-auto md:max-w-md lg:max-w-[32rem] lg:justify-self-end lg:self-center" aria-hidden="true">
+function HeroVisual({ slide }: { slide: HeroSlideContent }) {
+  return <div data-testid="hero-visual" className="hero-visual-mobile-fullbleed relative w-full max-w-none md:mx-auto md:max-w-md lg:max-w-[32rem] lg:justify-self-end lg:self-center">
     {slide.image ? <div className="relative aspect-[4/3] overflow-hidden bg-white/12 shadow-none md:aspect-square md:rounded-[2.4rem] md:border md:border-white/20 md:shadow-[0_1.25rem_3.25rem_rgba(0,93,115,0.12)]"><Image src={slide.image} alt={slide.imageAlt ?? ""} fill priority sizes="(min-width: 1024px) 38vw, 100vw" className="object-cover" /><div className="absolute inset-0 bg-gradient-to-tr from-brand/45 via-transparent to-white/10" /></div> : <BrandIllustration />}
   </div>;
 }
 
-function HeroContactButton() {
+function HeroContactButton({href, display, label}: {href?: string; display?: string; label: string}) {
   return (
     <Link
-      href={siteConfig.phoneHref}
+      href={href || "/iletisim"}
       className="focus-ring group inline-flex min-h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-white px-5 text-sm font-extrabold text-brand-dark shadow-[0_12px_24px_rgba(0,122,146,0.22)] transition-colors hover:bg-sky md:w-auto"
     >
       <span className="relative h-5 w-[8.75rem] overflow-hidden text-center leading-5">
-        <span className="absolute inset-0 transition duration-300 ease-out group-hover:-translate-y-full group-hover:opacity-0 group-focus-visible:-translate-y-full group-focus-visible:opacity-0 motion-reduce:transition-none">Hemen Arayın</span>
-        <span className="absolute inset-0 translate-y-full opacity-0 transition duration-300 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 motion-reduce:transition-none">{siteConfig.phoneDisplay}</span>
+        <span className="absolute inset-0 transition duration-300 ease-out group-hover:-translate-y-full group-hover:opacity-0 group-focus-visible:-translate-y-full group-focus-visible:opacity-0 motion-reduce:transition-none">{label}</span>
+        <span className="absolute inset-0 translate-y-full opacity-0 transition duration-300 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 motion-reduce:transition-none">{display || "İletişim"}</span>
       </span>
       <Icon name="arrow" className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-focus-visible:translate-x-0.5 motion-reduce:transition-none" />
     </Link>
   );
 }
 
-export function HeroCarousel() {
+export function HeroCarousel({slides, phoneHref, phoneDisplay, whatsappHref, phoneLabel, whatsappLabel}: {slides: HeroSlideContent[]; phoneHref?: string; phoneDisplay?: string; whatsappHref?: string; phoneLabel: string; whatsappLabel: string}) {
   const [active, setActive] = useState(0);
   const [leavingSlide, setLeavingSlide] = useState<number | null>(null);
   const [progressKey, setProgressKey] = useState(0);
@@ -109,7 +81,7 @@ export function HeroCarousel() {
     if (!canAutoAdvance) return;
     const timer = window.setTimeout(() => selectSlide((active + 1) % slides.length), SLIDE_DURATION_MS);
     return () => window.clearTimeout(timer);
-  }, [active, progressKey, canAutoAdvance, selectSlide]);
+  }, [active, progressKey, canAutoAdvance, selectSlide, slides.length]);
 
   useEffect(() => {
     if (leavingSlide === null) return;
@@ -136,15 +108,15 @@ export function HeroCarousel() {
             <div key={`copy-${active}`} className="hero-slide-enter"><h1 className="display-title text-white">{slide.title}</h1><p className="mt-6 max-w-xl text-lg leading-8 text-white/82">{slide.description}</p></div>
           </div>
           <div className="mt-6 grid grid-cols-2 gap-3 md:mt-auto md:flex md:flex-wrap md:pt-8">
-            <HeroContactButton />
-            <a href={siteConfig.whatsappHref} target="_blank" rel="noreferrer" className="focus-ring inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-white/35 bg-white/10 px-5 text-sm font-extrabold text-white transition-colors hover:bg-white hover:text-brand-dark md:w-auto"><Icon name="whatsapp" className="h-4 w-4" /> WhatsApp</a>
+            <HeroContactButton href={phoneHref} display={phoneDisplay} label={phoneLabel} />
+            <a href={whatsappHref || "/iletisim"} target={whatsappHref ? "_blank" : undefined} rel={whatsappHref ? "noreferrer" : undefined} className="focus-ring inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-white/35 bg-white/10 px-5 text-sm font-extrabold text-white transition-colors hover:bg-white hover:text-brand-dark md:w-auto"><Icon name="whatsapp" className="h-4 w-4" /> {whatsappLabel}</a>
           </div>
         </div>
 
         <div className="order-3 flex items-center gap-2 md:order-none lg:col-start-1 lg:row-start-2" role="tablist" aria-label="Hero slaytları">
           {slides.map((item, index) => {
             const isActive = active === index;
-            return <button id={`hero-slide-tab-${index}`} ref={(node) => { tabRefs.current[index] = node; }} key={item.title} type="button" onClick={() => selectSlide(index)} onKeyDown={(event) => handleTabKeyDown(event, index)} role="tab" aria-selected={isActive} aria-controls="hero-slide-panel" tabIndex={isActive ? 0 : -1} aria-label={`${index + 1}. slaytı göster`} className="focus-ring flex h-11 w-11 items-center justify-center rounded-full">
+            return <button id={`hero-slide-tab-${index}`} ref={(node) => { tabRefs.current[index] = node; }} key={item.key} type="button" onClick={() => selectSlide(index)} onKeyDown={(event) => handleTabKeyDown(event, index)} role="tab" aria-selected={isActive} aria-controls="hero-slide-panel" tabIndex={isActive ? 0 : -1} aria-label={`${index + 1}. slaytı göster`} className="focus-ring flex h-11 w-11 items-center justify-center rounded-full">
               <span className={`relative h-2 overflow-hidden rounded-full transition-all ${isActive ? "w-11 bg-white/30" : "w-5 bg-white/40 hover:bg-white/70"}`}>
                 {isActive ? <span key={progressKey} style={progressStyle} className="hero-progress absolute inset-y-0 left-0 w-full bg-white" aria-hidden="true" /> : null}
               </span>

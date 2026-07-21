@@ -2,11 +2,11 @@ import Link from "next/link";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Icon } from "@/components/ui/icon";
 import { ShineBorder } from "@/components/ui/shine-border";
-import { supportSignals } from "@/data/home";
+import type { ActionContent, FeatureContent, SectionContent } from "@/sanity/lib/marketing";
 
 const shineColors = ["#0d7a87", "#0db3c9", "#8fe3e8", "#007a92"];
 
-export function HomeSupportSignalsSection() {
+export function HomeSupportSignalsSection({copy, primaryAction, secondaryAction, items}: {copy: SectionContent; primaryAction: ActionContent; secondaryAction: ActionContent; items: FeatureContent[]}) {
   return (
     <section className="bg-sky/70" aria-labelledby="support-signals-heading">
       <div className="container-page section-space">
@@ -18,35 +18,35 @@ export function HomeSupportSignalsSection() {
           >
             <div className="dot-grid absolute -bottom-5 -right-5 h-40 w-40 opacity-25" aria-hidden="true" />
             <span className="relative text-xs font-extrabold uppercase tracking-[0.13em] text-white/75">
-              Ne zaman bilgi almalıyım?
+              {copy.eyebrow}
             </span>
             <h2
               id="support-signals-heading"
               className="relative mt-5 max-w-[14ch] text-3xl font-extrabold leading-[1.08] tracking-[-0.05em] sm:text-4xl"
             >
-              Aklınıza takılan bir gözlem varsa, ilk adımı ertelemeyin.
+              {copy.title}
             </h2>
             <p className="relative mt-5 max-w-xl text-[0.98rem] leading-7 text-white/82">
-              Her farklılık bir tanı anlamına gelmez. Ancak günlük yaşamda tekrar eden ve sizi düşündüren durumları bir uzmanla konuşmak, izlenebilecek yolu netleştirmeye yardımcı olabilir.
+              {copy.description}
             </p>
             <div className="relative mt-7 flex flex-wrap gap-3">
-              <ButtonLink href="/iletisim" variant="light" icon>
-                Sorunuzu paylaşın
+              <ButtonLink href={primaryAction.href} variant="light" icon>
+                {primaryAction.label}
               </ButtonLink>
               <Link
-                href="#ilk-adimlar"
+                href={secondaryAction.href}
                 className="focus-ring inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/35 px-5 text-sm font-extrabold text-white transition-colors hover:border-white/65 hover:bg-white/10"
               >
-                İlk adımları inceleyin
+                {secondaryAction.label}
                 <Icon name="arrow" className="h-4 w-4" />
               </Link>
             </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            {supportSignals.map((signal) => (
+            {items.map((signal) => (
               <article
-                key={signal.title}
+                key={signal.key}
                 className="group relative overflow-hidden rounded-[1.75rem] border border-line bg-white p-6"
               >
                 <ShineBorder

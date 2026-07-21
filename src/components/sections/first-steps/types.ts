@@ -1,7 +1,7 @@
-import type { LucideIcon } from "lucide-react";
+import type { IconName } from "@/data/services";
 
 export interface Step {
-  icon: LucideIcon;
+  icon: IconName;
   title: string;
   description: string;
   stepNumber: number;

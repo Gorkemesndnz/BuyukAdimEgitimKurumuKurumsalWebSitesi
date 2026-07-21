@@ -1,20 +1,22 @@
 import { ButtonLink } from "@/components/ui/button-link";
 import { ArticleCard } from "@/components/blocks/article-card";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { articles } from "@/data/articles";
+import type { ArticleMeta } from "@/data/articles";
+import type { SectionContent } from "@/sanity/lib/marketing";
 
-export function HomeBlogPreviewSection() {
+export function HomeBlogPreviewSection({articles, copy, buttonLabel}: {articles: ArticleMeta[]; copy: SectionContent; buttonLabel: string}) {
+  if (!articles.length) return null;
   return (
     <section className="bg-sand">
       <div className="container-page section-space">
         <SectionHeading
-          eyebrow="Blog & aile rehberi"
-          title="Süreci anlamanıza yardımcı olacak yazılar."
-          description="Eğitim grupları, RAM süreci ve günlük yaşamı destekleyen konularda anlaşılır içerikler."
+          eyebrow={copy.eyebrow}
+          title={copy.title}
+          description={copy.description}
           align="center"
         >
           <ButtonLink href="/blog" variant="secondary" icon>
-            Tüm yazılar
+            {buttonLabel}
           </ButtonLink>
         </SectionHeading>
         <div className="mt-10 grid gap-4 md:grid-cols-3">

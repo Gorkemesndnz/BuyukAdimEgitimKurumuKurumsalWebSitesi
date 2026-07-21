@@ -10,9 +10,9 @@ const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  "img-src 'self' data: blob: https://cdn.sanity.io",
   "font-src 'self' data:",
-  `connect-src 'self' https://api.web3forms.com${isDevelopment ? " ws: wss:" : ""}`,
+  `connect-src 'self' https://api.web3forms.com https://*.api.sanity.io https://*.apicdn.sanity.io${isDevelopment ? " ws: wss:" : ""}`,
   "frame-src https://www.google.com https://www.youtube-nocookie.com",
   "object-src 'none'",
   "base-uri 'self'",
@@ -30,6 +30,12 @@ export default withMDX({
   pageExtensions: ["ts", "tsx", "md", "mdx"],
   images: {
     formats: ["image/avif", "image/webp"],
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "cdn.sanity.io",
+      },
+    ],
   },
   async headers() {
     const headers = [

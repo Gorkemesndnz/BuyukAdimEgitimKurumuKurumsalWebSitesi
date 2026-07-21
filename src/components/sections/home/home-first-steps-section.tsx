@@ -1,12 +1,15 @@
 import { FirstStepsSection } from "@/components/sections/first-steps";
-import { firstSteps } from "@/data/first-steps";
+import type { FirstStepContent, SectionContent } from "@/sanity/lib/marketing";
 
-export function HomeFirstStepsSection() {
+export function HomeFirstStepsSection({copy, steps}: {copy: SectionContent; steps: FirstStepContent[]}) {
+  if (!steps.length) return null;
   return (
     <FirstStepsSection
       sectionId="ilk-adimlar"
-      description="Nereden başlayacağınızı bilmiyorsanız yalnız değilsiniz. Amasya'daki özel eğitim ve rehabilitasyon merkezimizde ilk görüşmeden resmî yönlendirme ve destek planına kadar izlenebilecek adımları sade biçimde konuşalım."
-      steps={firstSteps}
+      eyebrow={copy.eyebrow}
+      heading={copy.title}
+      description={copy.description}
+      steps={steps}
     />
   );
 }

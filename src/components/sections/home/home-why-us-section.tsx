@@ -1,22 +1,22 @@
 import { Icon } from "@/components/ui/icon";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { ShineBorder } from "@/components/ui/shine-border";
-import { homeReasons } from "@/data/home";
-import { siteConfig } from "@/data/site";
+import type { ResolvedSiteSettings } from "@/sanity/lib/settings";
+import type { FeatureContent, SectionContent } from "@/sanity/lib/marketing";
 
 const shineColors = ["#0d7a87", "#0db3c9", "#8fe3e8", "#007a92"];
 
-export function HomeWhyUsSection() {
+export function HomeWhyUsSection({settings, copy, founderEyebrow, reasons}: {settings: ResolvedSiteSettings; copy: SectionContent; founderEyebrow: string; reasons: FeatureContent[]}) {
   return (
     <section className="container-page section-space">
       <div className="grid gap-10 lg:grid-cols-[1fr_.95fr] lg:items-start">
         <aside className="relative flex min-h-80 flex-col overflow-hidden rounded-[2rem] bg-[linear-gradient(135deg,#00677c_0%,#007a92_52%,#0b9aae_100%)] p-8 text-center text-white sm:p-10 lg:sticky lg:top-28 lg:self-start">
           <div className="dot-grid absolute bottom-0 left-0 h-36 w-36 opacity-30" />
           <span className="relative self-center text-xs font-extrabold uppercase tracking-[0.13em] text-white/80">
-            Kurucumuzdan
+            {founderEyebrow}
           </span>
           <blockquote className="heading-section relative mt-7 w-full max-w-none text-balance text-center">
-            “{siteConfig.founderQuote}”
+            “{settings.founderQuote}”
           </blockquote>
           <footer className="relative mt-auto flex items-center justify-center gap-3 border-t border-white/20 pt-5 text-left">
             <div
@@ -26,22 +26,22 @@ export function HomeWhyUsSection() {
               SE
             </div>
             <div className="text-sm leading-5">
-              <cite className="block not-italic font-bold text-white">{siteConfig.founder}</cite>
-              <span className="text-white/75">{siteConfig.founderTitle}</span>
+              <cite className="block not-italic font-bold text-white">{settings.founder}</cite>
+              <span className="text-white/75">{settings.founderTitle}</span>
             </div>
           </footer>
         </aside>
 
         <div>
           <SectionHeading
-            eyebrow="Neden Büyük Adım?"
-            title="Güvene dayalı, bireye özel bir yolculuk."
-            description="Büyük Adım yaklaşımını; bireysel planlama, aileyle açık iletişim, güvenli öğrenme ortamı ve düzenli gelişim takibi şekillendirir."
+            eyebrow={copy.eyebrow}
+            title={copy.title}
+            description={copy.description}
           />
           <div className="mt-7 grid gap-4 sm:grid-cols-2">
-            {homeReasons.map((reason, index) => (
+            {reasons.map((reason, index) => (
               <article
-                key={reason.title}
+                key={reason.key}
                 className={`group relative overflow-hidden rounded-2xl bg-white p-5 shadow-[0_12px_28px_rgba(0,93,115,0.06)] ${index % 2 === 1 ? "lg:translate-y-6" : ""}`}
               >
                 <ShineBorder

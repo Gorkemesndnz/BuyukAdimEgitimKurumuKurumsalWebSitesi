@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
-import { siteConfig } from "@/data/site";
+import { getSiteSettings } from "@/sanity/lib/settings";
 
-export default function robots(): MetadataRoute.Robots {
-  return { rules: { userAgent: "*", allow: "/" }, sitemap: `${siteConfig.siteUrl}/sitemap.xml`, host: siteConfig.siteUrl };
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  const site = await getSiteSettings();
+  return { rules: { userAgent: "*", allow: "/" }, sitemap: `${site.siteUrl}/sitemap.xml`, host: site.siteUrl };
 }

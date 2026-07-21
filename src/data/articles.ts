@@ -17,6 +17,8 @@ export type ArticleMeta = {
   title: string;
   excerpt: string;
   category: ArticleCategory;
+  categoryId?: string;
+  categorySlug?: string;
   publishedAt: string;
   readingTime: string;
   reviewedAt: string;

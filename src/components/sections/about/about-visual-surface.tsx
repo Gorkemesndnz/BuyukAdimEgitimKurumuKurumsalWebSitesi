@@ -1,6 +1,7 @@
-import type { AboutVisual } from "@/data/about";
 import type { ReactNode } from "react";
 import Image from "next/image";
+
+export type AboutVisual = {src?: string; alt: string; label: string};
 
 type AboutVisualSurfaceProps = {
   visual: AboutVisual;

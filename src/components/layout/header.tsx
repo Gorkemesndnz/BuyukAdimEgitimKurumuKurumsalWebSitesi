@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { navigation, siteConfig } from "@/data/site";
+import { navigation } from "@/data/site";
+import type { ResolvedSiteSettings } from "@/sanity/lib/settings";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { Icon } from "@/components/ui/icon";
 
-export function Header() {
+export function Header({settings}: {settings: ResolvedSiteSettings}) {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -90,11 +91,11 @@ export function Header() {
         </nav>
 
         <div className="hidden items-center justify-self-end gap-1 md:flex lg:gap-2">
-          <a href={siteConfig.whatsappHref} target="_blank" rel="noreferrer" className="focus-ring inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_8px_18px_rgba(37,211,102,0.28)] transition hover:-translate-y-0.5 hover:bg-[#1ebe5d] lg:h-11 lg:w-11" aria-label="WhatsApp üzerinden iletişim" title="WhatsApp">
+          {settings.whatsappHref ? <a href={settings.whatsappHref} target="_blank" rel="noreferrer" className="focus-ring inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_8px_18px_rgba(37,211,102,0.28)] transition hover:-translate-y-0.5 hover:bg-[#1ebe5d] lg:h-11 lg:w-11" aria-label="WhatsApp üzerinden iletişim" title="WhatsApp">
             <Icon name="whatsapp" className="h-[1.1rem] w-[1.1rem]" />
-          </a>
-          {siteConfig.instagram ? (
-            <a href={siteConfig.instagram} target="_blank" rel="noopener noreferrer" className="focus-ring inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/80 bg-white/60 text-[#b73580] shadow-[0_5px_14px_rgba(0,76,94,0.07)] transition hover:-translate-y-0.5 hover:bg-white lg:h-11 lg:w-11" aria-label="Instagram" title="Instagram">
+          </a> : null}
+          {settings.instagram ? (
+            <a href={settings.instagram} target="_blank" rel="noopener noreferrer" className="focus-ring inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/80 bg-white/60 text-[#b73580] shadow-[0_5px_14px_rgba(0,76,94,0.07)] transition hover:-translate-y-0.5 hover:bg-white lg:h-11 lg:w-11" aria-label="Instagram" title="Instagram">
               <Icon name="instagram" className="h-[1.05rem] w-[1.05rem]" />
             </a>
           ) : null}

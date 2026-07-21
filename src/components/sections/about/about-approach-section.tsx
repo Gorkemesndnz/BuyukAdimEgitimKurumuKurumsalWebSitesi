@@ -1,14 +1,12 @@
 import { SectionHeading } from "@/components/ui/section-heading";
-import { aboutContent } from "@/data/about";
+import type { AboutPageContent } from "@/sanity/lib/marketing";
 import { AboutVisualSurface } from "./about-visual-surface";
 
-export function AboutApproachSection() {
-  const { approach } = aboutContent;
-
+export function AboutApproachSection({approach}: {approach: AboutPageContent["approach"]}) {
   return (
     <section className="container-page section-space grid gap-10 lg:grid-cols-[1.02fr_.98fr] lg:items-center">
       <AboutVisualSurface
-        visual={{ alt: "Büyük Adım yaklaşımını temsil eden dekoratif görsel", label: approach.eyebrow }}
+        visual={{ src: approach.image, alt: approach.imageAlt || "Büyük Adım yaklaşımını temsil eden görsel", label: approach.eyebrow }}
         className="min-h-80 rounded-[2rem] p-8 text-center text-white sm:p-10 lg:text-left"
         showLabel={false}
       >

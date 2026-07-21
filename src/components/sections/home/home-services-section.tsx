@@ -1,19 +1,20 @@
 import { ServiceMarquee } from "@/components/blocks/service-marquee";
 import { ButtonLink } from "@/components/ui/button-link";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { services } from "@/data/services";
+import type { SectionContent, ServiceSummary } from "@/sanity/lib/marketing";
 
-export function HomeServicesSection() {
+export function HomeServicesSection({copy, buttonLabel, services}: {copy: SectionContent; buttonLabel: string; services: ServiceSummary[]}) {
+  if (!services.length) return null;
   return (
     <section className="container-page section-space">
       <SectionHeading
-        eyebrow="Hizmet alanlarımız"
-        title="Her gelişim yolculuğu kendine özgüdür."
-        description="Amasya'daki özel eğitim ve rehabilitasyon merkezimizde sunulan doğrulanmış hizmetleri inceleyebilir, ihtiyaçlarınıza uygun süreci birlikte konuşabilirsiniz."
+        eyebrow={copy.eyebrow}
+        title={copy.title}
+        description={copy.description}
         align="center"
       >
         <ButtonLink href="/hizmetler" variant="secondary" icon>
-          Tüm hizmetler
+          {buttonLabel}
         </ButtonLink>
       </SectionHeading>
 

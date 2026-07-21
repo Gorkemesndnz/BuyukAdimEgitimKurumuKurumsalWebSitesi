@@ -3,48 +3,57 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArticleCover } from "@/components/blocks/article-cover";
 import { ArticleVideo } from "@/components/blocks/article-video";
+import { SanityArticleBody } from "@/components/blocks/sanity-article-body";
 import { ContactCta } from "@/components/blocks/contact-cta";
 import { Icon } from "@/components/ui/icon";
 import { JsonLd } from "@/components/seo/json-ld";
 import { articleModuleLoaders, articles } from "@/data/articles";
 import { formatTurkishDate } from "@/lib/date";
 import { createPageMetadata } from "@/lib/metadata";
-import { siteConfig } from "@/data/site";
 import { SmartBackLink } from "@/components/navigation/smart-back-link";
+import { getAllArticleMeta, getAllPostSlugs, getSanityPost, sanityPostToArticleMeta } from "@/sanity/lib/posts";
+import { getBlogPageContent } from "@/sanity/lib/page-content";
+import { getSiteSettings } from "@/sanity/lib/settings";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return articles.map((article) => ({ slug: article.slug }));
+export async function generateStaticParams() {
+  const slugs = await getAllPostSlugs();
+  return slugs.map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const article = articles.find((item) => item.slug === slug);
+  const [sanityPost, site] = await Promise.all([getSanityPost(slug), getSiteSettings()]);
+  const article = sanityPost ? sanityPostToArticleMeta(sanityPost) : articles.find((item) => item.slug === slug);
   return article
     ? createPageMetadata({
-        title: article.title,
-        description: article.excerpt,
+        title: sanityPost?.seo?.title || article.title,
+        description: sanityPost?.seo?.description || article.excerpt,
         path: `/blog/${article.slug}`,
         image: article.cover.src,
         type: "article",
+        site,
       })
     : {};
 }
 
 export default async function ArticlePage({ params }: Props) {
   const { slug } = await params;
-  const article = articles.find((item) => item.slug === slug);
-  const loader = articleModuleLoaders[slug as keyof typeof articleModuleLoaders];
+  const [sanityPost, pageContent, resolvedSite] = await Promise.all([getSanityPost(slug), getBlogPageContent(), getSiteSettings()]);
+  const staticArticle = articles.find((item) => item.slug === slug);
+  const article = sanityPost ? sanityPostToArticleMeta(sanityPost) : staticArticle;
+  const loader = !sanityPost ? articleModuleLoaders[slug as keyof typeof articleModuleLoaders] : undefined;
 
-  if (!article || !loader) notFound();
+  if (!article || (!sanityPost && !loader)) notFound();
 
-  const { default: Content } = await loader();
-  const relatedArticles = articles
+  const Content = loader ? (await loader()).default : null;
+  const allArticles = await getAllArticleMeta();
+  const relatedArticles = allArticles
     .filter((item) => item.slug !== article.slug)
-    .sort((a, b) => Number(b.category === article.category) - Number(a.category === article.category))
+    .sort((a, b) => Number((b.categoryId || b.category) === (article.categoryId || article.category)) - Number((a.categoryId || a.category) === (article.categoryId || article.category)))
     .slice(0, 4);
-  const articleUrl = `${siteConfig.siteUrl}/blog/${article.slug}`;
+  const articleUrl = `${resolvedSite.siteUrl}/blog/${article.slug}`;
   const articleSchema = {
     "@context": "https://schema.org",
     "@graph": [
@@ -55,15 +64,15 @@ export default async function ArticlePage({ params }: Props) {
         datePublished: article.publishedAt,
         dateModified: article.reviewedAt,
         mainEntityOfPage: articleUrl,
-        image: article.cover.src ? new URL(article.cover.src, siteConfig.siteUrl).toString() : `${siteConfig.siteUrl}/opengraph-image`,
-        author: { "@type": "Organization", name: siteConfig.legalName },
-        publisher: { "@type": "Organization", name: siteConfig.legalName, logo: { "@type": "ImageObject", url: `${siteConfig.siteUrl}/icon` } },
+        image: article.cover.src ? new URL(article.cover.src, resolvedSite.siteUrl).toString() : `${resolvedSite.siteUrl}/opengraph-image`,
+        author: { "@type": "Organization", name: resolvedSite.legalName },
+        publisher: { "@type": "Organization", name: resolvedSite.legalName, logo: { "@type": "ImageObject", url: `${resolvedSite.siteUrl}/icon` } },
       },
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Ana Sayfa", item: siteConfig.siteUrl },
-          { "@type": "ListItem", position: 2, name: "Blog", item: `${siteConfig.siteUrl}/blog` },
+          { "@type": "ListItem", position: 1, name: "Ana Sayfa", item: resolvedSite.siteUrl },
+          { "@type": "ListItem", position: 2, name: "Blog", item: `${resolvedSite.siteUrl}/blog` },
           { "@type": "ListItem", position: 3, name: article.title, item: articleUrl },
         ],
       },
@@ -90,7 +99,7 @@ export default async function ArticlePage({ params }: Props) {
         </div>
       </header>
 
-      {article.video ? (
+      {!sanityPost && article.video ? (
         <div className="container-page">
           <div className="mx-auto max-w-3xl">
             <ArticleVideo video={article.video} />
@@ -101,12 +110,12 @@ export default async function ArticlePage({ params }: Props) {
       <article className="container-page py-12 sm:py-16">
         <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,44rem)_20rem] lg:items-start xl:grid-cols-[minmax(0,1fr)_minmax(0,48rem)_22rem]">
           <div className="prose max-w-none lg:col-start-2">
-            <Content />
+            {sanityPost ? <SanityArticleBody value={sanityPost.body} /> : Content ? <Content /> : null}
           </div>
           <aside className="grid gap-4 lg:sticky lg:top-28 lg:col-start-3" aria-label="Benzer blog yazıları">
             <div className="rounded-2xl border border-line bg-white p-5">
-              <span className="eyebrow">Benzer içerikler</span>
-              <h2 className="heading-card mt-3 text-ink">Aile rehberinden devam edin.</h2>
+              <span className="eyebrow">{pageContent.relatedEyebrow}</span>
+              <h2 className="heading-card mt-3 text-ink">{pageContent.relatedTitle}</h2>
               <div className="mt-5 grid gap-3">
                 {relatedArticles.map((relatedArticle) => (
                   <Link
@@ -128,8 +137,8 @@ export default async function ArticlePage({ params }: Props) {
               </div>
             </div>
             <div className="rounded-2xl bg-brand p-5 text-white">
-              <p className="text-sm font-bold text-white/70">Pratik uygulama</p>
-              <p className="mt-2 text-lg font-extrabold tracking-[-0.03em]">Yazıdaki önerileri bir günlük rutine dönüştürmek için önce tek bir zaman aralığı seçin.</p>
+              <p className="text-sm font-bold text-white/70">{pageContent.sidebarTipLabel}</p>
+              <p className="mt-2 text-lg font-extrabold tracking-[-0.03em]">{pageContent.sidebarTip}</p>
             </div>
           </aside>
         </div>

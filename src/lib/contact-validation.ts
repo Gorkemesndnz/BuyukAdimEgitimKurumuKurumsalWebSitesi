@@ -20,6 +20,7 @@ export type ContactFormValues = {
 
 export type ContactFormField = keyof ContactFormValues;
 export type ContactFormErrors = Partial<Record<ContactFormField, string>>;
+export type ContactFormOptions = {callTimes?: readonly string[]; topics?: readonly string[]};
 
 const namePartPattern = /^[\p{L}]{2,}(?:['’\-][\p{L}]{2,})*$/u;
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -50,7 +51,7 @@ export function isValidTurkishMobile(value: string) {
   return /^5\d{9}$/.test(normalizeTurkishMobile(value));
 }
 
-export function validateContactForm(values: ContactFormValues): ContactFormErrors {
+export function validateContactForm(values: ContactFormValues, options: ContactFormOptions = {}): ContactFormErrors {
   const errors: ContactFormErrors = {};
   const fullName = normalizeText(values.fullName, 80);
   const email = normalizeText(values.email, 120);
@@ -69,12 +70,15 @@ export function validateContactForm(values: ContactFormValues): ContactFormError
     errors.phone = "Geçerli bir Türkiye cep telefonu numarası girin.";
   }
 
-  if (!callTimes.includes(values.callTime as (typeof callTimes)[number])) {
+  const validCallTimes = options.callTimes?.length ? options.callTimes : callTimes;
+  if (!validCallTimes.includes(values.callTime)) {
     errors.callTime = "Lütfen aranmak istediğiniz saat aralığını seçin.";
   }
 
   if (topic.length < 2) {
     errors.topic = "Lütfen en az iki karakterlik bir konu girin.";
+  } else if (options.topics?.length && !options.topics.includes(topic) && topic !== "Diğer") {
+    errors.topic = "Lütfen listeden geçerli bir konu seçin.";
   }
 
   if (!values.privacyNoticeAcknowledged) {

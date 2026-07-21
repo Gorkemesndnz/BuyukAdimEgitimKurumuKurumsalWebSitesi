@@ -2,13 +2,17 @@ import type { Metadata } from "next";
 import { PageIntro } from "@/components/blocks/page-intro";
 import { TeamCard } from "@/components/blocks/team-card";
 import { ContactCta } from "@/components/blocks/contact-cta";
-import { teamMembers, type TeamCategory } from "@/data/team";
 import { createPageMetadata } from "@/lib/metadata";
+import { getTeamContent } from "@/sanity/lib/marketing";
+import { getSiteSettings } from "@/sanity/lib/settings";
 
-export const metadata: Metadata = createPageMetadata({ title: "Kadromuz", description: "Özel Büyük Adım'ın yönetim, uzman ve çalışma kadrosu.", path: "/kadromuz" });
+export async function generateMetadata(): Promise<Metadata> {
+  const [{page}, site] = await Promise.all([getTeamContent(), getSiteSettings()]);
+  return createPageMetadata({title: page.seo?.title || "Kadromuz", description: page.seo?.description || page.introDescription, image: page.seo?.imageUrl, path: "/kadromuz", site});
+}
 
-const categories: TeamCategory[] = ["Yönetim Kadromuz", "Uzman Kadromuz", "Çalışma Arkadaşlarımız"];
-
-export default function TeamPage() {
-  return <><PageIntro title="Aynı hedef için birlikte çalışan bir ekip." description="Kart düzenini değerlendirebilmeniz için bu sayfadaki adlar, unvanlar ve görseller temsili olarak eklenmiştir." /><div className="container-page section-space grid gap-14">{categories.map((category) => { const members = teamMembers.filter((member) => member.category === category).sort((a, b) => a.order - b.order); if (!members.length) return null; return <section key={category} id={category === "Yönetim Kadromuz" ? "yonetim-kadromuz" : undefined}><div className="mb-7"><h2 className="text-3xl font-extrabold text-ink">{category}</h2></div><div className={`grid gap-4 ${category === "Yönetim Kadromuz" ? "lg:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3"}`}>{members.map((member) => <TeamCard key={member.id} member={member} featured={category === "Yönetim Kadromuz"} />)}</div></section>; })}</div><ContactCta /></>;
+export default async function TeamPage() {
+  const {page, groups, members} = await getTeamContent();
+  const visibleGroups = groups.filter((group) => members.some((member) => member.groupId === group.id));
+  return <><PageIntro eyebrow={page.introEyebrow} title={page.introTitle} description={page.introDescription} /><div className="container-page section-space grid gap-14">{visibleGroups.map((group) => {const groupMembers = members.filter((member) => member.groupId === group.id).sort((a, b) => a.order - b.order); const featured = group.layout === "featured"; return <section key={group.id} id={group.slug}><div className="mb-7"><h2 className="text-3xl font-extrabold text-ink">{group.title}</h2>{group.description ? <p className="body-text-small mt-3 max-w-2xl text-ink-soft">{group.description}</p> : null}</div><div className={`grid gap-4 ${featured ? "lg:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3"}`}>{groupMembers.map((member) => <TeamCard key={member.id} member={member} featured={featured} />)}</div></section>})}{!visibleGroups.length ? <p className="rounded-2xl border border-line bg-white p-8 text-center font-bold text-ink-soft">{page.emptyMessage}</p> : null}</div><ContactCta /></>;
 }

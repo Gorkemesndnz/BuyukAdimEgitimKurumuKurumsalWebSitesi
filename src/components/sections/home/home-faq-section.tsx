@@ -1,21 +1,10 @@
 import { FaqList } from "@/components/blocks/faq-list";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { homeFaqs } from "@/data/home";
+import type { HomePageContent, SectionContent } from "@/sanity/lib/marketing";
 
-const faqSchema = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: homeFaqs.map((item) => ({
-    "@type": "Question",
-    name: item.question,
-    acceptedAnswer: {
-      "@type": "Answer",
-      text: item.answer,
-    },
-  })),
-};
-
-export function HomeFaqSection() {
+export function HomeFaqSection({copy, items}: {copy: SectionContent; items: HomePageContent["faqs"]}) {
+  if (!items.length) return null;
+  const faqSchema = {"@context": "https://schema.org", "@type": "FAQPage", mainEntity: items.map((item) => ({"@type": "Question", name: item.question, acceptedAnswer: {"@type": "Answer", text: item.answer}}))};
   return (
     <>
       <section
@@ -24,11 +13,11 @@ export function HomeFaqSection() {
       >
         <SectionHeading
           titleId="home-faq-heading"
-          eyebrow="Sıkça sorulanlar"
-          title="İlk adımdan resmî yönlendirmeye, merak edilenler."
-          description="Özel eğitim ve rehabilitasyon sürecinde ailelerin ilk görüşme, RAM, hizmet seçimi ve kurumla iletişim hakkında sık sorduğu sorular."
+          eyebrow={copy.eyebrow}
+          title={copy.title}
+          description={copy.description}
         />
-        <FaqList items={homeFaqs} />
+        <FaqList items={items} />
       </section>
       <script
         type="application/ld+json"

@@ -7,11 +7,12 @@ type PageMetadata = {
   path: string;
   image?: string;
   type?: "website" | "article";
+  site?: {siteUrl: string; name: string};
 };
 
-export function createPageMetadata({ title, description, path, image = "/opengraph-image", type = "website" }: PageMetadata): Metadata {
-  const url = new URL(path, siteConfig.siteUrl).toString();
-  const imageUrl = new URL(image, siteConfig.siteUrl).toString();
+export function createPageMetadata({ title, description, path, image = "/opengraph-image", type = "website", site = siteConfig }: PageMetadata): Metadata {
+  const url = new URL(path, site.siteUrl).toString();
+  const imageUrl = new URL(image, site.siteUrl).toString();
 
   return {
     title,
@@ -20,7 +21,7 @@ export function createPageMetadata({ title, description, path, image = "/opengra
     openGraph: {
       type,
       locale: "tr_TR",
-      siteName: siteConfig.name,
+      siteName: site.name,
       title,
       description,
       url,

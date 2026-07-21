@@ -1,4 +1,5 @@
 import { Footprints } from "lucide-react";
+import { Icon } from "@/components/ui/icon";
 import { ShineBorder } from "@/components/ui/shine-border";
 import { firstStepsVisualConfig } from "./config";
 import type { Step } from "./types";
@@ -9,7 +10,6 @@ interface StepCardProps {
 }
 
 export function StepCard({ step, compact = false }: StepCardProps) {
-  const StepIcon = step.icon;
   const { shineColors } = firstStepsVisualConfig;
 
   return (
@@ -29,7 +29,7 @@ export function StepCard({ step, compact = false }: StepCardProps) {
           Adım {step.stepNumber}
         </span>
         <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-aqua">
-          <StepIcon className="h-5 w-5" aria-hidden="true" />
+          <Icon name={step.icon} className="h-5 w-5" />
         </span>
       </div>
 

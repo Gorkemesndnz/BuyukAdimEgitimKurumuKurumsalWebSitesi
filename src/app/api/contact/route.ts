@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { formatTurkishMobile, normalizeText, type ContactFormValues, validateContactForm } from "@/lib/contact-validation";
+import { getFreshContactPageContent } from "@/sanity/lib/page-content";
+import { getFreshSiteSettings } from "@/sanity/lib/settings";
 
 type ContactPayload = {
   fullName?: unknown;
@@ -48,7 +50,9 @@ export async function POST(request: NextRequest) {
   };
   const message = normalizeText(payload.message, 1200);
 
-  if (Object.keys(validateContactForm(values)).length > 0) {
+  const [contactPage, siteSettings] = await Promise.all([getFreshContactPageContent(), getFreshSiteSettings()]);
+
+  if (Object.keys(validateContactForm(values, {callTimes: contactPage.callTimeOptions, topics: contactPage.topicOptions})).length > 0) {
     return NextResponse.json({ message: "Lütfen form alanlarını kontrol edin." }, { status: 400 });
   }
 
@@ -63,8 +67,8 @@ export async function POST(request: NextRequest) {
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({
         access_key: accessKey,
-        subject: "Web sitesi - Yeni geri dönüş talebi",
-        from_name: "Özel Büyük Adım Web Sitesi",
+        subject: contactPage.emailSubject,
+        from_name: `${siteSettings.name} Web Sitesi`,
         email: values.email || undefined,
         "Ad Soyad": values.fullName,
         Telefon: formatTurkishMobile(values.phone),

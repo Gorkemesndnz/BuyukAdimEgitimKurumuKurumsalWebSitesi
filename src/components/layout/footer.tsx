@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { CookiePreferencesButton } from "@/components/privacy/cookie-preferences-button";
-import { navigation, siteConfig } from "@/data/site";
+import { navigation } from "@/data/site";
+import type { ResolvedSiteSettings } from "@/sanity/lib/settings";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { Icon } from "@/components/ui/icon";
 import { FooterBackToTop } from "./footer-back-to-top";
 
-export function Footer() {
+export function Footer({settings}: {settings: ResolvedSiteSettings}) {
   return (
     <footer className="bg-ink pb-24 pt-14 text-white md:pb-14">
       <div className="container-page grid gap-10 lg:grid-cols-[1.15fr_.8fr_1fr] lg:gap-14">
@@ -16,8 +17,8 @@ export function Footer() {
           </p>
           <div className="mt-8">
             <h2 className="text-xs font-extrabold uppercase tracking-[0.12em] text-aqua">Sosyal medya hesaplarımız</h2>
-            <a
-              href={siteConfig.instagram}
+            {settings.instagram ? <a
+              href={settings.instagram}
               target="_blank"
               rel="noopener noreferrer"
               className="focus-ring mt-4 inline-flex items-center gap-2.5 text-sm font-semibold text-white/72 transition hover:text-white"
@@ -27,7 +28,7 @@ export function Footer() {
                 <Icon name="instagram" className="h-4 w-4" />
               </span>
               <span>Instagram</span>
-            </a>
+            </a> : null}
           </div>
         </div>
 
@@ -47,21 +48,21 @@ export function Footer() {
         <div>
           <h2 className="text-xs font-extrabold uppercase tracking-[0.12em] text-aqua">İletişim</h2>
           <ul className="mt-5 grid gap-4 text-sm text-white/72">
-            <li className="flex gap-3">
+            {settings.phoneHref ? <li className="flex gap-3">
               <Icon name="phone" className="mt-0.5 h-4 w-4 shrink-0 text-aqua" />
-              <a className="focus-ring font-semibold transition hover:text-white" href={siteConfig.phoneHref}>{siteConfig.phoneDisplay}</a>
-            </li>
-            <li className="flex gap-3">
+              <a className="focus-ring font-semibold transition hover:text-white" href={settings.phoneHref}>{settings.phoneDisplay}</a>
+            </li> : null}
+            {settings.email ? <li className="flex gap-3">
               <Icon name="mail" className="mt-0.5 h-4 w-4 shrink-0 text-aqua" />
-              <a className="focus-ring break-all font-semibold transition hover:text-white" href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
-            </li>
-            <li className="flex gap-3">
+              <a className="focus-ring break-all font-semibold transition hover:text-white" href={`mailto:${settings.email}`}>{settings.email}</a>
+            </li> : null}
+            {settings.instagram ? <li className="flex gap-3">
               <Icon name="instagram" className="mt-0.5 h-4 w-4 shrink-0 text-aqua" />
-              <a className="focus-ring font-semibold transition hover:text-white" href={siteConfig.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
-            </li>
+              <a className="focus-ring font-semibold transition hover:text-white" href={settings.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
+            </li> : null}
             <li className="flex gap-3">
               <Icon name="map" className="mt-0.5 h-4 w-4 shrink-0 text-aqua" />
-              <a className="focus-ring leading-6 transition hover:text-white" href={siteConfig.mapsHref} target="_blank" rel="noreferrer">{siteConfig.address}</a>
+              <a className="focus-ring leading-6 transition hover:text-white" href={settings.mapsHref} target="_blank" rel="noreferrer">{settings.address}</a>
             </li>
           </ul>
         </div>
@@ -72,7 +73,7 @@ export function Footer() {
           <FooterBackToTop />
         </div>
         <div className="mx-auto flex max-w-3xl flex-col items-center gap-4 text-center text-xs text-white/60">
-          <p>© {new Date().getFullYear()} {siteConfig.legalName}. Tüm hakları saklıdır.</p>
+          <p>© {new Date().getFullYear()} {settings.legalName}. Tüm hakları saklıdır.</p>
           <nav className="flex flex-wrap justify-center gap-x-5 gap-y-2 font-semibold" aria-label="Gizlilik bağlantıları">
             <Link href="/kvkk-aydinlatma-metni" className="focus-ring transition hover:text-white">KVKK Aydınlatma Metni</Link>
             <Link href="/cerez-politikasi" className="focus-ring transition hover:text-white">Çerez Politikası</Link>

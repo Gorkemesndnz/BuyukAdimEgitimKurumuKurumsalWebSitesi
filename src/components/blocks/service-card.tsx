@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { Service } from "@/data/services";
+import type { ServiceSummary } from "@/sanity/lib/marketing";
 import { Icon } from "@/components/ui/icon";
 import { ShineBorder } from "@/components/ui/shine-border";
 
@@ -13,7 +13,7 @@ const styles = {
 const SHINE_COLORS = ["#0d7a87", "#0db3c9", "#8fe3e8", "#007a92"];
 
 type ServiceCardProps = {
-  service: Service;
+  service: ServiceSummary;
   tabIndex?: number;
   ariaHidden?: boolean;
 };

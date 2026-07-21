@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import { PageIntro } from "@/components/blocks/page-intro";
-import { siteConfig } from "@/data/site";
 import { createPageMetadata } from "@/lib/metadata";
+import { getSiteSettings } from "@/sanity/lib/settings";
 
-export const metadata: Metadata = createPageMetadata({
-  title: "KVKK Aydınlatma Metni",
-  description: "İletişim ve geri dönüş taleplerinde işlenen kişisel verilere ilişkin aydınlatma metni.",
-  path: "/kvkk-aydinlatma-metni",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getSiteSettings();
+  return createPageMetadata({title: "KVKK Aydınlatma Metni", description: "İletişim ve geri dönüş taleplerinde işlenen kişisel verilere ilişkin aydınlatma metni.", path: "/kvkk-aydinlatma-metni", site});
+}
 
 const updatedAt = "20 Temmuz 2026";
 
-export default function KvkkNoticePage() {
+export default async function KvkkNoticePage() {
+  const site = await getSiteSettings();
   return (
     <>
       <PageIntro title="KVKK Aydınlatma Metni" description="İletişim formunda paylaştığınız verilerin hangi amaçla işlendiğini ve haklarınızı açıklarız." />
@@ -20,7 +20,7 @@ export default function KvkkNoticePage() {
         <div className="mt-8 grid gap-10">
           <section>
             <h2 className="heading-subsection text-ink">1. Veri sorumlusu ve iletişim</h2>
-            <p className="body-text mt-3 text-ink-soft"><strong className="text-ink">{siteConfig.legalName}</strong>, web sitesi iletişim formu kapsamındaki kişisel veriler bakımından veri sorumlusudur. Adresimiz {siteConfig.address}; iletişim kanallarımız {siteConfig.email} ve {siteConfig.phoneDisplay} numaralı telefondur.</p>
+            <p className="body-text mt-3 text-ink-soft"><strong className="text-ink">{site.legalName}</strong>, web sitesi iletişim formu kapsamındaki kişisel veriler bakımından veri sorumlusudur. Adresimiz {site.address}; iletişim kanallarımız {site.email || "e-posta"} ve {site.phoneDisplay || "telefon"} üzerinden sunulur.</p>
           </section>
 
           <section>
@@ -55,7 +55,7 @@ export default function KvkkNoticePage() {
 
           <section>
             <h2 className="heading-subsection text-ink">6. Haklarınız ve başvuru</h2>
-            <p className="body-text mt-3 text-ink-soft">KVKK&apos;nın 11. maddesi kapsamında verilerinizin işlenip işlenmediğini öğrenme, bilgi talep etme, işleme amacını ve aktarılan kişi gruplarını öğrenme, düzeltme, silme/yok etme isteme, otomatik sistem analizine itiraz etme ve zararın giderilmesini talep etme haklarına sahipsiniz. Başvurunuzu kimliğinizi doğrulayacak bilgi ve talebinizle birlikte {siteConfig.address} adresine yazılı olarak veya {siteConfig.email} adresine iletebilirsiniz. Başvurular, niteliğine göre en geç 30 gün içinde sonuçlandırılır.</p>
+            <p className="body-text mt-3 text-ink-soft">KVKK&apos;nın 11. maddesi kapsamında verilerinizin işlenip işlenmediğini öğrenme, bilgi talep etme, işleme amacını ve aktarılan kişi gruplarını öğrenme, düzeltme, silme/yok etme isteme, otomatik sistem analizine itiraz etme ve zararın giderilmesini talep etme haklarına sahipsiniz. Başvurunuzu kimliğinizi doğrulayacak bilgi ve talebinizle birlikte {site.address} adresine yazılı olarak{site.email ? <> veya {site.email} adresine</> : null} iletebilirsiniz. Başvurular, niteliğine göre en geç 30 gün içinde sonuçlandırılır.</p>
           </section>
         </div>
       </article>

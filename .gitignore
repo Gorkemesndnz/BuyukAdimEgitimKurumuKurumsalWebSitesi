@@ -8,6 +8,7 @@ out/
 # Build and test artifacts
 dist/
 build/
+.sanity/
 coverage/
 *.tsbuildinfo
 next-env.d.ts

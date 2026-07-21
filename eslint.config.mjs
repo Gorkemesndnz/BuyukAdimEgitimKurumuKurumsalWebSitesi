@@ -3,5 +3,5 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 
 export default defineConfig([
   ...nextVitals,
-  globalIgnores([".next/**", ".playwright-cli/**", "node_modules/**"]),
+  globalIgnores([".next/**", ".sanity/**", ".playwright-cli/**", "build/**", "dist/**", "node_modules/**"]),
 ]);

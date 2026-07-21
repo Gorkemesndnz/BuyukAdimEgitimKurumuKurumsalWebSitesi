@@ -1,21 +1,25 @@
 import type { Metadata } from "next";
 import { BlogArticleList } from "@/components/blocks/blog-article-list";
 import { PageIntro } from "@/components/blocks/page-intro";
-import { articleCategories, articles } from "@/data/articles";
 import { createPageMetadata } from "@/lib/metadata";
+import { getAllArticleMeta, getBlogCategories } from "@/sanity/lib/posts";
+import { getBlogPageContent } from "@/sanity/lib/page-content";
+import { getSiteSettings } from "@/sanity/lib/settings";
 
-export const metadata: Metadata = createPageMetadata({
-  title: "Blog",
-  description: "Eğitim grupları, RAM süreci ve evde destek hakkında ailelere yönelik rehber yazılar.",
-  path: "/blog",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const [page, site] = await Promise.all([getBlogPageContent(), getSiteSettings()]);
+  return createPageMetadata({title: page.seo?.title || "Blog", description: page.seo?.description || page.introDescription, path: "/blog", site});
+}
 
-export default function BlogPage() {
+export default async function BlogPage() {
+  const [articles, page] = await Promise.all([getAllArticleMeta(), getBlogPageContent()]);
+  const articleCategories = await getBlogCategories(articles);
+
   return (
     <>
-      <PageIntro title="Süreci anlamaya yardımcı, sade içerikler." description="Eğitim grupları, RAM süreci ve günlük hayatta destekleyici öneriler hakkında yazılar." />
+      <PageIntro eyebrow={page.introEyebrow} title={page.introTitle} description={page.introDescription} />
       <section className="container-page section-space">
-        <BlogArticleList articles={articles} categories={articleCategories} />
+        <BlogArticleList articles={articles} categories={articleCategories} allPostsLabel={page.allPostsLabel} emptyMessage={page.emptyMessage} />
       </section>
     </>
   );

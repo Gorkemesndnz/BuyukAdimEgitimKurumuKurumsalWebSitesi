@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
-import { callTimes, formatTurkishMobile, type ContactFormErrors, type ContactFormField, type ContactFormValues, validateContactForm } from "@/lib/contact-validation";
+import { formatTurkishMobile, type ContactFormErrors, type ContactFormField, type ContactFormValues, validateContactForm } from "@/lib/contact-validation";
 import { Icon } from "@/components/ui/icon";
 import { HoverBorderGradient } from "@/components/ui/hover-border-gradient";
 import { BrandLoader } from "@/components/feedback/brand-loader";
+import type { ContactPageContent } from "@/sanity/lib/page-content";
 
 type SubmitStatus =
   | { state: "idle" }
@@ -34,7 +35,7 @@ function valuesFromForm(form: HTMLFormElement): ContactFormValues {
   };
 }
 
-export function CallbackForm({ kvkkNoticeUrl, enabled }: { kvkkNoticeUrl: string; enabled: boolean }) {
+export function CallbackForm({ kvkkNoticeUrl, enabled, content, workingHours }: { kvkkNoticeUrl: string; enabled: boolean; content: ContactPageContent; workingHours: string }) {
   const [status, setStatus] = useState<SubmitStatus>({ state: "idle" });
   const [fieldErrors, setFieldErrors] = useState<ContactFormErrors>({});
   const [phone, setPhone] = useState("");
@@ -42,7 +43,7 @@ export function CallbackForm({ kvkkNoticeUrl, enabled }: { kvkkNoticeUrl: string
   const isDisabled = isSubmitting || !enabled;
 
   function validateField(field: ContactFormField, form: HTMLFormElement) {
-    const error = validateContactForm(valuesFromForm(form))[field];
+    const error = validateContactForm(valuesFromForm(form), {callTimes: content.callTimeOptions, topics: content.topicOptions})[field];
     setFieldErrors((current) => ({ ...current, [field]: error }));
   }
 
@@ -64,12 +65,12 @@ export function CallbackForm({ kvkkNoticeUrl, enabled }: { kvkkNoticeUrl: string
       form.reset();
       setPhone("");
       setFieldErrors({});
-      setStatus({ state: "success", message: "Talebiniz alındı. En kısa sürede sizi arayacağız." });
+      setStatus({ state: "success", message: content.successMessage });
       return;
     }
 
     const values = valuesFromForm(form);
-    const errors = validateContactForm(values);
+    const errors = validateContactForm(values, {callTimes: content.callTimeOptions, topics: content.topicOptions});
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
       const firstInvalidField = Object.keys(errors)[0] as ContactFormField;
@@ -91,18 +92,18 @@ export function CallbackForm({ kvkkNoticeUrl, enabled }: { kvkkNoticeUrl: string
 
       form.reset();
       setPhone("");
-      setStatus({ state: "success", message: "Talebiniz alındı. Seçtiğiniz saat aralığında sizi arayacağız." });
+      setStatus({ state: "success", message: content.successMessage });
     } catch {
-      setStatus({ state: "error", message: "Talebiniz gönderilemedi. Lütfen tekrar deneyin veya telefonla bize ulaşın." });
+      setStatus({ state: "error", message: content.errorMessage });
     }
   }
 
   return (
     <div data-testid="callback-form" className="min-w-0 overflow-hidden rounded-2xl border border-line bg-white shadow-[0_20px_55px_rgba(0,93,115,0.08)]">
       <div className="border-b border-line bg-sky/65 px-5 py-4 sm:px-6 sm:py-5">
-        <span className="text-[0.65rem] font-extrabold uppercase tracking-[0.12em] text-brand">Mesaj formu</span>
-        <h2 className="mt-1 text-xl font-extrabold text-ink sm:text-2xl">Bize mesaj gönderin</h2>
-        <p className="mt-1 text-xs leading-5 text-ink-soft sm:text-sm">Bilgilerinizi bırakın, seçtiğiniz saat diliminde size geri dönüş yapalım.</p>
+        <span className="text-[0.65rem] font-extrabold uppercase tracking-[0.12em] text-brand">{content.formEyebrow}</span>
+        <h2 className="mt-1 text-xl font-extrabold text-ink sm:text-2xl">{content.formTitle}</h2>
+        <p className="mt-1 text-xs leading-5 text-ink-soft sm:text-sm">{content.formDescription}</p>
       </div>
 
       <form className="grid min-w-0 grid-cols-1 gap-5 p-5 sm:grid-cols-2 sm:p-8" noValidate onSubmit={handleSubmit}>
@@ -133,14 +134,14 @@ export function CallbackForm({ kvkkNoticeUrl, enabled }: { kvkkNoticeUrl: string
           <label htmlFor="call-time" className="mb-2 block text-sm font-extrabold text-ink">Aranma Saati <span className="text-brand" aria-hidden="true">*</span></label>
           <FieldBorder><select id="call-time" name="callTime" defaultValue="" className={inputClassName} disabled={isDisabled} required aria-invalid={Boolean(fieldErrors.callTime)} aria-describedby={fieldErrors.callTime ? "call-time-error" : undefined} onBlur={(event) => validateField("callTime", event.currentTarget.form!)}>
             <option value="" disabled>Saat aralığı seçin</option>
-            {callTimes.map((time) => <option key={time} value={time}>{time}</option>)}
+            {content.callTimeOptions.map((time) => <option key={time} value={time}>{time}</option>)}
           </select></FieldBorder>
           <FieldError id="call-time-error" message={fieldErrors.callTime} />
         </div>
 
         <div className="sm:col-span-2">
           <label htmlFor="topic" className="mb-2 block text-sm font-extrabold text-ink">Konu <span className="text-brand" aria-hidden="true">*</span></label>
-          <FieldBorder><input id="topic" name="topic" type="text" maxLength={100} placeholder="Konunuzu girin" className={inputClassName} disabled={isDisabled} required aria-invalid={Boolean(fieldErrors.topic)} aria-describedby={fieldErrors.topic ? "topic-error" : undefined} onBlur={(event) => validateField("topic", event.currentTarget.form!)} /></FieldBorder>
+          <FieldBorder><select id="topic" name="topic" defaultValue="" className={inputClassName} disabled={isDisabled} required aria-invalid={Boolean(fieldErrors.topic)} aria-describedby={fieldErrors.topic ? "topic-error" : undefined} onBlur={(event) => validateField("topic", event.currentTarget.form!)}><option value="" disabled>Konu seçin</option>{content.topicOptions.map((topic) => <option key={topic} value={topic}>{topic}</option>)}<option value="Diğer">Diğer</option></select></FieldBorder>
           <FieldError id="topic-error" message={fieldErrors.topic} />
         </div>
 
@@ -160,12 +161,12 @@ export function CallbackForm({ kvkkNoticeUrl, enabled }: { kvkkNoticeUrl: string
             <button type="submit" className="focus-ring inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand px-6 text-sm font-extrabold text-white shadow-[0_12px_24px_rgba(0,122,146,0.22)] transition hover:bg-brand-dark disabled:cursor-wait disabled:opacity-70" disabled={isDisabled}>
               {isSubmitting ? <BrandLoader variant="inline" message="Gönderiliyor…" /> : <>Mesajı gönder<Icon name="arrow" className="h-4 w-4" /></>}
             </button>
-            <p className="text-xs font-bold text-ink-soft">Çalışma saatleri: 09:00–17:00</p>
+            <p className="text-xs font-bold text-ink-soft">Çalışma saatleri: {workingHours}</p>
           </div>
 
           {status.state === "success" ? <div className="mt-5 rounded-xl border border-brand/15 bg-mint px-4 py-3 text-sm font-bold text-ink" role="status" aria-live="polite">{status.message}</div> : null}
           {status.state === "error" ? <div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-800" role="alert" aria-live="assertive">{status.message}</div> : null}
-          {!enabled ? <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-900" role="status">Mesaj formu geçici olarak kullanılamıyor. Lütfen telefon veya WhatsApp üzerinden bize ulaşın.</div> : null}
+          {!enabled ? <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-900" role="status">{content.disabledMessage}</div> : null}
         </div>
       </form>
     </div>

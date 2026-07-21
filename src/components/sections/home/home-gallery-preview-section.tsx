@@ -6,11 +6,12 @@ import { ArrowRight } from "lucide-react";
 import { GalleryCard } from "@/components/blocks/gallery-card";
 import { ButtonLink } from "@/components/ui/button-link";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { galleryAlbums, galleryItems, type GalleryAlbum, type GalleryItem } from "@/data/gallery";
+import type { GalleryAlbumSummary, GalleryItemSummary } from "@/sanity/lib/gallery";
+import type { SectionContent } from "@/sanity/lib/marketing";
 
 type AlbumPreview = {
-  album: GalleryAlbum;
-  cover: GalleryItem;
+  album: GalleryAlbumSummary;
+  cover: GalleryItemSummary;
 };
 
 function GalleryAlbumPreviewCard({ album, cover, index, shouldReduceMotion, showSwipeHint }: AlbumPreview & { index: number; shouldReduceMotion: boolean | null; showSwipeHint: boolean }) {
@@ -29,20 +30,20 @@ function GalleryAlbumPreviewCard({ album, cover, index, shouldReduceMotion, show
       }}
     >
       <div className={isHintVisible ? "gallery-album-swipe-hint" : undefined}>
-        <GalleryCard item={cover} href={`/galeri#${album.id}`} title={album.title} tag={album.tag} />
+        <GalleryCard item={cover} href={`/galeri#album-${album.slug}`} title={album.title} tag={album.tag} />
       </div>
       {isHintVisible ? <span aria-hidden="true" className="gallery-swipe-copy mt-2 flex items-center justify-end gap-1.5 text-[0.65rem] font-extrabold uppercase tracking-[0.1em] text-brand-dark md:hidden"><span>Sağa kaydırın</span><ArrowRight className="h-3.5 w-3.5" /></span> : null}
     </motion.div>
   );
 }
 
-export function HomeGalleryPreviewSection() {
+export function HomeGalleryPreviewSection({albums, items, copy, buttonLabel}: {albums: GalleryAlbumSummary[]; items: GalleryItemSummary[]; copy: SectionContent; buttonLabel: string}) {
   const shouldReduceMotion = useReducedMotion();
   const [hasDismissedSwipeHint, setHasDismissedSwipeHint] = useState(false);
   const pointerStart = useRef<{ x: number; y: number } | null>(null);
-  const albumPreviews = galleryAlbums.map((album) => ({
+  const albumPreviews = albums.map((album) => ({
     album,
-    cover: galleryItems.find((item) => item.albumId === album.id),
+    cover: items.find((item) => item.albumId === album.id && item.featured) || items.find((item) => item.albumId === album.id),
   })).filter((preview): preview is AlbumPreview => Boolean(preview.cover));
 
   const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -59,16 +60,17 @@ export function HomeGalleryPreviewSection() {
     if (horizontalDistance >= 24 && horizontalDistance > verticalDistance) setHasDismissedSwipeHint(true);
   };
 
+  if (!albumPreviews.length) return null;
   return (
     <section className="container-page section-space">
       <SectionHeading
-        eyebrow="Kurumdan kareler"
-        title="Sıcak, düzenli ve öğrenmeye açık alanlar."
-        description="Gerçek kurum fotoğrafları teslim edildiğinde bu alanlar sınıflar, etkinlikler ve merkez ortamıyla güncellenecek."
+        eyebrow={copy.eyebrow}
+        title={copy.title}
+        description={copy.description}
         align="center"
       >
         <ButtonLink href="/galeri" variant="secondary" icon>
-          Galeriyi inceleyin
+          {buttonLabel}
         </ButtonLink>
       </SectionHeading>
       <div data-testid="home-gallery-albums" className="mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:grid md:grid-cols-2 md:overflow-visible md:pb-0 lg:grid-cols-4" onPointerDown={handlePointerDown} onPointerUp={handlePointerUp} onPointerCancel={() => { pointerStart.current = null; }}>

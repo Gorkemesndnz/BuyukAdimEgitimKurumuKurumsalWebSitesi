@@ -1,44 +1,56 @@
-import type { Metadata } from "next";
-import { CallbackForm } from "@/components/blocks/callback-form";
-import { PageIntro } from "@/components/blocks/page-intro";
-import { ConsentEmbed } from "@/components/privacy/consent-embed";
-import { ButtonLink } from "@/components/ui/button-link";
-import { Icon } from "@/components/ui/icon";
-import { siteConfig } from "@/data/site";
-import { createPageMetadata } from "@/lib/metadata";
+import type {Metadata} from 'next'
+import {CallbackForm} from '@/components/blocks/callback-form'
+import {PageIntro} from '@/components/blocks/page-intro'
+import {ConsentEmbed} from '@/components/privacy/consent-embed'
+import {ButtonLink} from '@/components/ui/button-link'
+import {Icon} from '@/components/ui/icon'
+import {createPageMetadata} from '@/lib/metadata'
+import {getContactPageContent} from '@/sanity/lib/page-content'
+import {getSiteSettings, type ContactChannelType} from '@/sanity/lib/settings'
 
-export const metadata: Metadata = createPageMetadata({
-  title: "İletişim",
-  description: "Özel Büyük Adım iletişim bilgileri, mesaj formu, WhatsApp, telefon, çalışma saatleri ve Amasya konum bilgisi.",
-  path: "/iletisim",
-});
+const channelIcons: Record<ContactChannelType, 'phone' | 'whatsapp' | 'mail' | 'instagram' | 'arrow'> = {
+  phone: 'phone',
+  whatsapp: 'whatsapp',
+  email: 'mail',
+  instagram: 'instagram',
+  custom: 'arrow',
+}
 
-const contactItems = [
-  { icon: "phone" as const, title: "Telefon", text: siteConfig.phoneDisplay, href: siteConfig.phoneHref },
-  { icon: "whatsapp" as const, title: "WhatsApp", text: siteConfig.whatsappDisplay, href: siteConfig.whatsappHref },
-  { icon: "instagram" as const, title: "Instagram", text: siteConfig.instagramDisplay, href: siteConfig.instagram },
-  { icon: "mail" as const, title: "E-posta", text: siteConfig.email, href: `mailto:${siteConfig.email}` },
-  { icon: "map" as const, title: "Adres", text: siteConfig.address, href: siteConfig.mapsHref },
-  { icon: "clock" as const, title: "Çalışma saatleri", text: siteConfig.workingHours },
-];
+export async function generateMetadata(): Promise<Metadata> {
+  const [page, site] = await Promise.all([getContactPageContent(), getSiteSettings()])
+  return createPageMetadata({
+    title: page.seo?.title || 'İletişim',
+    description: page.seo?.description || page.introDescription,
+    path: '/iletisim',
+    site,
+  })
+}
 
-export default function ContactPage() {
-  const isFormEnabled = Boolean(process.env.WEB3FORMS_ACCESS_KEY);
+export default async function ContactPage() {
+  const [page, settings] = await Promise.all([getContactPageContent(), getSiteSettings()])
+  const isFormEnabled = Boolean(process.env.WEB3FORMS_ACCESS_KEY)
+  const contactItems = [
+    ...settings.channels.map((channel) => ({
+      key: channel.key,
+      icon: channelIcons[channel.type],
+      title: channel.label,
+      text: channel.displayText,
+      href: channel.href,
+    })),
+    {key: 'location', icon: 'map' as const, title: 'Adres', text: settings.address, href: settings.mapsHref},
+    {key: 'working-hours', icon: 'clock' as const, title: 'Çalışma saatleri', text: settings.workingHours, href: undefined},
+  ]
 
   return (
     <>
-      <PageIntro
-        title="Bize ulaşın."
-        description="Kurum ziyareti, değerlendirme süreci ve eğitim programları hakkında bilgi almak için telefon, WhatsApp, Instagram veya e-posta üzerinden bizimle iletişime geçebilirsiniz."
-      />
+      <PageIntro eyebrow={page.introEyebrow} title={page.introTitle} description={page.introDescription} />
 
       <section className="container-page section-space grid grid-cols-1 gap-10 lg:grid-cols-[minmax(18rem,.72fr)_minmax(0,1.28fr)] lg:items-start lg:gap-14">
         <aside aria-labelledby="contact-options-heading" className="min-w-0">
-          <h2 id="contact-options-heading" className="eyebrow">İletişim kanalları</h2>
+          <h2 id="contact-options-heading" className="eyebrow">{page.channelsHeading}</h2>
 
           <div className="mt-5 divide-y divide-line border-y border-line">
             {contactItems.map((item) => {
-              const href = "href" in item ? item.href : undefined;
               const content = (
                 <>
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky text-brand">
@@ -48,52 +60,42 @@ export default function ContactPage() {
                     <span className="block text-xs font-extrabold uppercase tracking-[.11em] text-brand">{item.title}</span>
                     <span className="mt-1 block break-words text-sm font-bold leading-6 text-ink">{item.text}</span>
                   </span>
-                  {href ? <Icon name="arrow" className="ml-auto mt-3 h-4 w-4 shrink-0 text-brand" /> : null}
+                  {item.href ? <Icon name="arrow" className="ml-auto mt-3 h-4 w-4 shrink-0 text-brand" /> : null}
                 </>
-              );
+              )
 
-              return href ? (
+              return item.href ? (
                 <a
-                  key={item.title}
-                  href={href}
-                  target={href.startsWith("http") ? "_blank" : undefined}
-                  rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
+                  key={item.key}
+                  href={item.href}
+                  target={item.href.startsWith('http') ? '_blank' : undefined}
+                  rel={item.href.startsWith('http') ? 'noopener noreferrer' : undefined}
                   className="focus-ring flex min-w-0 gap-4 py-5 transition-colors hover:text-brand"
                 >
                   {content}
                 </a>
-              ) : (
-                <div key={item.title} className="flex min-w-0 gap-4 py-5">{content}</div>
-              );
+              ) : <div key={item.key} className="flex min-w-0 gap-4 py-5">{content}</div>
             })}
           </div>
-
         </aside>
 
-        <CallbackForm kvkkNoticeUrl="/kvkk-aydinlatma-metni" enabled={isFormEnabled} />
+        <CallbackForm kvkkNoticeUrl="/kvkk-aydinlatma-metni" enabled={isFormEnabled} content={page} workingHours={settings.workingHours} />
 
         <div className="min-w-0 overflow-hidden rounded-2xl border border-line bg-white p-2 lg:col-span-2">
           <div className="relative overflow-hidden rounded-xl">
-            <ConsentEmbed
-              kind="map"
-              title="Özel Büyük Adım kurum konumu"
-              src={siteConfig.mapsEmbedHref}
-              className="h-80 w-full sm:h-[26rem]"
-            />
+            <ConsentEmbed kind="map" title={`${settings.locationName} kurum konumu`} src={settings.mapsEmbedHref} className="h-80 w-full sm:h-[26rem]" />
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-4 p-4 sm:p-6">
             <div className="min-w-0">
-              <span className="eyebrow">Kurum konumu</span>
-              <p className="mt-2 text-lg font-extrabold text-ink">{siteConfig.name}</p>
-              <p className="mt-1 text-sm leading-6 text-ink-soft">{siteConfig.address}</p>
+              <span className="eyebrow">{page.locationHeading}</span>
+              <p className="mt-2 text-lg font-extrabold text-ink">{settings.locationName}</p>
+              <p className="mt-1 text-sm leading-6 text-ink-soft">{settings.address}</p>
             </div>
-            <ButtonLink href={siteConfig.mapsHref} target="_blank" variant="secondary" icon>
-              Yol tarifi al
-            </ButtonLink>
+            <ButtonLink href={settings.mapsHref} target="_blank" variant="secondary" icon>Yol tarifi al</ButtonLink>
           </div>
         </div>
       </section>
     </>
-  );
+  )
 }

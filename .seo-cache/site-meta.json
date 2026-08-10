@@ -1,0 +1,15 @@
+{
+  "cache_type": "site-meta",
+  "analyzed_at": "2026-07-26T00:00:00+03:00",
+  "domain": "buyukadimrehabilitasyon.com",
+  "homepage_url": "https://buyukadimrehabilitasyon.com/",
+  "business_type": "local service business and educational publisher",
+  "industry": "special education and rehabilitation",
+  "language": "tr",
+  "country": "TR",
+  "notes": [
+    "Target domain returned NXDOMAIN during the audit.",
+    "Detailed page analysis used the local Next.js production build.",
+    "Search caches still exposed traces of an older ONG-based site."
+  ]
+}

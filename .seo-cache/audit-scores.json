@@ -1,0 +1,51 @@
+{
+  "cache_type": "audit-scores",
+  "analyzed_at": "2026-07-26T00:00:00+03:00",
+  "domain": "buyukadimrehabilitasyon.com",
+  "overall_score": 58,
+  "category_scores": {
+    "technical": 59,
+    "content": 45,
+    "on_page": 58,
+    "schema": 78,
+    "performance": 68,
+    "geo": 51,
+    "images": 76,
+    "local": 53,
+    "sxo": 61
+  },
+  "priority_issues": [
+    {
+      "severity": "critical",
+      "issue": "Target domain returns NXDOMAIN, making all canonical SEO resources unreachable."
+    },
+    {
+      "severity": "high",
+      "issue": "A redirect map from the former site to the new routes is missing."
+    },
+    {
+      "severity": "high",
+      "issue": "The blog listing does not include post links in the initial HTML."
+    },
+    {
+      "severity": "high",
+      "issue": "YMYL content lacks named authors, reviewers, primary sources, and verifiable staff credentials."
+    },
+    {
+      "severity": "high",
+      "issue": "Service and blog content lacks decision-supporting depth and original evidence."
+    }
+  ],
+  "recommendations": [
+    "Restore or replace the production domain and connect it to Vercel.",
+    "Implement one-hop legacy redirects before launch.",
+    "Server-render the default blog listing and category links.",
+    "Publish verified staff, authorship, review, and source information.",
+    "Complete GBP, local schema, NAP, original imagery, and content clusters."
+  ],
+  "tool_limitations": [
+    "No GSC, GA4, CrUX, PageSpeed API, DataForSEO, or GBP administrator credentials.",
+    "No production field INP data.",
+    "Live target crawl was impossible because the domain returned NXDOMAIN."
+  ]
+}

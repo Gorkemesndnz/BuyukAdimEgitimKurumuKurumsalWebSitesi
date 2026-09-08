@@ -95,7 +95,7 @@ export function sanityPostToArticleMeta(post: SanityPostRecord): ArticleMeta {
 export async function getSanityPosts(): Promise<SanityPostRecord[]> {
   try {
     const {data} = await sanityFetch({query: POSTS_QUERY})
-    return (data || []) as SanityPostRecord[]
+    return (data || []) as unknown as SanityPostRecord[] // stega-encoded strings (next-sanity 13.3+) no longer overlap our literal unions
   } catch {
     return []
   }

@@ -1,10 +1,10 @@
 # Büyük Adım Özel Eğitim ve Rehabilitasyon Merkezi
 
-![Next.js](https://img.shields.io/badge/Next.js-16.2-black?logo=next.js)
-![React](https://img.shields.io/badge/React-19.2-blue?logo=react)
+![Next.js](https://img.shields.io/badge/Next.js-16.5-black?logo=next.js)
+![React](https://img.shields.io/badge/React-19.3-blue?logo=react)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue?logo=typescript)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.3-38bdf8?logo=tailwindcss)
-![Sanity](https://img.shields.io/badge/Sanity_CMS-6.5-red?logo=sanity)
+![Sanity](https://img.shields.io/badge/Sanity_CMS-6.28-red?logo=sanity)
 
 Büyük Adım Özel Eğitim ve Rehabilitasyon Merkezi için geliştirilmiş, yüksek performanslı, güvenli, SEO ve erişilebilirlik (A11y) odaklı kurumsal web sitesi.
 
